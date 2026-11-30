@@ -1,4 +1,7 @@
 [🇩🇪 Deutsch](README.md) | [🇬🇧 English](README_EN.md)
+<p align="center">
+  <img src="images/logo.png" alt="Mad World Lab 73 Logo" width="220">
+</p>
 # ESP32 EKG-Monitor
 
 ### Ein Projekt von Mad World Lab 73
