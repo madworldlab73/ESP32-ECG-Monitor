@@ -1,4 +1,11 @@
 [🇩🇪 Deutsch](README.md) | [🇬🇧 English](README_EN.md)
+
+
+## Our YouTube Channel
+
+Follow the development of our projects, experiments and prototypes on YouTube.
+
+[🎬 Mad World Lab 73 on YouTube](https://www.youtube.com/@madworldlab73)
 # ESP32 ECG Monitor
 
 ### A Mad World Lab 73 Project
