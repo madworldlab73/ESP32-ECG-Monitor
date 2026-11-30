@@ -44,6 +44,7 @@ The goal is to develop a compact, affordable ECG monitoring prototype with the f
 
 - `firmware/` – Arduino source code
 - `hardware/WIRING.md` – Wiring and pin assignments
+- [📘 Wiring Guide](hardware/WIRING_EN.md)
 
 ## Development Philosophy
 
