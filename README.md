@@ -51,6 +51,7 @@ Geplante Funktionen:
 
 - `firmware/` – Arduino-Programme und Testversionen
 - `hardware/WIRING.md` – Verkabelung und Pinbelegung
+- [📘 Verkabelungsanleitung](hardware/Verkabelung_DE.md)
 
 ## Unsere Philosophie
 
