@@ -1,6 +1,8 @@
 [🇩🇪 Deutsch](README.md) | [🇬🇧 English](README_EN.md)
 
-
+<p align="center">
+  <img src="images/logo.png" alt="Mad World Lab 73 Logo" width="220">
+</p>
 ## Our YouTube Channel
 
 Follow the development of our projects, experiments and prototypes on YouTube.
