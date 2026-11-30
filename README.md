@@ -1,3 +1,4 @@
+[🇩🇪 Deutsch](README.md) | [🇬🇧 English](README_EN.md)
 # ESP32 EKG-Monitor
 
 ### Ein Projekt von Mad World Lab 73
