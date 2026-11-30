@@ -2,6 +2,11 @@
 <p align="center">
   <img src="images/logo.png" alt="Mad World Lab 73 Logo" width="220">
 </p>
+## Unser YouTube-Kanal
+
+Auf YouTube zeigen wir die Entwicklung unserer Projekte, Experimente und Prototypen.
+
+[🎬 Mad World Lab 73 auf YouTube](https://www.youtube.com/@madworldlab73)
 # ESP32 EKG-Monitor
 
 ### Ein Projekt von Mad World Lab 73
