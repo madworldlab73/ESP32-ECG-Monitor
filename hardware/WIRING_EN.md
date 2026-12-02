@@ -1,27 +1,67 @@
+[🇩🇪 Deutsch](Verkabelung_DE.md) | [🇬🇧 English](WIRING_EN.md)
+
 # ESP32 + MAX30003 – Wiring Guide
 
-## Hardware
+## Project
 
-- ESP32-WROOM-32 DevKit (30-pin)
-- ProtoCentral MAX30003 ECG Breakout v3
-- Breadboard
-- Jumper wires
-- USB-C cable (for development only)
+**Mad World Lab 73 – Open-source ECG monitor**
 
-## Pin Connections
+This guide describes exactly the build we use: an ESP32 board and a MAX30003 breakout side by side on a breadboard, connected with jumper wires.
 
 ![Wiring diagram ESP32 and MAX30003](../images/wiring_EN.svg)
 
-| MAX30003 Pin | ESP32 Pin | GPIO | Wire Color |
-|---|---|---|---|
-| GND | GND | — | Green |
-| VCC | 3V3 | — | Yellow |
-| CS | D5 | GPIO 5 | Purple |
-| SCK | D18 | GPIO 18 | Black |
-| MOSI | D23 | GPIO 23 | White |
-| MISO | D19 | GPIO 19 | Gray |
-| INT2 | D17 | GPIO 17 | Blue |
-| INTB | Not connected | — | — |
+## Parts
+
+- **ESP32-WROOM-32 DevKit**, 30 pin, with USB-C socket, BOOT and EN buttons, blue LED (GPIO 2) and red power LED
+- **ProtoCentral MAX30003 ECG Breakout V3** (marking `06/26`), with a 3.5 mm jack for the electrode cable
+- Breadboard
+- 7 jumper wires (female to male)
+- USB-C cable for programming only
+
+## Pin Connections
+
+| MAX30003 | ESP32 | GPIO | Wire colour | Purpose |
+|---|---|---|---|---|
+| VCC | 3V3 | – | Yellow | 3.3 V power |
+| GND | GND | – | Green | Ground |
+| CS | D5 | 5 | Purple | Chip select (SPI) |
+| SCK | D18 | 18 | Black | SPI clock |
+| MOSI | D23 | 23 | White | Data from ESP32 to the chip (commands, settings) |
+| MISO | D19 | 19 | Gray | Data from the chip to the ESP32 (device ID, **all ECG samples**) |
+| INT2 | D17 | 17 | Blue | Interrupt output 2 |
+| INTB | – | – | – | **Not connected** (the sketch only uses INT2) |
+
+All seven used pins are on **one side** of the ESP32 (the row `3V3, GND, D15, D2, D4, D16, D17, D5, D18, D19, D21, RX0, TX0, D22, D23`). The wires cross in the diagram because the pin order of the two boards is different.
+
+> **Important: always plug MISO into D19.** On our build MISO also works on D21; the two pins seem to be electrically connected on our board (cause not checked, probably a solder bridge or a quirk of the clone board). The sketch reads on GPIO 19. Without the MISO wire only a flat line is shown.
+
+## ESP32 board overview
+
+The diagram shows all 30 pins. Every pin except the ones listed above is not connected and not used by the sketch.
+
+| Part | Description |
+|---|---|
+| **BOOT button** | GPIO 0. Hold it while flashing. In the sketch (from V32) a press saves an event (60 s before, 30 s after). |
+| **EN button** | Reset / enable. Restarts the ESP32. |
+| **Blue LED** | GPIO 2. In the sketch it shows the ECG waveform (brightness) or error patterns. |
+| **Red LED (PWR)** | Shows that the board has power. |
+| **USB-C** | Programming and serial monitor. Do not leave it connected when measuring on a person, see the safety notice. |
+| **RX0 / TX0** | GPIO 3 / 1, serial link to the USB chip. Do not use. |
+| **D21 / D22** | Default I²C pins, free in our build. |
+| **D34, D35, VP, VN** | Input only (cannot be outputs). |
+| **VIN** | Power input of the board (5 V). Connect nothing here while USB is plugged in. |
+
+## MAX30003 breakout overview
+
+| Part | Description |
+|---|---|
+| **MAX30003** | The ECG chip (square chip at the top left of the board). |
+| **Second chip, 20 pins** | Next to the MAX30003, type not yet read by us. |
+| **Small chip, 6 pins** | Next to the CS pin, type not yet read by us. |
+| **3.5 mm jack** | The electrode cable plugs in here. |
+| **`ECGN` pads** | Two connection pads for electrodes, both marked `ECGN` on our photos. |
+| **VCM** | Pad for the common-mode reference. |
+| **Header (8 pins)** | `INTB, INT2, MISO, MOSI, SCK, CS, VCC, GND` (top to bottom, when the silkscreen is readable). |
 
 ## SPI Configuration
 
@@ -30,21 +70,11 @@
 - Bit order: MSB first
 - Serial monitor: 115200 baud
 
-## First Successful Test
+## Status and Test
 
-The ESP32 successfully communicated with the MAX30003 over SPI.
+SPI communication was tested successfully. The device information register reads `0x513022`.
 
-Observed device information register:
-
-`0x513022`
-
-Serial monitor output:
-
-`SPI-Basistest: OK`
-
-The onboard ESP32 LED (GPIO 2) uses a smooth breathing animation to indicate successful communication.
-
-Note: This wiring is unchanged for the current firmware (`firmware/MadWorldLab73_V36/`) and the Android app. ECG acquisition and heartbeat detection work in tests but are **not medically validated**.
+With the current firmware (`firmware/MadWorldLab73_V36/`) and the Android app (`android/`), ECG acquisition and heartbeat detection work in tests. They are **not medically validated**.
 
 ## Safety Warning
 
@@ -55,3 +85,9 @@ Do not connect ECG electrodes to a person while the ESP32 is connected by USB to
 Human-connected ECG measurements require appropriate electrical protection and patient isolation. Battery operation alone does not establish medical electrical safety.
 
 Do not use this prototype for diagnosis, emergency alerts, or medical monitoring.
+
+---
+
+**Mad World Lab 73**
+
+*Think it. Build it. Test it.*

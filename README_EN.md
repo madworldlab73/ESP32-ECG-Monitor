@@ -57,7 +57,7 @@ The goal is to develop a compact, affordable ECG monitoring prototype with the f
 
 - `firmware/` – Arduino source code; current version: `firmware/MadWorldLab73_V36/`
 - `android/` – Android app (Kotlin, Android Studio), with `VERSIONEN_Android-App.txt` (version history, German) and `LIESMICH_Android-App.txt`
-- `hardware/WIRING.md` – Wiring and pin assignments
+- `hardware/WIRING_EN.md` – Wiring and pin assignments
 - [📘 Wiring Guide](hardware/WIRING_EN.md)
 
 ## Development Philosophy

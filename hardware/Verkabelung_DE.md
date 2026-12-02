@@ -1,35 +1,67 @@
+[🇩🇪 Deutsch](Verkabelung_DE.md) | [🇬🇧 English](WIRING_EN.md)
+
 # ESP32 + MAX30003 – Verkabelung
 
 ## Projekt
 
 **Mad World Lab 73 – Open-Source-EKG-Monitor**
 
-Hier dokumentieren wir die Verkabelung unseres ESP32 mit dem MAX30003-EKG-Sensor.
-
-## Benötigte Bauteile
-
-- ESP32-WROOM-32 DevKit (30 Pins)
-- ProtoCentral MAX30003 ECG Breakout v3
-- Breadboard (Steckplatine)
-- Jumperkabel
-- USB-C-Kabel für die Programmierung
-
-## Anschlussbelegung
+Diese Anleitung beschreibt genau den Aufbau, den wir verwenden: ein ESP32-Board und ein MAX30003-Breakout nebeneinander auf dem Breadboard, verbunden mit Jumperkabeln.
 
 ![Verkabelungsbild ESP32 und MAX30003](../images/verkabelung_DE.svg)
 
-| MAX30003 | ESP32 | Kabelfarbe |
-|---|---|---|
-| GND | GND | Grün |
-| VCC | 3V3 | Gelb |
-| CS | GPIO 5 (D5) | Violett |
-| SCK | GPIO 18 (D18) | Schwarz |
-| MOSI | GPIO 23 (D23) | Weiß |
-| MISO | GPIO 19 (D19) | Grau |
-| INT2 | GPIO 17 (D17) | Blau |
-| INTB | Nicht angeschlossen | – |
+## Verwendete Bauteile
 
-Die eingebaute blaue LED des ESP32 wird über **GPIO 2** gesteuert.
+- **ESP32-WROOM-32 DevKit**, 30 Pins, mit USB-C-Buchse, BOOT- und EN-Taste, blauer LED (GPIO 2) und roter Strom-LED
+- **ProtoCentral MAX30003 ECG Breakout V3** (Aufdruck `06/26`), mit 3,5-mm-Klinkenbuchse für das Elektrodenkabel
+- Breadboard (Steckplatine)
+- 7 Jumperkabel (Buchse auf Stift)
+- USB-C-Kabel nur zum Programmieren
+
+## Anschlussbelegung
+
+| MAX30003 | ESP32 | GPIO | Kabelfarbe | Aufgabe |
+|---|---|---|---|---|
+| VCC | 3V3 | – | Gelb | Stromversorgung 3,3 V |
+| GND | GND | – | Grün | Masse |
+| CS | D5 | 5 | Violett | Chip-Auswahl (SPI) |
+| SCK | D18 | 18 | Schwarz | SPI-Takt |
+| MOSI | D23 | 23 | Weiß | Daten vom ESP32 zum Chip (Befehle, Einstellungen) |
+| MISO | D19 | 19 | Grau | Daten vom Chip zum ESP32 (Kennung, **alle EKG-Messwerte**) |
+| INT2 | D17 | 17 | Blau | Interrupt-Ausgang 2 |
+| INTB | – | – | – | **nicht angeschlossen** (der Sketch benutzt nur INT2) |
+
+Alle sieben benutzten Pins liegen auf **einer Seite** des ESP32 (die Reihe `3V3, GND, D15, D2, D4, D16, D17, D5, D18, D19, D21, RX0, TX0, D22, D23`). Die Leitungen kreuzen sich im Bild, weil die Pinreihenfolge an beiden Platinen verschieden ist.
+
+> **Wichtig: MISO immer an D19 stecken.** Bei unserem Aufbau funktioniert MISO auch an D21, die beiden Pins scheinen auf unserem Board elektrisch verbunden zu sein (Ursache nicht geprüft, vermutlich Lötbrücke oder Eigenheit des Nachbau-Boards). Der Sketch liest an GPIO 19. Ohne MISO-Leitung erscheint nur eine Nulllinie.
+
+## ESP32-Board im Überblick
+
+Das Bild zeigt alle 30 Pins. Nicht angeschlossen und im Sketch nicht benutzt sind alle Pins außer den oben genannten.
+
+| Teil | Beschreibung |
+|---|---|
+| **BOOT-Taste** | GPIO 0. Zum Flashen gedrückt halten. Im Sketch ab V32 speichert ein Druck ein Ereignis (60 s davor, 30 s danach). |
+| **EN-Taste** | Reset / Enable. Startet den ESP32 neu. |
+| **Blaue LED** | GPIO 2. Im Sketch zeigt sie die EKG-Kurve (Helligkeit) bzw. Fehlermuster. |
+| **Rote LED (PWR)** | Zeigt, dass das Board Strom hat. |
+| **USB-C** | Programmieren und serieller Monitor. Beim Messen am Menschen nicht angesteckt lassen, siehe Sicherheitshinweis. |
+| **RX0 / TX0** | GPIO 3 / 1, serielle Verbindung zum USB-Chip. Nicht benutzen. |
+| **D21 / D22** | I²C-Standardpins, bei uns frei. |
+| **D34, D35, VP, VN** | Nur Eingänge (kein Ausgang möglich). |
+| **VIN** | Stromeingang des Boards (5 V). Hier nichts anschließen, solange USB steckt. |
+
+## MAX30003-Breakout im Überblick
+
+| Teil | Beschreibung |
+|---|---|
+| **MAX30003** | Der EKG-Chip (quadratischer Chip links oben auf der Platine). |
+| **Zweiter Chip, 20 Pins** | Auf der Platine neben dem MAX30003, Typ von uns noch nicht ausgelesen. |
+| **Kleiner Chip, 6 Pins** | Neben dem CS-Pin, Typ von uns noch nicht ausgelesen. |
+| **3,5-mm-Klinkenbuchse** | Hier kommt das Elektrodenkabel hinein. |
+| **Pads `ECGN`** | Zwei Anschlusspads für Elektroden, auf unseren Fotos beide mit `ECGN` beschriftet. |
+| **VCM** | Pad für die Gleichtakt-Referenz. |
+| **Anschlussleiste (8 Pins)** | `INTB, INT2, MISO, MOSI, SCK, CS, VCC, GND` (von oben nach unten, wenn die Beschriftung lesbar ist). |
 
 ## SPI-Einstellungen
 
@@ -38,23 +70,11 @@ Die eingebaute blaue LED des ESP32 wird über **GPIO 2** gesteuert.
 - Bitreihenfolge: MSB zuerst
 - Serieller Monitor: 115200 Baud
 
-## Erster erfolgreicher Test
+## Stand und Test
 
-Die SPI-Kommunikation zwischen ESP32 und MAX30003 wurde erfolgreich getestet.
+Die SPI-Kommunikation wurde erfolgreich getestet. Die ausgelesene Sensor-Kennung ist `0x513022`.
 
-**Ausgelesene Sensor-Kennung:**
-
-`0x513022`
-
-**Ausgabe im seriellen Monitor:**
-
-`SPI-Basistest: OK`
-
-Die blaue LED auf dem ESP32 wird langsam heller und dunkler. Diese Sinusanimation zeigt an, dass der Kommunikationstest erfolgreich war.
-
-Bei erkannten Kommunikationsfehlern zeigt die LED unterschiedliche Blinkmuster.
-
-**Hinweis:** Diese Verkabelung ist unverändert für die aktuelle Firmware (`firmware/MadWorldLab73_V36/`) und die Android-App gültig. Die EKG-Messung und Herzschlagerkennung funktionieren im Test, sind aber **nicht medizinisch validiert**.
+Mit der aktuellen Firmware (`firmware/MadWorldLab73_V36/`) und der Android-App (`android/`) funktionieren EKG-Messung und Herzschlagerkennung im Test. Sie sind **nicht medizinisch validiert**.
 
 ## Sicherheitshinweis
 
