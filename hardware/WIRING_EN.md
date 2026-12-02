@@ -63,6 +63,23 @@ The diagram shows all 30 pins. Every pin except the ones listed above is not con
 | **VCM** | Pad for the common-mode reference. |
 | **Header (8 pins)** | `INTB, INT2, MISO, MOSI, SCK, CS, VCC, GND` (top to bottom, when the silkscreen is readable). |
 
+## Display (optional, from firmware V37)
+
+A 1.3 inch OLED (SH1106, 128 x 64, I²C) can be connected in addition. It shows the readings and is operated with the BOOT button.
+
+![Wiring with display](../images/wiring_with_display_EN.svg)
+
+| Display | ESP32 | GPIO | Wire colour (suggestion) |
+|---|---|---|---|
+| VCC | 3V3 (share with the MAX30003, e.g. via a breadboard row) | – | Yellow |
+| GND | GND (right pin row) | – | Green |
+| SCK (= SCL) | D26 | 26 | Orange |
+| SDA | D25 | 25 | Brown |
+
+> **Do not use D21/D22** (the usual I²C pins): on our board D21 is connected to D19 (MISO), which would disturb the ECG measurement.
+
+Operation and settings: [`firmware/MadWorldLab73_V37/GUIDE_Display_EN.md`](../firmware/MadWorldLab73_V37/GUIDE_Display_EN.md)
+
 ## SPI Configuration
 
 - SPI mode: 0
@@ -74,7 +91,7 @@ The diagram shows all 30 pins. Every pin except the ones listed above is not con
 
 SPI communication was tested successfully. The device information register reads `0x513022`.
 
-With the current firmware (`firmware/MadWorldLab73_V36/`) and the Android app (`android/`), ECG acquisition and heartbeat detection work in tests. They are **not medically validated**.
+With the current firmware (`firmware/MadWorldLab73_V37/`) and the Android app (`android/`), ECG acquisition and heartbeat detection work in tests. They are **not medically validated**.
 
 ## Safety Warning
 

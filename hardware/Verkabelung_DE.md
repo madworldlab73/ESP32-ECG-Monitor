@@ -63,6 +63,23 @@ Das Bild zeigt alle 30 Pins. Nicht angeschlossen und im Sketch nicht benutzt sin
 | **VCM** | Pad für die Gleichtakt-Referenz. |
 | **Anschlussleiste (8 Pins)** | `INTB, INT2, MISO, MOSI, SCK, CS, VCC, GND` (von oben nach unten, wenn die Beschriftung lesbar ist). |
 
+## Display (optional, ab Firmware V37)
+
+Ein 1,3-Zoll-OLED (SH1106, 128 x 64, I²C) kann zusätzlich angeschlossen werden. Es zeigt die Messwerte und wird mit der BOOT-Taste bedient.
+
+![Verkabelung mit Display](../images/verkabelung_mit_Display_DE.svg)
+
+| Display | ESP32 | GPIO | Kabelfarbe (Vorschlag) |
+|---|---|---|---|
+| VCC | 3V3 (mit dem MAX30003 teilen, z. B. über eine Breadboard-Reihe) | – | Gelb |
+| GND | GND (rechte Pinreihe) | – | Grün |
+| SCK (= SCL) | D26 | 26 | Orange |
+| SDA | D25 | 25 | Braun |
+
+> **Nicht D21/D22 benutzen** (das wären die üblichen I²C-Pins): Bei unserem Board ist D21 mit D19 (MISO) verbunden, das würde die EKG-Messung stören.
+
+Bedienung und Einstellungen: [`firmware/MadWorldLab73_V37/ANLEITUNG_Display_DE.md`](../firmware/MadWorldLab73_V37/ANLEITUNG_Display_DE.md)
+
 ## SPI-Einstellungen
 
 - SPI-Modus: 0
@@ -74,7 +91,7 @@ Das Bild zeigt alle 30 Pins. Nicht angeschlossen und im Sketch nicht benutzt sin
 
 Die SPI-Kommunikation wurde erfolgreich getestet. Die ausgelesene Sensor-Kennung ist `0x513022`.
 
-Mit der aktuellen Firmware (`firmware/MadWorldLab73_V36/`) und der Android-App (`android/`) funktionieren EKG-Messung und Herzschlagerkennung im Test. Sie sind **nicht medizinisch validiert**.
+Mit der aktuellen Firmware (`firmware/MadWorldLab73_V37/`) und der Android-App (`android/`) funktionieren EKG-Messung und Herzschlagerkennung im Test. Sie sind **nicht medizinisch validiert**.
 
 ## Sicherheitshinweis
 
