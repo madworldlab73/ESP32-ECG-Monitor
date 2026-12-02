@@ -10,11 +10,34 @@
 
 // ==============================================
 // MAD WORLD LAB 73
-// MAX30003 EKG-MONITOR  V37
+// MAX30003 EKG-MONITOR  V38
 // Think it. Build it. Test it.
 //
 // ----------------------------------------------
 // VERSIONSVERLAUF (neueste zuerst; bei jeder Version hier eintragen!)
+//  V38  NEU: START MIT ELEKTRODEN (LIVE), UEBERLAGERUNG DER SCHLAEGE, PULSIERENDES HERZ, VERLAUF DER ABSTAENDE,
+//            STATISTIK UND REAKTIONSSPIEL AUF DEM DISPLAY. Wuensche von Paul nach dem ersten Test von V37.
+//            (1) START-QUELLE: Das Geraet startet jetzt immer in der Betriebsart ELEKTRODEN (Live-Messung), nicht mehr in der
+//                Kalibrierung. Einstellbar unter EINSTELLUNGEN "Start-Quelle" (Elektroden/Kalibrierung), im Flash
+//                gespeichert. ACHTUNG: Bisher (seit V25) war der Start in der Kalibrierung der sichere Grundzustand und die
+//                Betriebsart Elektroden wurde nur nach Rueckfrage in der App eingeschaltet. Jetzt ist der Eingang beim Start
+//                offen fuer die Elektroden. Beim Start steht fuer 2,5 s auf dem Display: "Keine Elektroden am Koerper mit USB!".
+//            (2) NEUER BILDSCHIRM UEBERLAGERT: die letzten 8 Herzschlaege uebereinander, an der R-Zacke ausgerichtet
+//                (wie in der Web-App), der neueste dicker, R-Zacke immer nach oben, Hoehe passt sich an.
+//            (3) HERZ-BILDSCHIRM: das Herz (gefuellt, Herzform bleibt) wird mit jedem Schlag groesser und dann sanft wieder
+//                kleiner (Masstab 1,0 bis 1,5); ohne Signal nur der Umriss. Unten rechts die Uhrzeit, wenn bekannt.
+//            (4) BILDSCHIRM ABSTAENDE: statt der Liste jetzt der Verlauf der Abstaende (Tachogramm) der letzten bis zu
+//                100 Schlaege; oben steht das Maximum, unten das Minimum (in ms), die Hoehe passt sich selbst an.
+//            (5) NEUER BILDSCHIRM STATISTIK: Mittel, Minimum/Maximum der Frequenz, Abstaende (RR), SDNN, RMSSD, Anzahl.
+//                Das sind nur Rechenwerte der letzten Schlaege, keine Diagnose.
+//            (6) NEUER BILDSCHIRM SPIEL (Untermenue): lang druecken startet das Reaktionsspiel. Ein Ball faellt von links
+//                oben in einer Kurve zum Punkt unten in der Mitte (1,5 s). Druecke genau, wenn er den Punkt erreicht.
+//                Es zeigt die Abweichung in ms (minus zu frueh, plus zu spaet), den besten Wert und den Schnitt.
+//                Im Spiel zaehlt jeder Druck sofort (Zeitpunkt der Flanke); lang halten beendet das Spiel. Die Anzeige
+//                braucht etwa 30 bis 60 ms, die Abweichung ist die Zeit zwischen Druck und rechnerischem Aufprall.
+//            (7) Aufnahme laeuft: blinkender Punkt in der Kopfzeile. Rundlauf kennt jetzt 11 Bildschirme.
+//            Die Messung, Bluetooth, Protokoll und App-Schnittstelle sind unveraendert gegenueber V37.
+//            Stand: kompiliert, am Geraet noch nicht getestet.
 //  V37  NEU: OLED-DISPLAY MIT MEHREREN BILDSCHIRMEN UND BEDIENUNG MIT DER EINEN TASTE (BOOT).
 //            Wunsch von Paul: 1,3-Zoll-OLED (I2C, SH1106, 128 x 64) am ESP32, mehrere Anzeigearten, nur die
 //            BOOT-Taste zum Bedienen. Neue Dateien im Sketch-Ordner: Oled.h (Treiber ohne Fremdbibliothek,
@@ -515,12 +538,12 @@ uint32_t rrHist[RR_HIST];
 int      rrN = 0, rrPos = 0;
 
 volatile float    hrBpm = 0;               // 0 = noch keine Angabe
-// V37: Abstaende der letzten Schlaege fuer die Anzeige (ms), neuester zuletzt (Ring mit 8)
-uint16_t dispRr[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+// V37/V38: Abstaende der letzten Schlaege fuer die Anzeige (ms), neuester zuletzt (Ring mit 128)
+uint16_t dispRr[128];
 uint32_t dispRrCount = 0;
 void dispRrPush(uint32_t rrSamples) {
   uint32_t ms = rrSamples * 1000UL / FS_HZ;
-  dispRr[dispRrCount & 7] = ms > 65535UL ? 65535 : (uint16_t)ms;
+  dispRr[dispRrCount & 127] = ms > 65535UL ? 65535 : (uint16_t)ms;
   dispRrCount++;
 }
 volatile uint32_t beatCount = 0;
@@ -1356,7 +1379,7 @@ static const BLEUUID EVT_UUID("7d4b0007-5e6f-4a3b-9c1d-2f4e6a8b0c01");    // V32
 static const BLEUUID EVD_UUID("7d4b0008-5e6f-4a3b-9c1d-2f4e6a8b0c01");    // V32: Situationsspeicher Daten
 static const BLEUUID LOG_UUID("7d4b0009-5e6f-4a3b-9c1d-2f4e6a8b0c01");    // V35: Rhythmus-Protokoll
 static const BLEUUID TIME_UUID("7d4b000a-5e6f-4a3b-9c1d-2f4e6a8b0c01");   // V36: Datum und Uhrzeit
-#define FW_INFO "V37 " __DATE__
+#define FW_INFO "V38 " __DATE__
 
 BLECharacteristic ecgChr, beatChr, statChr, ctrlChr, infoChr, evtChr, evdChr, logChr, timeChr;
 volatile bool     bleConnected = false;
@@ -1685,7 +1708,7 @@ void report10(uint32_t nowMs) {
   portEXIT_CRITICAL(&isrMux);
 
   Serial.println();
-  Serial.println("---------- V37  10 s ----------");
+  Serial.println("---------- V38  10 s ----------");
   Serial.printf("Samples %lu in %.3f s -> %.3f /s | Chipsignal %ld..%ld (Spanne %ld)\n",
                 (unsigned long)s10, sec, s10 / sec,
                 (long)(hasV10 ? vmin10 : 0), (long)(hasV10 ? vmax10 : 0),
@@ -1783,7 +1806,7 @@ void report60(uint32_t nowMs) {
 
   Serial.println();
   Serial.println("================================");
-  Serial.println(" V37 LANGZEITTEST 60 s");
+  Serial.println(" V38 LANGZEITTEST 60 s");
   Serial.println("================================");
   Serial.printf("Samples: %lu in %.3f s -> %.3f /s (Soll 128)\n",
                 (unsigned long)s60, sec, s60 / sec);
@@ -1861,7 +1884,7 @@ void setup() {
   Serial.println();
   Serial.println("================================");
   Serial.println(" MAD WORLD LAB 73");
-  Serial.println(" MAX30003 EKG-MONITOR V37");
+  Serial.println(" MAX30003 EKG-MONITOR V38");
   Serial.println(" Kompiliert: " __DATE__ " " __TIME__);
   Serial.println("================================");
 
@@ -1912,7 +1935,8 @@ void setup() {
 
   Serial.println();
   if (START_MODE != 0) modeReq = START_MODE;    // Zuordnungstest startet von selbst
-  Serial.println("V37 laeuft: Normalstart in Betriebsart Kalibrierung. Blaue LED zeigt die EKG-Kurve. Taste BOOT (GPIO 0) = Situationsspeicher. Elektroden-Modus nur per Tablet-App.");
+  else modeReq = cfg.src ? 2 : 0;               // V38: Start-Quelle aus den Einstellungen (Standard: Elektroden, live)
+  Serial.printf("V38 laeuft: Start in Betriebsart %s (Einstellung Start-Quelle). Blaue LED zeigt die EKG-Kurve. Taste BOOT (GPIO 0): mit Display 1x/2x/lang/3x, ohne Display jeder Druck = Situationsspeicher.\n", cfg.src ? "ELEKTRODEN" : "KALIBRIERUNG");
   Serial.println("Sicherheit: keine Elektroden an Menschen (USB, keine Isolation)!");
 
   uint32_t nowMs = millis();

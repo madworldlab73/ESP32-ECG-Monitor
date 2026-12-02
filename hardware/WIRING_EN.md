@@ -78,7 +78,7 @@ A 1.3 inch OLED (SH1106, 128 x 64, I²C) can be connected in addition. It shows 
 
 > **Do not use D21/D22** (the usual I²C pins): on our board D21 is connected to D19 (MISO), which would disturb the ECG measurement.
 
-Operation and settings: [`firmware/MadWorldLab73_V37/GUIDE_Display_EN.md`](../firmware/MadWorldLab73_V37/GUIDE_Display_EN.md)
+Operation and settings: [`firmware/MadWorldLab73_V38/GUIDE_Display_EN.md`](../firmware/MadWorldLab73_V38/GUIDE_Display_EN.md)
 
 ## SPI Configuration
 
@@ -91,7 +91,7 @@ Operation and settings: [`firmware/MadWorldLab73_V37/GUIDE_Display_EN.md`](../fi
 
 SPI communication was tested successfully. The device information register reads `0x513022`.
 
-With the current firmware (`firmware/MadWorldLab73_V37/`) and the Android app (`android/`), ECG acquisition and heartbeat detection work in tests. They are **not medically validated**.
+With the current firmware (`firmware/MadWorldLab73_V38/`) and the Android app (`android/`), ECG acquisition and heartbeat detection work in tests. They are **not medically validated**.
 
 ## Safety Warning
 

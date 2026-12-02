@@ -207,6 +207,12 @@ struct Oled {
     hline(x, y, w, v); hline(x, y + h - 1, w, v); vline(x, y, h, v); vline(x + w - 1, y, h, v);
   }
   void fill(int x, int y, int w, int h, bool v = true) { for (int j = 0; j < h; j++) hline(x, y + j, w, v); }
+  void disc(int cx, int cy, int r, bool v = true) {     // V38: gefuellter Kreis
+    for (int j = -r; j <= r; j++) for (int i = -r; i <= r; i++) if (i * i + j * j <= r * r) px(cx + i, cy + j, v);
+  }
+  void circ(int cx, int cy, int r, bool v = true) {      // V38: Kreislinie
+    for (int j = -r; j <= r; j++) for (int i = -r; i <= r; i++) { int d = i * i + j * j; if (d <= r * r && d > (r - 1) * (r - 1)) px(cx + i, cy + j, v); }
+  }
 
   // Zeichen in Pixelgroesse sc (1 = 5x7, 2 = 10x14 ...). Rueckgabe: Breite inkl. Abstand
   int chr(int x, int y, char c, int sc = 1, bool v = true) {

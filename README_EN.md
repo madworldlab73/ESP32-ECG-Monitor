@@ -18,7 +18,7 @@ An open-source experimental ECG monitoring project based on the ESP32 and the Pr
 
 ## New
 
-- **Firmware V37:** OLED display with 8 screens, operated with the BOOT button only (1x next, 2x back, long = adjust, 3x record), adjustable (off after, rotation, language). The display has not yet been tested on the device. [Firmware](firmware/README_EN.md)
+- **Firmware V38:** live start with electrodes, new screens OVERLAY, STATISTICS and GAME (reaction game), pulsing heart, history of the intervals. Plus the OLED display (since V37) operated with the BOOT button only (1x next, 2x back, long = adjust, 3x record). [Firmware](firmware/README_EN.md)
 - **Android app 0.27** with a ready-made APK and checksum (SHA-256). [App](android/README_EN.md)
 - **Web app** to try in the browser without installation. [Web app](docs/README_EN.md)
 - **Wiring** with a diagram, also for the display. [Wiring](hardware/WIRING_EN.md)
@@ -50,7 +50,7 @@ The goal is to develop a compact, affordable ECG monitoring prototype with the f
 | Catch-up of missed data, time stored in the ESP32 | Working |
 | Phone motion sensors compared with the ECG state | Test version |
 | App languages | German, English, French, Spanish (machine translated, not everything checked) |
-| OLED display with button menu (firmware V37) | Written and flashed, not yet tested on the device |
+| OLED display with button menu, overlay, statistics, game (firmware V38) | Works on the device (display confirmed); the new V38 screens not all confirmed yet |
 | Medical validation | **Not done** |
 
 **Current status: Prototype under development, not a medical device.**
@@ -63,7 +63,7 @@ The goal is to develop a compact, affordable ECG monitoring prototype with the f
 
 ## Project Files
 
-- `firmware/` – Arduino source code; current version: `firmware/MadWorldLab73_V37/`
+- `firmware/` – Arduino source code; current version: `firmware/MadWorldLab73_V38/`
 - `android/` – Android app (Kotlin, Android Studio), [📘 README](android/README_EN.md) with features, installation and checksum; ready-made APK in `android/releases/`
 - `docs/` – web app to try in the browser without installation, [📘 README](docs/README_EN.md)
 - `hardware/WIRING_EN.md` – Wiring and pin assignments

@@ -78,7 +78,7 @@ Ein 1,3-Zoll-OLED (SH1106, 128 x 64, I²C) kann zusätzlich angeschlossen werden
 
 > **Nicht D21/D22 benutzen** (das wären die üblichen I²C-Pins): Bei unserem Board ist D21 mit D19 (MISO) verbunden, das würde die EKG-Messung stören.
 
-Bedienung und Einstellungen: [`firmware/MadWorldLab73_V37/ANLEITUNG_Display_DE.md`](../firmware/MadWorldLab73_V37/ANLEITUNG_Display_DE.md)
+Bedienung und Einstellungen: [`firmware/MadWorldLab73_V38/ANLEITUNG_Display_DE.md`](../firmware/MadWorldLab73_V38/ANLEITUNG_Display_DE.md)
 
 ## SPI-Einstellungen
 
@@ -91,7 +91,7 @@ Bedienung und Einstellungen: [`firmware/MadWorldLab73_V37/ANLEITUNG_Display_DE.m
 
 Die SPI-Kommunikation wurde erfolgreich getestet. Die ausgelesene Sensor-Kennung ist `0x513022`.
 
-Mit der aktuellen Firmware (`firmware/MadWorldLab73_V37/`) und der Android-App (`android/`) funktionieren EKG-Messung und Herzschlagerkennung im Test. Sie sind **nicht medizinisch validiert**.
+Mit der aktuellen Firmware (`firmware/MadWorldLab73_V38/`) und der Android-App (`android/`) funktionieren EKG-Messung und Herzschlagerkennung im Test. Sie sind **nicht medizinisch validiert**.
 
 ## Sicherheitshinweis
 

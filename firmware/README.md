@@ -2,9 +2,19 @@
 
 # ESP32 Firmware
 
-Arduino-Programme für den EKG-Monitor (ESP32-WROOM-32 + MAX30003). Ordner mit der aktuellen Version: **`MadWorldLab73_V37/`**.
+Arduino-Programme für den EKG-Monitor (ESP32-WROOM-32 + MAX30003). Ordner mit der aktuellen Version: **`MadWorldLab73_V38/`**.
 
 > **Sicherheit:** Test-Prototyp, kein Medizinprodukt. Keine Elektroden an Menschen, solange die Elektronik über USB mit einem PC verbunden ist oder keine geeignete medizinische elektrische Isolation nachgewiesen wurde. Keine Warnung heißt nicht, dass alles in Ordnung ist.
+
+## Neu in V38
+
+- **Start live:** Das Gerät startet jetzt in der Betriebsart **Elektroden** (nicht mehr in der Kalibrierung). Einstellbar unter „Start-Quelle". **Achtung:** Bisher war die Kalibrierung der sichere Grundzustand beim Start. Beim Start zeigt das Display 2,5 s lang „Keine Elektroden am Körper mit USB!".
+- **Neue Bildschirme:** ÜBERLAGERT (die letzten 8 Herzschläge übereinander an der R-Zacke), STATISTIK (Mittel, Min/Max, SDNN, RMSSD), SPIEL (Reaktionsspiel mit Anzeige in Millisekunden). Jetzt 11 Bildschirme.
+- **Herz** wird mit jedem Schlag größer und dann wieder kleiner (Herzform bleibt).
+- **ABSTÄNDE** zeigt jetzt den Verlauf der Abstände (oben Maximum, unten Minimum, passt sich an).
+- Blinkender Punkt in der Kopfzeile, wenn eine Aufnahme läuft.
+- **Stand:** kompiliert und auf den ESP32 geflasht, MAX30003, Display, Bluetooth und Start mit Elektroden laufen laut Serial Monitor. Wie die neuen Bildschirme und das Spiel am Display aussehen, ist noch nicht bestätigt.
+- Anleitung: [`MadWorldLab73_V38/ANLEITUNG_Display_DE.md`](MadWorldLab73_V38/ANLEITUNG_Display_DE.md)
 
 ## Neu in V37 (OLED-Display)
 
@@ -14,14 +24,14 @@ Arduino-Programme für den EKG-Monitor (ESP32-WROOM-32 + MAX30003). Ordner mit d
 - Anschluss: VCC an 3V3, GND an GND, SCK an **D26**, SDA an **D25**. Siehe [Verkabelung mit Display](../hardware/Verkabelung_DE.md).
 - Ohne Display verhält sich der ESP32 wie V36.
 - Messung, Bluetooth und App-Schnittstelle sind gegenüber V36 unverändert.
-- **Stand:** kompiliert und auf den ESP32 geflasht, der MAX30003 und Bluetooth laufen. Das **Display ist am Gerät noch nicht getestet** (es wurde beim ersten Start noch nicht gefunden, die Verkabelung wird geprüft).
-- Anleitung: [`MadWorldLab73_V37/ANLEITUNG_Display_DE.md`](MadWorldLab73_V37/ANLEITUNG_Display_DE.md)
+- **Stand:** am Gerät geprüft, das Display läuft (SH1106, Verkabelung siehe Verkabelungsseite).
 
 ## Versionen
 
 | Version | Neu |
 |---|---|
-| **V37** | OLED-Display, Bedienung mit der BOOT-Taste, Einstellungen |
+| **V38** | Start live mit Elektroden, Bildschirme ÜBERLAGERT, STATISTIK, SPIEL, pulsierendes Herz, Verlauf der Abstände |
+| V37 | OLED-Display, Bedienung mit der BOOT-Taste, Einstellungen |
 | V36 | Datum und Uhrzeit, im Flash gesichert (die App setzt die Zeit) |
 | V35 | Rhythmus-Protokoll, Marker, automatische Ereignisse, Nachholen beim Verbinden |
 | V34 und früher | Bluetooth, Situationsspeicher, Erkennung der Herzschläge |

@@ -21,7 +21,7 @@ Dabei dokumentieren wir den gesamten Entwicklungsprozess – von den ersten Expe
 
 ## Neu
 
-- **Firmware V37:** OLED-Display mit 8 Bildschirmen, Bedienung nur mit der BOOT-Taste (1x weiter, 2x zurück, lang einstellen, 3x Aufnahme), einstellbar (Aus nach, Rundlauf, Sprache). Das Display ist noch nicht am Gerät getestet. [Firmware](firmware/README.md)
+- **Firmware V38:** Start live mit Elektroden, neue Bildschirme ÜBERLAGERT, STATISTIK und SPIEL (Reaktionsspiel), pulsierendes Herz, Verlauf der Abstände. Dazu das OLED-Display (seit V37) mit Bedienung nur über die BOOT-Taste (1x weiter, 2x zurück, lang einstellen, 3x Aufnahme). [Firmware](firmware/README.md)
 - **Android-App 0.27** mit fertiger APK und Prüfsumme (SHA-256). [App](android/README.md)
 - **Web-App** zum Ausprobieren im Browser ohne Installation. [Web-App](docs/README.md)
 - **Verkabelung** mit Bild, auch für das Display. [Verkabelung](hardware/Verkabelung_DE.md)
@@ -53,7 +53,7 @@ Geplante Funktionen:
 | Nachholen verpasster Daten, Zeit im ESP32 gespeichert | Funktioniert |
 | Handy-Bewegungssensoren zum Vergleich mit dem EKG-Zustand | Testversion |
 | Sprachen der App | Deutsch, Englisch, Französisch, Spanisch (maschinell übersetzt, nicht alles geprüft) |
-| OLED-Display mit Tasten-Menü (Firmware V37) | Geschrieben und geflasht, am Gerät noch nicht getestet |
+| OLED-Display mit Tasten-Menü, Überlagerung, Statistik, Spiel (Firmware V38) | Läuft am Gerät (Display bestätigt); neue Bildschirme von V38 noch nicht alle bestätigt |
 | Medizinische Validierung | **Nicht erfolgt** |
 
 **Projektstatus: Prototyp in Entwicklung, kein Medizinprodukt**
@@ -67,7 +67,7 @@ Geplante Funktionen:
 
 ## Projektdateien
 
-- `firmware/` – Arduino-Programme und Testversionen; aktueller Stand: `firmware/MadWorldLab73_V37/`
+- `firmware/` – Arduino-Programme und Testversionen; aktueller Stand: `firmware/MadWorldLab73_V38/`
 - `android/` – Android-App (Kotlin, Android Studio), [📘 README](android/README.md) mit Funktionen, Installation und Prüfsumme; fertige APK in `android/releases/`
 - `docs/` – Web-App zum Ausprobieren im Browser ohne Installation, [📘 README](docs/README.md)
 - `hardware/Verkabelung_DE.md` – Verkabelung und Pinbelegung

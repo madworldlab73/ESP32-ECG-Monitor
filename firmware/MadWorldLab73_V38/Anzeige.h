@@ -1,12 +1,14 @@
 // ==============================================
-// MAD WORLD LAB 73 - Display-Oberflaeche und Tastenbedienung (V37)
+// MAD WORLD LAB 73 - Display-Oberflaeche und Tastenbedienung (V38)
 // Wird im Sketch vor setup() eingebunden und nutzt dessen Variablen (hrBpm, modeCur, leadOff, ...).
 //
 // BEDIENUNG mit der einen Taste BOOT (GPIO 0):
 //   1x kurz   naechster Bildschirm            (in den Einstellungen: Wert aendern)
 //   2x kurz   zurueck: vorheriger Bildschirm  (in den Einstellungen: fertig, speichern)
-//   lang      Bildschirm auswaehlen/Einstellungen oeffnen (in den Einstellungen: naechster Punkt)
+//   lang      Bildschirm auswaehlen/Einstellungen oeffnen (in den Einstellungen: naechster Punkt;
+//             auf dem Bildschirm SPIEL: Spiel starten; im Spiel: Spiel beenden)
 //   3x kurz   Aufnahme starten (Situationsspeicher, wie bisher die BOOT-Taste)
+// Im Spiel zaehlt jeder Druck sofort (Reaktionsspiel).
 // Ohne angeschlossenes Display gilt wie bisher: jeder Tastendruck loest den Situationsspeicher aus.
 // ==============================================
 #pragma once
@@ -16,7 +18,7 @@
 #define UI_MULTI_MS  350UL     // so lange wird auf weitere Kurzdruecke gewartet
 #define UI_DEBOUNCE  30UL
 
-enum { S_HERZ = 0, S_KURVE, S_ABST, S_STATUS, S_ZAEHL, S_UHR, S_HILFE, S_EINST, S_COUNT };
+enum { S_HERZ = 0, S_UEBER, S_KURVE, S_ABST, S_STAT, S_STATUS, S_ZAEHL, S_UHR, S_SPIEL, S_HILFE, S_EINST, S_COUNT };
 
 struct DispCfg {
   uint8_t timeout;    // 0 immer an, 1 15 s, 2 30 s, 3 1 min, 4 5 min
@@ -29,7 +31,8 @@ struct DispCfg {
   uint8_t drv;        // 0 SH1106, 1 SSD1306
   uint8_t tz;         // Zeitzone: Wert - 12 = Stunden zu UTC (13 = UTC+1)
   uint8_t win;        // Kurve: 0 = 1 s, 1 = 2 s, 2 = 4 s Fenster
-  uint8_t inCycle;    // Bitmaske: Bildschirme im Rundlauf
+  uint8_t src;        // V38: Quelle beim Start: 1 = Elektroden (live), 0 = Kalibrierung
+  uint16_t inCycle;   // Bitmaske: Bildschirme im Rundlauf
   uint8_t last;       // zuletzt angezeigter Bildschirm
 };
 DispCfg cfg;
@@ -43,20 +46,20 @@ static const uint8_t  UI_CONTRAST[4]   = {0x10, 0x50, 0x9F, 0xFF};
 
 // ---- Zustand der Oberflaeche ----
 uint8_t  uiScreen = S_HERZ;
-uint8_t  uiMode = 0;                 // 0 blaettern, 1 Einstellungen
+uint8_t  uiMode = 0;                 // 0 blaettern, 1 Einstellungen, 2 Spiel
 uint8_t  uiItem = 0;
 uint32_t uiLastAct = 0, uiCycleT = 0, uiRenderT = 0, uiToastUntil = 0, uiSplashUntil = 0;
 char     uiToastTxt[26] = "";
 uint32_t uiMkSeen = 0;
 uint32_t uiCnt[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-float    uiMn = -1000, uiMx = 1000;
+float    uiMn = -1000, uiMx = 1000, uiAmp = 4000;
 uint32_t uiAlertUntil = 0;
 uint8_t  uiAlertType = MK_PAUSE;
 
 // ---- Einstellungen im Flash (NVS) ----
 void cfgDefaults() {
   cfg.timeout = 2; cfg.cycle = 0; cfg.bright = 1; cfg.rot = 0; cfg.start = 0; cfg.wake = 1;
-  cfg.lang = 0; cfg.drv = 0; cfg.tz = 13; cfg.win = 1; cfg.inCycle = 0x3F; cfg.last = S_HERZ;
+  cfg.lang = 0; cfg.drv = 0; cfg.tz = 13; cfg.win = 1; cfg.src = 1; cfg.inCycle = 0x00FF; cfg.last = S_HERZ;
 }
 void cfgLoad() {
   cfgDefaults();
@@ -71,8 +74,9 @@ void cfgLoad() {
   cfg.drv = prefs.getUChar("ddr", cfg.drv) & 1;
   cfg.tz = prefs.getUChar("dtz", cfg.tz) % 27;
   cfg.win = prefs.getUChar("dwn", cfg.win) % 3;
-  cfg.inCycle = prefs.getUChar("dic", cfg.inCycle);
-  cfg.last = prefs.getUChar("dlast", cfg.last) % S_COUNT;
+  cfg.src = prefs.getUChar("dsrc", cfg.src) & 1;
+  cfg.inCycle = prefs.getUShort("dic2", cfg.inCycle);
+  cfg.last = prefs.getUChar("dlst2", cfg.last) % S_COUNT;
   prefs.end();
 }
 void cfgSave() {
@@ -80,7 +84,8 @@ void cfgSave() {
   prefs.putUChar("dto", cfg.timeout); prefs.putUChar("dcy", cfg.cycle); prefs.putUChar("dbr", cfg.bright);
   prefs.putUChar("drot", cfg.rot); prefs.putUChar("dst", cfg.start); prefs.putUChar("dwk", cfg.wake);
   prefs.putUChar("dlg", cfg.lang); prefs.putUChar("ddr", cfg.drv); prefs.putUChar("dtz", cfg.tz);
-  prefs.putUChar("dwn", cfg.win); prefs.putUChar("dic", cfg.inCycle); prefs.putUChar("dlast", uiScreen);
+  prefs.putUChar("dwn", cfg.win); prefs.putUChar("dsrc", cfg.src); prefs.putUShort("dic2", cfg.inCycle);
+  prefs.putUChar("dlst2", uiScreen);
   prefs.end();
 }
 
@@ -93,11 +98,14 @@ void uiToast(const char *txt, uint32_t ms = 1800) {
 const char *uiScreenName(uint8_t s) {
   switch (s) {
     case S_HERZ: return LT("HERZ", "HEART");
+    case S_UEBER: return LT("UEBERLAGERT", "OVERLAY");
     case S_KURVE: return LT("KURVE", "WAVE");
     case S_ABST: return LT("ABSTAENDE", "INTERVALS");
+    case S_STAT: return LT("STATISTIK", "STATISTICS");
     case S_STATUS: return "STATUS";
     case S_ZAEHL: return LT("ZAEHLER", "COUNTERS");
     case S_UHR: return LT("UHR", "CLOCK");
+    case S_SPIEL: return LT("SPIEL", "GAME");
     case S_HILFE: return LT("HILFE", "HELP");
     default: return LT("EINSTELLUNGEN", "SETTINGS");
   }
@@ -148,26 +156,37 @@ void uiCivil(uint32_t epoch, int &y, int &mo, int &d, int &hh, int &mm, int &ss)
   y = (int)(yy + (mo <= 2));
 }
 
-// ---- Herz-Symbol (Gleichung (x^2+y^2-1)^3 - x^2 y^3 <= 0), 15 x 13 Pixel ----
-bool uiInHeart(int i, int j) {
-  float x = (i - 7) / 5.8f, y = (6 - j) / 5.0f + 0.15f;
+// ---- Herz (Gleichung (x^2+y^2-1)^3 - x^2 y^3 <= 0), Groesse stufenlos ----
+// Basisgroesse 15 x 13 Pixel bei Massstab 1.0; Mittelpunkt (cx, cy)
+bool uiInHeartF(float fi, float fj) {
+  float x = (fi - 7.0f) / 5.8f, y = (6.0f - fj) / 5.0f + 0.15f;
   float a = x * x + y * y - 1.0f;
   return a * a * a - x * x * y * y * y <= 0.0f;
 }
-void uiHeart(int x0, int y0, bool filled) {
-  for (int j = 0; j < 13; j++)
-    for (int i = 0; i < 15; i++) {
-      if (!uiInHeart(i, j)) continue;
-      bool edge = (i == 0 || j == 0 || i == 14 || j == 12 || !uiInHeart(i - 1, j) || !uiInHeart(i + 1, j) || !uiInHeart(i, j - 1) || !uiInHeart(i, j + 1));
-      if (filled || edge) oled.px(x0 + i, y0 + j);
+void uiHeartScaled(int cx, int cy, float sc, bool filled) {
+  int hw = (int)(8.5f * sc) + 1, hh = (int)(7.5f * sc) + 1;
+  for (int oy = -hh; oy <= hh; oy++)
+    for (int ox = -hw; ox <= hw; ox++) {
+      float fi = 7.0f + ox / sc, fj = 6.0f + oy / sc;
+      if (!uiInHeartF(fi, fj)) continue;
+      bool edge = !uiInHeartF(fi - 1.0f / sc, fj) || !uiInHeartF(fi + 1.0f / sc, fj) || !uiInHeartF(fi, fj - 1.0f / sc) || !uiInHeartF(fi, fj + 1.0f / sc);
+      if (filled || edge) oled.px(cx + ox, cy + oy);
     }
+}
+// Masstab des Herzens: schnell groesser mit dem Schlag, dann sanft wieder kleiner
+float uiHeartScale() {
+  if (!(hrBpm > 0.0f) || noSignal) return 1.0f;
+  float t = (float)(millis() - lastBeatMs);
+  if (t < 0) t = 0;
+  float p = t < 70.0f ? t / 70.0f : expf(-(t - 70.0f) / 170.0f);
+  return 1.0f + 0.5f * p;
 }
 
 // ---- Einstellungen: Punkte je Bildschirm ----
 uint8_t uiItemCount(uint8_t s) {
   switch (s) {
     case S_KURVE: case S_ZAEHL: case S_UHR: return 2;
-    case S_EINST: return 9;
+    case S_EINST: return 10;
     default: return 1;
   }
 }
@@ -183,20 +202,22 @@ void uiItemText(uint8_t s, uint8_t it, char *name, size_t nn, char *val, size_t 
   if (s == S_ZAEHL && it == 1) { snprintf(name, nn, "%s", LT("Zaehler loeschen", "Clear counters")); snprintf(val, nv, "%s", LT("kurz", "short")); return; }
   if (s == S_UHR && it == 1) { snprintf(name, nn, "%s", LT("Zeitzone", "Time zone")); snprintf(val, nv, "UTC%+d", (int)cfg.tz - 12); return; }
   if (s != S_EINST) return;
-  static const char *tdE[5] = {"immer an", "15 s", "30 s", "1 min", "5 min"};
-  static const char *tdD[5] = {"immer an", "15 s", "30 s", "1 min", "5 min"};
+  static const char *td[5] = {"immer an", "15 s", "30 s", "1 min", "5 min"};
+  static const char *tdE[5] = {"always on", "15 s", "30 s", "1 min", "5 min"};
   static const char *cyc[4] = {"aus", "5 s", "10 s", "30 s"};
+  static const char *brD[4] = {"niedrig", "mittel", "hoch", "max"};
+  static const char *brE[4] = {"low", "medium", "high", "max"};
   switch (it) {
-    case 0: snprintf(name, nn, "%s", LT("Aus nach", "Off after")); snprintf(val, nv, "%s", cfg.lang ? (cfg.timeout == 0 ? "always on" : tdE[cfg.timeout]) : tdD[cfg.timeout]); break;
+    case 0: snprintf(name, nn, "%s", LT("Aus nach", "Off after")); snprintf(val, nv, "%s", cfg.lang ? tdE[cfg.timeout] : td[cfg.timeout]); break;
     case 1: snprintf(name, nn, "%s", LT("Rundlauf", "Auto rotate")); snprintf(val, nv, "%s", cfg.cycle == 0 ? LT("aus", "off") : cyc[cfg.cycle]); break;
-    case 2: { static const char *brD[4] = {"niedrig", "mittel", "hoch", "max"}; static const char *brE[4] = {"low", "medium", "high", "max"};
-      snprintf(name, nn, "%s", LT("Helligkeit", "Brightness")); snprintf(val, nv, "%s", cfg.lang ? brE[cfg.bright] : brD[cfg.bright]); break; }
+    case 2: snprintf(name, nn, "%s", LT("Helligkeit", "Brightness")); snprintf(val, nv, "%s", cfg.lang ? brE[cfg.bright] : brD[cfg.bright]); break;
     case 3: snprintf(name, nn, "%s", LT("Drehen 180", "Rotate 180")); snprintf(val, nv, "%s", cfg.rot ? ja : nein); break;
-    case 4: snprintf(name, nn, "%s", LT("Beim Start", "At start")); snprintf(val, nv, "%s", cfg.start ? LT("Herz", "Heart") : LT("zuletzt", "last")); break;
-    case 5: snprintf(name, nn, "%s", LT("Alarm weckt", "Alert wakes")); snprintf(val, nv, "%s", cfg.wake ? ja : nein); break;
-    case 6: snprintf(name, nn, "%s", LT("Sprache", "Language")); snprintf(val, nv, "%s", cfg.lang ? "English" : "Deutsch"); break;
-    case 7: snprintf(name, nn, "%s", LT("Displaychip", "Display chip")); snprintf(val, nv, "%s", cfg.drv ? "SSD1306" : "SH1106"); break;
-    case 8: snprintf(name, nn, "%s", LT("Werkseinst.", "Factory reset")); snprintf(val, nv, "%s", LT("kurz", "short")); break;
+    case 4: snprintf(name, nn, "%s", LT("Start-Bild", "Start screen")); snprintf(val, nv, "%s", cfg.start ? LT("Herz", "Heart") : LT("zuletzt", "last")); break;
+    case 5: snprintf(name, nn, "%s", LT("Start-Quelle", "Start source")); snprintf(val, nv, "%s", cfg.src ? LT("Elektr.", "Electr.") : LT("Kalibr.", "Calib.")); break;
+    case 6: snprintf(name, nn, "%s", LT("Alarm weckt", "Alert wakes")); snprintf(val, nv, "%s", cfg.wake ? ja : nein); break;
+    case 7: snprintf(name, nn, "%s", LT("Sprache", "Language")); snprintf(val, nv, "%s", cfg.lang ? "English" : "Deutsch"); break;
+    case 8: snprintf(name, nn, "%s", LT("Displaychip", "Display chip")); snprintf(val, nv, "%s", cfg.drv ? "SSD1306" : "SH1106"); break;
+    case 9: snprintf(name, nn, "%s", LT("Werkseinst.", "Factory reset")); snprintf(val, nv, "%s", LT("kurz", "short")); break;
   }
 }
 
@@ -210,7 +231,7 @@ void uiApplyHardware() {
 void uiChange() {
   uint8_t s = uiScreen, it = uiItem;
   if (s != S_EINST) {
-    if (it == 0) cfg.inCycle ^= (1 << s);
+    if (it == 0) cfg.inCycle ^= (uint16_t)(1u << s);
     else if (s == S_KURVE) cfg.win = (cfg.win + 1) % 3;
     else if (s == S_ZAEHL) { memset(uiCnt, 0, sizeof(uiCnt)); uiToast(LT("Zaehler geloescht", "Counters cleared")); }
     else if (s == S_UHR) cfg.tz = (cfg.tz + 1) % 27;
@@ -222,10 +243,11 @@ void uiChange() {
     case 2: cfg.bright = (cfg.bright + 1) % 4; break;
     case 3: cfg.rot ^= 1; break;
     case 4: cfg.start ^= 1; break;
-    case 5: cfg.wake ^= 1; break;
-    case 6: cfg.lang ^= 1; break;
-    case 7: cfg.drv ^= 1; break;
-    case 8: { uint8_t keep = cfg.last; cfgDefaults(); cfg.last = keep; uiToast(LT("Zurueckgesetzt", "Reset done")); break; }
+    case 5: cfg.src ^= 1; uiToast(LT("gilt ab Neustart", "applies after restart"), 2200); break;
+    case 6: cfg.wake ^= 1; break;
+    case 7: cfg.lang ^= 1; break;
+    case 8: cfg.drv ^= 1; break;
+    case 9: { uint8_t keep = cfg.last; cfgDefaults(); cfg.last = keep; uiToast(LT("Zurueckgesetzt", "Reset done")); break; }
   }
   uiApplyHardware();
 }
@@ -241,6 +263,51 @@ void uiRecord() {
   uiToast(evState == 1 ? LT("AUFNAHME GESTARTET", "RECORDING STARTED") : LT("Aufnahme geht nicht", "Cannot record"), 2500);
 }
 
+// ================= Reaktionsspiel =================
+// Ein Ball faellt von links oben in einer Kurve zum Punkt unten in der Mitte. Druecke genau dann, wenn er den Punkt erreicht.
+// Angezeigt wird die Abweichung in Millisekunden (minus = zu frueh, plus = zu spaet).
+enum { G_WAIT = 0, G_FALL = 1, G_RESULT = 2 };
+uint8_t  gPhase = G_WAIT;
+uint32_t gT0 = 0, gWaitUntil = 0, gResultUntil = 0;
+const uint32_t G_DUR = 1500UL;          // Fallzeit bis zum Punkt
+int32_t  gDev = 0;                      // letzte Abweichung in ms
+uint8_t  gKind = 0;                     // 0 keine, 1 Treffer, 2 zu frueh gedrueckt, 3 verpasst
+int32_t  gBest = -1;                    // beste Abweichung (Betrag) in ms
+uint32_t gTries = 0, gSum = 0;          // Treffer und Summe der Betraege
+
+void gameNextRound(uint32_t now) {
+  gPhase = G_WAIT;
+  gWaitUntil = now + 900UL + (esp_random() % 1400UL);
+}
+void gameStart() {
+  uiMode = 2;
+  gKind = 0;
+  gameNextRound(millis());
+  uiRenderT = 0;
+}
+void gameHit(uint32_t tPress) {
+  uint32_t now = millis();
+  if (gPhase == G_WAIT) {                // zu frueh: der Ball faellt noch gar nicht
+    gKind = 2; gPhase = G_RESULT; gResultUntil = now + 1500UL;
+  } else if (gPhase == G_FALL) {
+    int32_t dev = (int32_t)(tPress - (gT0 + G_DUR));
+    gDev = dev;
+    if (dev > -700 && dev < 700) {
+      gKind = 1; gTries++;
+      int32_t a = dev < 0 ? -dev : dev;
+      gSum += a;
+      if (gBest < 0 || a < gBest) gBest = a;
+    } else gKind = 3;
+    gPhase = G_RESULT; gResultUntil = now + 2200UL;
+  }
+  uiRenderT = 0;
+}
+void gameTick(uint32_t now) {
+  if (gPhase == G_WAIT && now >= gWaitUntil) { gPhase = G_FALL; gT0 = now; }
+  else if (gPhase == G_FALL && now > gT0 + G_DUR + 700UL) { gKind = 3; gDev = 700; gPhase = G_RESULT; gResultUntil = now + 2000UL; }
+  else if (gPhase == G_RESULT && now >= gResultUntil) gameNextRound(now);
+}
+
 // ---- Gesten: 1, 2, 3 = Kurzdruecke, 4 = lang ----
 void uiGesture(uint8_t g) {
   uint32_t now = millis();
@@ -253,8 +320,8 @@ void uiGesture(uint8_t g) {
   if (uiMode == 0) {
     if (g == 1) { uiScreen = (uiScreen + 1) % S_COUNT; uiCycleT = now; }
     else if (g == 2) { uiScreen = (uiScreen + S_COUNT - 1) % S_COUNT; uiCycleT = now; }
-    else if (g == 4) { uiMode = 1; uiItem = 0; }
-  } else {
+    else if (g == 4) { if (uiScreen == S_SPIEL) gameStart(); else { uiMode = 1; uiItem = 0; } }
+  } else if (uiMode == 1) {
     if (g == 1) uiChange();
     else if (g == 2) uiLeaveSettings();
     else if (g == 4) { uiItem++; if (uiItem >= uiItemCount(uiScreen)) uiLeaveSettings(); }
@@ -271,23 +338,30 @@ void uiButtonTick(uint32_t now) {
   if (lv != last) { last = lv; chg = now; }
   if ((now - chg) > UI_DEBOUNCE && lv != stable) {
     stable = lv;
-    if (stable == LOW) { down = now; longDone = false; }
-    else if (!longDone) {
+    if (stable == LOW) {
+      down = now; longDone = false; uiLastAct = now;
+      if (oled.on && uiMode == 2) gameHit(chg);                  // Spiel: der Druck zaehlt sofort (Zeitpunkt der Flanke)
+    } else if (!longDone && uiMode != 2) {
       clicks++; lastRel = now;
       if (clicks >= 3) { clicks = 0; uiGesture(3); }
     }
   }
-  if (stable == LOW && !longDone && (now - down) >= UI_LONG_MS) { longDone = true; clicks = 0; uiGesture(4); }
+  if (stable == LOW && !longDone && (now - down) >= UI_LONG_MS) {
+    longDone = true; clicks = 0;
+    if (uiMode == 2) { uiMode = 0; uiToast(LT("Spiel beendet", "Game over"), 1200); oled.dirty = true; uiRenderT = 0; }
+    else uiGesture(4);
+  }
   if (stable == HIGH && clicks > 0 && (now - lastRel) >= UI_MULTI_MS) { uint8_t c = clicks; clicks = 0; uiGesture(c); }
 }
 
-// ---- Zeichnen ----
+// ================= Zeichnen =================
 void uiHeader(const char *name) {
   oled.text(0, 0, name);
   char b[12];
   snprintf(b, sizeof(b), "%d/%d", (int)uiScreen + 1, (int)S_COUNT);
   oled.textR(127, 0, b);
-  if (bleConnected) oled.textR(100, 0, "BT");
+  if (bleConnected) oled.textR(104, 0, "BT");
+  if (evState == 1 && ((millis() / 400) & 1)) oled.disc(84, 4, 2);    // Aufnahme laeuft: blinkender Punkt
   oled.hline(0, 9, 128);
 }
 
@@ -295,14 +369,71 @@ void uiScreenHerz() {
   uiHeader(uiScreenName(S_HERZ));
   char b[16];
   float hr = hrBpm;
-  if (hr > 0.0f && !noSignal) snprintf(b, sizeof(b), "%3d", (int)(hr + 0.5f)); else snprintf(b, sizeof(b), "---");
+  bool ok = hr > 0.0f && !noSignal;
+  if (ok) snprintf(b, sizeof(b), "%3d", (int)(hr + 0.5f)); else snprintf(b, sizeof(b), "---");
   oled.text(0, 14, b, 4);
-  oled.text(76, 36, "/min");
-  bool beat = (millis() - lastBeatMs) < 130UL && hr > 0.0f;
-  uiHeart(98, 14, beat);
-  oled.hline(0, 45, 128);
-  oled.textC(64, 48, uiNote());
-  oled.textC(64, 57, uiModeName());
+  oled.text(76, 35, "/min");
+  float sc = uiHeartScale();
+  uiHeartScaled(108, 25, sc, ok);                       // gefuellt und pulsierend, ohne Signal nur der Umriss
+  oled.hline(0, 46, 128);
+  oled.textC(64, 49, uiNote());
+  oled.text(0, 57, uiModeName());
+  uint32_t e = devEpoch();
+  if (e) { int y, mo, d, hh, mm, ss; uiCivil(e, y, mo, d, hh, mm, ss); snprintf(b, sizeof(b), "%02d:%02d", hh, mm); oled.textR(127, 57, b); }
+}
+
+// Alle Schlaege uebereinander, an der R-Zacke ausgerichtet
+#define OV_PRE   32
+#define OV_POST  57
+#define OV_N     (OV_PRE + OV_POST + 1)
+#define OV_BEATS 8
+void uiScreenUeber() {
+  uiHeader(uiScreenName(S_UEBER));
+  uint32_t head = ringHead;
+  uint32_t bc = beatCount;
+  int top = 12, baseY = 48;
+  uint32_t seqs[OV_BEATS];
+  int nb = 0;
+  for (uint32_t k = 0; k < bc && k < BEAT_RING && nb < OV_BEATS; k++) {
+    uint32_t seq = beatSeqRing[(bc - 1 - k) % BEAT_RING];
+    if (seq + OV_POST + 1 >= head) continue;                        // noch nicht fertig aufgezeichnet
+    if (head - seq > RING_SIZE - OV_PRE - 8 || seq < OV_PRE) break; // schon aus dem Speicher gefallen
+    seqs[nb++] = seq;
+  }
+  if (nb == 0) { oled.textC(64, 30, LT("sammle Schlaege ...", "collecting beats ...")); return; }
+  float amp = 1.0f;
+  float sgn[OV_BEATS], base[OV_BEATS];
+  for (int b = 0; b < nb; b++) {
+    uint32_t s0 = seqs[b] - OV_PRE;
+    float bs = 0;
+    for (int i = 0; i < 6; i++) bs += (float)ring[(s0 + i) & RING_MASK];
+    bs /= 6.0f;
+    float mx = 0, mn = 0;
+    for (int i = 0; i < OV_N; i++) { float v = (float)ring[(s0 + i) & RING_MASK] - bs; if (v > mx) mx = v; if (v < mn) mn = v; }
+    sgn[b] = (mx >= -mn) ? 1.0f : -1.0f;                           // R-Zacke immer nach oben zeichnen
+    base[b] = bs;
+    float a = mx >= -mn ? mx : -mn;
+    if (a > amp) amp = a;
+  }
+  if (amp > uiAmp) uiAmp = amp; else uiAmp += (amp - uiAmp) * 0.05f;
+  if (uiAmp < 3000.0f) uiAmp = 3000.0f;
+  float k = (float)(baseY - top) / (uiAmp * 1.05f);
+  oled.vline((int)(OV_PRE * 127.0f / (OV_N - 1)), top, 50, true);       // Marke an der R-Zacke
+  for (int b = nb - 1; b >= 0; b--) {                                // aelteste zuerst, neuester zuletzt (dicker)
+    uint32_t s0 = seqs[b] - OV_PRE;
+    int px0 = 0, py0 = 0;
+    for (int i = 0; i < OV_N; i++) {
+      float v = ((float)ring[(s0 + i) & RING_MASK] - base[b]) * sgn[b];
+      int x = (int)(i * 127.0f / (OV_N - 1));
+      int y = baseY - (int)(v * k);
+      if (y < top) y = top; if (y > 62) y = 62;
+      if (i > 0) { oled.line(px0, py0, x, y); if (b == 0) oled.line(px0, py0 + 1, x, y + 1); }
+      px0 = x; py0 = y;
+    }
+  }
+  char t[20];
+  snprintf(t, sizeof(t), "%d %s", nb, LT("Schlaege", "beats"));
+  oled.textR(127, 55, t);
 }
 
 void uiScreenKurve() {
@@ -319,7 +450,6 @@ void uiScreenKurve() {
   if (head < n) return;
   uint32_t start = head - n;
   int top = 11, bot = 62;
-  // Spannweite im Fenster
   int32_t mn = 2147483647L, mx = -2147483647L - 1;
   for (uint32_t i = 0; i < n; i++) {
     int32_t v = ring[(start + i) & RING_MASK];
@@ -339,10 +469,11 @@ void uiScreenKurve() {
     }
     int y1 = bot - (int)(((float)hi - uiMn) * (bot - top) / span);
     int y2 = bot - (int)(((float)lo - uiMn) * (bot - top) / span);
-    if (y1 < top) y1 = top; if (y2 > bot) y2 = bot; if (y2 < y1) y2 = y1;
+    if (y1 < top) y1 = top;
+    if (y2 > bot) y2 = bot;
+    if (y2 < y1) y2 = y1;
     oled.vline(x, y1, y2 - y1 + 1);
   }
-  // Schlagmarken
   uint32_t bc = beatCount;
   for (uint32_t k = 0; k < BEAT_RING && k < bc; k++) {
     uint32_t seq = beatSeqRing[(bc - 1 - k) % BEAT_RING];
@@ -350,20 +481,70 @@ void uiScreenKurve() {
   }
 }
 
+// Verlauf der Abstaende (Tachogramm): oben das Maximum, unten das Minimum, passt sich selbst an
 void uiScreenAbst() {
   uiHeader(uiScreenName(S_ABST));
-  if (dispRrCount == 0) { oled.textC(64, 30, LT("noch keine Schlaege", "no beats yet")); return; }
-  for (int i = 0; i < 6; i++) {
-    if ((uint32_t)i >= dispRrCount) break;
-    uint32_t idx = (dispRrCount - 1 - i) & 7;
-    int ms = dispRr[idx];
-    char b[20];
-    snprintf(b, sizeof(b), "%4d ms", ms);
-    int y = 12 + i * 8;
-    oled.text(0, y, b);
-    int bw = (ms - 300) * 70 / 1200; if (bw < 1) bw = 1; if (bw > 70) bw = 70;
-    oled.fill(54, y + 1, bw, 5);
+  if (dispRrCount < 2) { oled.textC(64, 30, LT("noch keine Schlaege", "no beats yet")); return; }
+  int n = dispRrCount < 100 ? (int)dispRrCount : 100;
+  int mn = 65535, mx = 0;
+  for (int i = 0; i < n; i++) {
+    int v = dispRr[(dispRrCount - n + i) & 127];
+    if (v < mn) mn = v;
+    if (v > mx) mx = v;
   }
+  int pad = (mx - mn) / 10 + 10;
+  int lo = mn - pad, hi = mx + pad;
+  int gx0 = 27, gx1 = 127, gy0 = 12, gy1 = 50;
+  char b[12];
+  snprintf(b, sizeof(b), "%d", mx); oled.text(0, gy0, b);
+  snprintf(b, sizeof(b), "%d", mn); oled.text(0, gy1 - 7, b);
+  oled.text(0, 28, "ms");
+  oled.vline(gx0 - 2, gy0, gy1 - gy0 + 1);
+  oled.hline(gx0 - 2, gy1, gx1 - gx0 + 3);
+  int px0 = 0, py0 = 0;
+  for (int i = 0; i < n; i++) {
+    int v = dispRr[(dispRrCount - n + i) & 127];
+    int x = gx0 + (n > 1 ? i * (gx1 - gx0) / (n - 1) : 0);
+    int y = gy1 - (int)((long)(v - lo) * (gy1 - gy0) / (hi - lo));
+    if (y < gy0) y = gy0;
+    if (y > gy1) y = gy1;
+    if (i > 0) oled.line(px0, py0, x, y);
+    px0 = x; py0 = y;
+  }
+  int last = dispRr[(dispRrCount - 1) & 127];
+  char t[28];
+  snprintf(t, sizeof(t), "n=%d  %d ms  %d/min", n, last, last > 0 ? (int)(60000L / last) : 0);
+  oled.textC(64, 55, t);
+}
+
+// Statistik der letzten Schlaege (Faustwerte, keine Diagnose)
+void uiScreenStat() {
+  uiHeader(uiScreenName(S_STAT));
+  int n = 0;
+  float sum = 0;
+  int mn = 65535, mx = 0;
+  float v[100];
+  int cnt = dispRrCount < 100 ? (int)dispRrCount : 100;
+  for (int i = 0; i < cnt; i++) {
+    int r = dispRr[(dispRrCount - cnt + i) & 127];
+    if (r < 250 || r > 3000) continue;
+    v[n++] = (float)r; sum += r;
+    if (r < mn) mn = r;
+    if (r > mx) mx = r;
+  }
+  if (n < 3) { oled.textC(64, 30, LT("sammle Schlaege ...", "collecting beats ...")); return; }
+  float mean = sum / n, ss = 0, sd = 0;
+  for (int i = 0; i < n; i++) ss += (v[i] - mean) * (v[i] - mean);
+  float sdnn = sqrtf(ss / n);
+  for (int i = 1; i < n; i++) { float d = v[i] - v[i - 1]; sd += d * d; }
+  float rmssd = sqrtf(sd / (n - 1));
+  char b[28];
+  snprintf(b, sizeof(b), "%s %d/min", LT("Mittel:", "Mean:"), (int)(60000.0f / mean + 0.5f)); oled.text(0, 12, b);
+  snprintf(b, sizeof(b), "Min/Max: %d / %d", (int)(60000.0f / mx + 0.5f), (int)(60000.0f / mn + 0.5f)); oled.text(0, 20, b);
+  snprintf(b, sizeof(b), "RR: %d-%d ms", mn, mx); oled.text(0, 28, b);
+  snprintf(b, sizeof(b), "SDNN: %d ms", (int)(sdnn + 0.5f)); oled.text(0, 36, b);
+  snprintf(b, sizeof(b), "RMSSD: %d ms", (int)(rmssd + 0.5f)); oled.text(0, 44, b);
+  snprintf(b, sizeof(b), "%s %d", LT("Schlaege:", "Beats:"), n); oled.text(0, 54, b);
 }
 
 void uiScreenStatus() {
@@ -375,7 +556,7 @@ void uiScreenStatus() {
   snprintf(b, sizeof(b), "Signal: %s", saturated ? LT("uebersteuert", "overload") : (noSignal ? LT("keins", "none") : LT("da", "present"))); oled.text(0, 36, b);
   snprintf(b, sizeof(b), "%s %s", LT("Aufnahme:", "Record:"), evState == 1 ? LT("laeuft", "running") : (evState == 2 ? LT("fertig", "ready") : LT("bereit", "idle"))); oled.text(0, 44, b);
   uint32_t s = millis() / 1000UL;
-  snprintf(b, sizeof(b), "V37  %02lu:%02lu:%02lu #%u", (unsigned long)(s / 3600), (unsigned long)((s / 60) % 60), (unsigned long)(s % 60), (unsigned)bootCount);
+  snprintf(b, sizeof(b), "V38  %02lu:%02lu:%02lu #%u", (unsigned long)(s / 3600), (unsigned long)((s / 60) % 60), (unsigned long)(s % 60), (unsigned)bootCount);
   oled.text(0, 54, b);
 }
 
@@ -411,6 +592,50 @@ void uiScreenUhr() {
   snprintf(b, sizeof(b), "UTC%+d", (int)cfg.tz - 12);
   oled.textR(127, 48, b);
   oled.textC(64, 57, timeState == 2 ? LT("von der App gesetzt", "set by the app") : LT("aus Flash, ungefaehr", "from flash, approx."));
+}
+
+void uiScreenSpiel() {
+  uiHeader(uiScreenName(S_SPIEL));
+  oled.textC(64, 16, LT("REAKTIONSSPIEL", "REACTION GAME"));
+  oled.textC(64, 28, LT("Ball faellt zum Punkt:", "Ball falls to the dot:"));
+  oled.textC(64, 37, LT("druecke im Moment des", "press at the moment"));
+  oled.textC(64, 46, LT("Aufpralls", "it lands"));
+  if (gBest >= 0) {
+    char b[28];
+    snprintf(b, sizeof(b), "%s %d ms", LT("Bestwert:", "Best:"), (int)gBest);
+    oled.textC(64, 55, b);
+  } else oled.textC(64, 55, LT("lang: starten", "hold: start"));
+}
+
+void uiRenderGame(uint32_t now) {
+  oled.text(0, 0, LT("SPIEL", "GAME"));
+  char b[28];
+  if (gBest >= 0) { snprintf(b, sizeof(b), "%s %dms", LT("best", "best"), (int)gBest); oled.textR(127, 0, b); }
+  oled.hline(0, 9, 128);
+  // Zielpunkt unten in der Mitte
+  const int tx = 64, ty = 52;
+  oled.circ(tx, ty, 5);
+  oled.disc(tx, ty, 1);
+  oled.hline(0, 60, 128);
+  if (gPhase == G_FALL || (gPhase == G_RESULT && gKind == 1)) {
+    float u = gPhase == G_FALL ? (float)(now - gT0) / (float)G_DUR : (float)(gT0 + G_DUR + gDev - gT0) / (float)G_DUR;
+    float bx = 4.0f + (tx - 4.0f) * u;
+    float by = 14.0f + (ty - 14.0f) * u * u;
+    oled.disc((int)bx, (int)by, 3);
+  }
+  if (gPhase == G_WAIT) oled.textC(64, 28, LT("achtung ...", "get ready ..."));
+  if (gPhase == G_RESULT) {
+    if (gKind == 1) {
+      snprintf(b, sizeof(b), "%+d ms", (int)gDev);
+      oled.textC(64, 14, b, 2);
+      oled.textC(64, 32, gDev < 0 ? LT("zu frueh", "too early") : LT("zu spaet", "too late"));
+      uint32_t avg = gTries ? gSum / gTries : 0;
+      snprintf(b, sizeof(b), "%s %d ms", LT("Schnitt", "avg"), (int)avg);
+      oled.textC(64, 42, b);
+    } else if (gKind == 2) oled.textC(64, 22, LT("ZU FRUEH gedrueckt", "pressed TOO EARLY"));
+    else oled.textC(64, 22, LT("verpasst", "missed"));
+  }
+  if (gPhase != G_RESULT) oled.textR(127, 53, LT("lang=Ende", "hold=end"));
 }
 
 void uiScreenHilfe() {
@@ -458,25 +683,31 @@ void uiSettingsView() {
 
 void uiRender() {
   oled.clear();
-  if (millis() < uiSplashUntil) {
-    oled.textC(64, 8, "MAD WORLD LAB 73", 1);
-    oled.textC(64, 22, "EKG V37", 2);
-    oled.textC(64, 44, "MAX30003", 1);
-    oled.textC(64, 54, LT("startet ...", "starting ..."), 1);
+  uint32_t now = millis();
+  if (now < uiSplashUntil) {
+    oled.textC(64, 4, "MAD WORLD LAB 73", 1);
+    oled.textC(64, 16, "EKG V38", 2);
+    oled.textC(64, 36, "MAX30003", 1);
+    oled.textC(64, 46, LT("Keine Elektroden am", "No electrodes on the"), 1);
+    oled.textC(64, 55, LT("Koerper mit USB!", "body while on USB!"), 1);
     return;
   }
-  if (uiMode == 1) uiSettingsView();
+  if (uiMode == 2) uiRenderGame(now);
+  else if (uiMode == 1) uiSettingsView();
   else switch (uiScreen) {
     case S_HERZ: uiScreenHerz(); break;
+    case S_UEBER: uiScreenUeber(); break;
     case S_KURVE: uiScreenKurve(); break;
     case S_ABST: uiScreenAbst(); break;
+    case S_STAT: uiScreenStat(); break;
     case S_STATUS: uiScreenStatus(); break;
     case S_ZAEHL: uiScreenZaehl(); break;
     case S_UHR: uiScreenUhr(); break;
+    case S_SPIEL: uiScreenSpiel(); break;
     case S_HILFE: uiScreenHilfe(); break;
     default: uiScreenEinst(); break;
   }
-  if (millis() < uiToastUntil) {
+  if (now < uiToastUntil) {
     oled.fill(0, 52, 128, 12);
     oled.textC(64, 55, uiToastTxt, 1, false);
   }
@@ -491,7 +722,7 @@ void uiScanMarkers() {
     uint8_t t = mkArr[k % MK_CAP].type;
     if (t < 8) uiCnt[t]++;
     bool alarm = (t == MK_PAUSE || t == MK_TACHY || t == MK_BRADY || t == MK_LEADOFF || t == MK_NOISE);
-    if (alarm && cfg.wake && oled.present) {
+    if (alarm && cfg.wake && oled.present && uiMode != 2) {
       char b[26];
       snprintf(b, sizeof(b), "%s: %s", LT("ACHTUNG", "ALERT"), uiMkName(t));
       uiToast(b, 6000);
@@ -511,7 +742,7 @@ bool uiInit() {
   if (!ok) { Serial.println("Display: nicht gefunden (I2C 0x3C/0x3D an SDA 25, SCL 26). Taste wie bisher: jeder Druck = Situationsspeicher."); return false; }
   Serial.printf("Display gefunden (I2C 0x%02X, Chip %s). Taste: 1x weiter, 2x zurueck, lang einstellen, 3x Aufnahme.\n", oled.addr, cfg.drv ? "SSD1306" : "SH1106");
   uiScreen = cfg.start ? S_HERZ : cfg.last;
-  if (uiScreen >= S_COUNT) uiScreen = S_HERZ;
+  if (uiScreen >= S_COUNT || uiScreen == S_SPIEL) uiScreen = S_HERZ;
   uiLastAct = uiCycleT = millis();
   uiSplashUntil = millis() + 2500UL;
   uiRender();
@@ -523,6 +754,7 @@ bool uiInit() {
 void uiTick(uint32_t now) {
   if (!oled.present) return;
   uiButtonTick(now);
+  if (uiMode == 2) gameTick(now);
   if (oled.busy()) { if (!isrPending) oled.service(); return; }
   uiScanMarkers();
   {                                                    // zuletzt gezeigten Bildschirm sichern (nur ohne Rundlauf, schont den Flash)
@@ -530,7 +762,7 @@ void uiTick(uint32_t now) {
     if (savedScr == 255) savedScr = uiScreen;
     if (uiScreen != savedScr && uiMode == 0 && cfg.cycle == 0 && (now - uiLastAct) > 10000UL) {
       savedScr = uiScreen;
-      if (prefs.begin("mwekg", false)) { prefs.putUChar("dlast", uiScreen); prefs.end(); }
+      if (prefs.begin("mwekg", false)) { prefs.putUChar("dlst2", uiScreen); prefs.end(); }
     }
   }
   if (uiMode == 0 && oled.on && cfg.cycle && (now - uiCycleT) >= UI_CYCLE_MS[cfg.cycle]) {
@@ -541,12 +773,15 @@ void uiTick(uint32_t now) {
     }
     uiRenderT = 0;
   }
-  if (oled.on && cfg.timeout && (now - uiLastAct) >= UI_TIMEOUT_MS[cfg.timeout]) {
+  if (uiMode != 2 && oled.on && cfg.timeout && (now - uiLastAct) >= UI_TIMEOUT_MS[cfg.timeout]) {
     if (uiMode == 1) uiLeaveSettings();
     oled.power(false);
   }
   if (oled.on) {
-    uint32_t period = (uiMode == 0 && (uiScreen == S_HERZ || uiScreen == S_KURVE)) ? 100UL : 200UL;
+    uint32_t period = 200UL;
+    if (uiMode == 2) period = 25UL;
+    else if (uiMode == 0 && uiScreen == S_HERZ) period = 50UL;
+    else if (uiMode == 0 && (uiScreen == S_KURVE || uiScreen == S_UEBER)) period = 100UL;
     if (uiRenderT == 0 || (now - uiRenderT) >= period) {
       uiRenderT = now ? now : 1;
       uiRender();
