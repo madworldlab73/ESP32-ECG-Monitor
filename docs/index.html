@@ -1,0 +1,1251 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mad World LAB 73 EKG V18 TEST</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0f14">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<!--
+  MAD WORLD LAB 73 - EKG-Anzeige per Bluetooth (Web Bluetooth)
+  Versionsverlauf:
+   V18  NEU (Datei EKG_App_V18.html = index.html im Ordner MadWorldLab73_App, passend zu Sketch V34):
+        HANDY-APP (PWA). Dieselbe Seite, jetzt installierbar und offline nutzbar, sobald sie ueber
+        https geladen wird (siehe LIESMICH_Handy-App.txt): Manifest (Name, Symbol, Vollbild),
+        Service Worker (Zwischenspeicher: Seite startet auch ohne Internet, Updates kommen sofort
+        sobald Netz da ist), Knopf "BILDSCHIRM" (haelt den Bildschirm an, sonst schlaeft das Handy
+        nach kurzer Zeit ein und Bluetooth, Ton und Anzeige stehen), Karte "Als App auf dem
+        Handy" mit Installieren-Knopf und den ehrlichen Grenzen (Hintergrund). Als lokale Datei
+        funktioniert alles wie bisher; die App-Funktionen (Installieren, Offline) gibt es nur
+        ueber https.
+        Stand: Manifest, Service Worker und Offline-Start im Browser geprueft; Installieren und
+        Bildschirm-halten am echten Handy noch nicht.
+   V17  NEU (Datei EKG_App_V17.html, passend zu Sketch V34): erwartet Sketch V34. Der Situations-
+        speicher haelt jetzt hoechstens 3 min je Ereignis (60 s Vorlauf, bis 2 min danach), siehe
+        Sketch V34 (V33 stuerzte beim Verbinden ab). Sonst wie V16.
+   V16  NEU (Datei EKG_App_V16.html, passend zu Sketch V33): erwartet jetzt Sketch V33
+        (V32 hatte einen Bluetooth-Fehler, siehe Sketch V33). Sonst wie V15.
+   V15  NEU (Datei EKG_App_V15.html, passend zu Sketch V32):
+        (1) SITUATIONSSPEICHER: Die zweite Taste am ESP32 (BOOT, nicht Reset) speichert eine
+            Situation: 60 s VOR dem ersten Druck bis 60 s NACH dem letzten Druck (jeder weitere
+            Druck verlaengert, hoechstens 300 s). Die App holt das fertige Ereignis automatisch
+            per Bluetooth ab (fehlende Pakete werden neu angefordert), speichert es im Browser
+            (Art EREIGNIS, oben in der Liste "Gespeicherte Aufnahmen") und zeigt es mit
+            "Ansehen" (ganze Aufnahme, Schlagmarken, Marke beim ersten Druck), "Bericht"
+            und "CSV" (mit Schlagmarken und allen Abstaenden). Karte "Situationsspeicher" und Chip
+            "EREIGNIS" zeigen, ob gerade aufgezeichnet oder uebertragen wird. Ein altes Geraet
+            (Sketch bis V31) hat die Funktion nicht, das steht dann dort.
+        (2) ABSTAENDE GENAU: Zwischen den roten Schlagmarken steht auf der Kurve der Abstand
+            in ms (grau normal, orange vorzeitig, gelb lang). Neue Tabelle "Abstaende zwischen
+            den Herzschlaegen" mit den letzten 14 Abstaenden (vor wie vielen Sekunden, ms,
+            Herzfrequenz, Abweichung zum Median in %, Bewertung). Im Tachogramm Hilfslinien bei
+            800 und 1000 ms und Zahlen bei Ausreissern und beim letzten Punkt.
+        Stand: Ablauf mit nachgebildetem Geraet im Browser geprueft, mit echtem Geraet noch nicht.
+   V14  NEU (Datei EKG_App_V14.html, passend zu Sketch V31, Sketch unveraendert):
+        (1) TEST-HINWEIS: oben steht fest "TEST-APP: nur zum Testen und Ausprobieren, kein
+            Medizinprodukt, nicht zur Ueberwachung oder Anwendung an Menschen".
+        (2) ALARM: Bei SCHLECHT (rot) aus echten Rhythmus-Gruenden (Herzfrequenz unter 40 oder ueber
+            120, Pause ab 2 s, stark unregelmaessig, ab 6 vorzeitigen Schlaegen pro Minute),
+            wenn das Signal nicht gestoert ist und die Bedingung 6 s anhaelt, sowie bei
+            Geraetealarm (Elektrode ab, uebersteuert, kein Herzschlag) nach 3 s: rotes
+            blinkendes Banner oben, Ton (Schalter ALARMTON, am Anfang AUS, weil der Browser
+            erst nach einem Tippen Ton erlaubt), Vibration, Eintrag im Ereignisprotokoll und in
+            der CSV. "Quittieren" gibt 2 min Ruhe; besteht die Bedingung danach weiter, meldet
+            sich der Alarm wieder. Bei Testsignalen heisst er "TEST-ALARM".
+        (3) TESTFELD (Knopf "Testfeld" neben QUELLE, absichtlich unauffaellig): Fehler einspeisen
+            und pruefen, ob die App sie erkennt und Alarm gibt. Auswahl: normal, Vorhofflimmern-
+            Muster, zu langsam, sehr langsam, etwas schnell, zu schnell, Pausen, einzelne und
+            haeufige Extrasystolen, Bigeminus, Trigeminus, Bewegungsstoerung, Elektrode ab.
+            "Testsignal starten" laeuft wie ein Geraet (Kurve, Erkennung, Ampel, Alarm).
+            "Selbsttest aller Fehler" rechnet alle Muster sofort durch und zeigt je Fehler:
+            was die App sagt, was erwartet wird, ob Alarm, bestanden oder nicht.
+            "Alarm ausloesen (Test)" und "Ton testen" pruefen Banner, Ton und Vibration.
+        Hinweis: Alarm und Ton ersetzen KEINE Ueberwachung. Der Ton funktioniert nur, solange die
+        Seite offen und das Tablet nicht im Ruhezustand ist.
+        Stand: im Demo-Modus und im Browser geprueft, mit echtem Geraet noch nicht.
+   V13  NEU (Datei EKG_App_V13.html, passend zu Sketch V31):
+        Die App zeigt, welcher Sketch WIRKLICH auf dem verbundenen Geraet laeuft (nicht nur,
+        fuer welchen sie gebaut ist). Der Sketch V31 meldet seine Version in der neuen
+        Bluetooth-Eigenschaft INFO (UUID ...0006, Text zum Beispiel "V31 Dec  1 2026").
+        Oben neben der App-Version steht ein Chip "Geraet: ...": gruen = Version wie erwartet,
+        gelb = andere Version (App erwartet V31), rot = Geraet meldet keine Version
+        (Sketch aelter als V31). Die Version steht auch im Systemcheck, in der Karte "Geraet",
+        im Ereignisprotokoll und in der CSV (Zeile "Geraet: ... | Sketch auf dem Geraet: ...").
+        Hinweis: Android merkt sich manchmal die alte Eigenschaftsliste eines Geraets. Zeigt die
+        App "aelter als V31", obwohl V31 hochgeladen wurde: Bluetooth am Tablet aus/an.
+        Stand: Verbindungsablauf mit nachgebildetem Geraet im Browser geprueft, mit echtem
+        Geraet noch nicht.
+   V12  NEU (Datei EKG_App_V12.html, passend zu Sketch V30):
+        (1) Die Zaehler "Ueberlaeufe" und "Tag-Fehler" werden jetzt SEIT DEM VERBINDEN gezeigt
+            (Gesamtzaehler des Geraets in Klammern). Der Gesamtzaehler zaehlt seit dem Start des
+            ESP32 und stand in der Aufnahme von 15:08 schon auf 488 und 523, ohne dass in der
+            Aufnahme selbst etwas passiert war. Gruen = seit dem Verbinden nichts passiert.
+        (2) Steigt ein Zaehler (Ueberlaeufe, Tag-Fehler, Watchdog, Register) waehrend die Seite
+            verbunden ist, wird das als Ereignis mit Zeit protokolliert (steht auch in der
+            CSV unter "Ereignisse waehrend der Aufnahme"). Faellt ein Zaehler (Neustart des
+            Geraets), wird auch das protokolliert.
+        (3) Passend zu Sketch V30: die blaue LED zeigt die EKG-Kurve (Hinweis in der Karte "Geraet").
+        Stand: im Demo-Modus geprueft, mit echtem Geraet noch nicht.
+   V11  NEU (Datei EKG_App_V11.html, passend zu Sketch V29, Sketch unveraendert):
+        (1) SIGNALGUETE gegen Bewegung: alle 0,5 s wird das Signal der letzten 6 s beurteilt
+            (gut / fraglich / gestoert): Uebereinstimmung der Schlagformen mit dem Median-
+            Schlag (Korrelation), Schwankung der Grundlinie, Ausreisser (Spanne), zu wenige
+            Schlaege. Die Klasse wird der Sekunde 3 s davor zugeordnet (Fenstermitte).
+            Gestoerte Sekunden werden NICHT ausgewertet (Ampel, Kennzahlen) und auf der
+            Kurve schraffiert; die Rohdaten bleiben unveraendert in der Aufnahme.
+            Chip "SIGNAL GUT/FRAGLICH/GESTOERT" oben; ab 30 s Dauerstoerung ein gelber
+            Hinweis "MESSUNG GESTOERT, Auswertung pausiert". Die CSV hat eine vierte Spalte
+            guete (0 gut, 1 fraglich, 2 gestoert, -1 unbekannt) und im Kopf die Zeiten je Klasse.
+        (2) NEUE RHYTHMUS-REGELN (auf den Abstaenden der letzten 60 s): Verdacht auf
+            Vorhofflimmern (unregelmaessig-unregelmaessig: nRMSSD ueber 0.10 und mehr als
+            50 % der Abstaende weichen ueber 10 % vom Vorgaenger ab) und Bigeminus-Muster
+            (mindestens 8 Wechsel kurz-lang, dazu regelmaessig: kurze und lange Abstaende je unter
+            10 % Streuung und mindestens 15 % Unterschied). Beide AUFFAELLIG (gelb), keine Diagnose.
+        (3) Neue Karte "Was die App erkennen kann und was nicht". Herzfehler (Klappen, Loecher)
+            und Herzinfarkt kann ein EKG mit einer Ableitung und diese App NICHT erkennen.
+            Kammerflimmern und Kammertachykardie sind an den Abstaenden allein nicht
+            zuverlaessig erkennbar (im Test an MIT-BIH nur 2 bis 19 % der Serien).
+        (4) Demo-Rhythmen: "Bigeminus", "Bewegungsstoerung" (zum Testen der Signalguete).
+        TEST V11 (der Code dieser Seite, im Browser, an 1275 Fenstern zu 60 s aus 44 Aufnahmen der
+        MIT-BIH Arrhythmia Database; Schlagerkennung als Nachbau von Sketch V29):
+          Vorhofflimmern: 113 von 115 Fenstern als "unregelmaessig-unregelmaessig" erkannt (98 %),
+            Vorhofflattern 7 von 8. In 3 von 379 rein normalen Fenstern (0,8 %) faelschlich, in
+            70 von 657 Fenstern mit vorzeitigen Schlaegen (11 %).
+          Bigeminus: 29 von 30 Fenstern (97 %); in rein normalen Fenstern 1 von 379.
+          Fenster mit vorzeitigen Kammerschlaegen: 536 von 563 mindestens AUFFAELLIG (95 %).
+          Rein normale Fenster: 42 von 379 (11 %) mindestens AUFFAELLIG (darunter echte
+            Herzfrequenz-Abweichungen), 6 SCHLECHT (1,6 %).
+          Kammerflimmern / -tachykardie (Serien von mindestens 3 vorzeitigen Kammerschlaegen):
+            an den Abstaenden allein nur 2 bis 19 % erkannt: NICHT zuverlaessig, daher keine Regel.
+          Signalguete (Nachbau in Python): eigene Aufnahmen 13:46 und 13:59 ohne gestoerte Sekunden;
+            14:34 gestoert genau um 65 s und 147 s; MIT-BIH 100/122/123/231 0 % gestoert,
+            200/203/228 etwa 45 bis 56 %, 119 (viele Kammerschlaege) 21 %, 208 9 %.
+        Stand: im Demo-Modus, mit CSV-Daten und mit MIT-BIH-Fenstern im Browser geprueft,
+        mit echtem Geraet noch nicht.
+   V10  NEU (Datei EKG_App_V10.html, passend zu Sketch V29): Regel fuer vorzeitige Schlaege
+        empfindlicher: ein Abstand unter 85 % des Medians (vorher 80 %), gefolgt von einem
+        ueber 115 % (vorher 120 %). Grund: Test an der MIT-BIH Arrhythmia Database (44
+        Aufnahmen, 1275 Fenster zu 60 s, Nachbau der Regeln in Python): Fenster mit vorzeitigen
+        Kammerschlaegen erkannt 88 % -> 93 %, nur 1-2 davon 75 % -> 82 %; dafuer Alarm in rein
+        normalen Fenstern 6 % -> 7 %. Die Ansicht "Schlaege uebereinander" nutzt dieselbe 85-%-Grenze.
+        Stand: im Demo-Modus geprueft, mit echtem Geraet noch nicht.
+   V9   NEU (Datei EKG_App_V9.html, passend zu Sketch V28, Sketch unveraendert):
+        (1) Neue Ansicht "Alle Schlaege uebereinander": die letzten bis zu 40 Schlaege der
+            letzten 60 s werden an der R-Zacke ausgerichtet und uebereinander gezeichnet
+            (0,3 s davor, 0,5 s danach). Weisse dicke Linie = Median-Schlag. Rot = Schlag
+            mit vorzeitigem Abstand (unter 80 % des Medians) oder deutlich anderer Form
+            (Abweichung ueber 35 % der Hoehe des Median-Schlags), gruen = normal.
+        (2) Schoenere Oberflaeche (Farbverlauf, Karten mit Schatten, groessere Herzfrequenz,
+            EKG-Raster, Schlagpunkte auf den Zacken).
+        (3) Die Auswertung (Ampel, Kennzahlen) beginnt bei Aufnahmestart und beim Wechsel der
+            Quelle neu, damit keine alten Schlaege (z. B. beim Anlegen) mitgezaehlt werden.
+        (4) Die Anzeige haelt jetzt 60 s Daten im Speicher (vorher 16 s).
+        Stand: im Demo-Modus und mit echten CSV-Daten (Schlagmarker aus 11:06 und 13:46)
+        geprueft, mit echtem Geraet noch nicht.
+   V8   NEU (Datei EKG_App_V8.html, passend zu Sketch V28): Fehler in V7 behoben: Die
+        Zeilen des Berichts in der CSV hatten kein # am Anfang (nur die erste), dadurch
+        konnten Programme die Datei nicht lesen. Jetzt hat jede Zeile der Angaben ein #.
+        Sonst wie V7.
+   V7   NEU (Datei EKG_App_V7.html, passend zu Sketch V27): Die CSV enthaelt jetzt oben
+        alle Angaben, die zur Fehlersuche noetig sind, damit keine Screenshots mehr
+        gebraucht werden: Versionen, Geraet, Betriebsarten, Bewertung und Gruende,
+        Kennzahlen, ein Verlauf alle 2 s (Betriebsart, Herzfrequenz, Datenrate, Register,
+        Ueberlaeufe, Tag-Fehler, Alarmtext, Lampe, Ampel, verlorene Samples) und alle
+        Ereignisse der Aufnahme (Meldungen, Fehler). Alles als Zeilen mit # am Anfang,
+        danach unveraendert t_s,wert,schlag. Aeltere Aufnahmen haben diese Angaben nicht.
+        Stand: im Demo-Modus geprueft, mit echtem Geraet noch nicht.
+   V6   NEU (Datei EKG_App_V6.html, passend zu Sketch V26): erkennt das Muster vorzeitiger
+        Schlag + Pause (Extrasystolen-Muster): ein Abstand unter 80 % des Medians, gefolgt
+        von einem ueber 120 %. Ergebnis AUFFAELLIG (gelb), ab 6 Mustern pro Minute SCHLECHT.
+        Hintergrund: im echten 44-s-EKG vom 2026-12-01 gab es 3 solche Schlaege. Die Zeile
+        "Rhythmus gleichmaessig" erscheint dann nicht mehr. Demo-Rhythmus "Extrasystolen".
+        Faustregel, KEINE Diagnose: einzelne Extrasystolen sind haeufig und oft harmlos, die
+        App kann Herkunft und Gefahr nicht beurteilen.
+        Stand: im Demo-Modus geprueft, mit echtem Geraet noch nicht.
+   V5   NEU (Datei EKG_App_V5.html, passend zu Sketch V25): HERZSCHLAG-AUSWERTUNG. Aus den
+        Schlagzeitpunkten des Geraets (128 Samples/s, auf 7,8 ms genau) werden RR-Intervalle
+        gebildet und ueber die letzten 60 s bewertet: Herzfrequenz (Ruhebereich 50-100),
+        Pausen ab 2 s, Unregelmaessigkeit (Abweichung vom Median > 20 %), SDNN, RMSSD, pNN50.
+        Ampel UNAUFFAELLIG / AUFFAELLIG / SCHLECHT mit Begruendungen und Tachogramm.
+        Testsignal (Kalibrierung/Simulation) und Demo werden als solche gekennzeichnet.
+        AUFNAHME (gruen = laeuft): speichert Rohdaten und Schlaege im Browser (IndexedDB),
+        Liste gespeicherter Aufnahmen mit Bericht, CSV-Download und Loeschen. Demo mit
+        waehlbarem Rhythmus (normal, unregelmaessig, langsam, schnell, Pausen) zum Testen.
+        Faustregel-Auswertung, KEINE Diagnose, kein Medizinprodukt.
+        Stand: im Demo-Modus im Browser geprueft, echte Elektrodensignale ungetestet.
+   V4   NEU (Datei EKG_App_V4.html, passend zu Sketch V25): Startkarte "SO STARTEST DU" solange
+        nichts verbunden ist (vorher: leere Seite, Nutzer sah "nix"). SYSTEMCHECK-Liste mit
+        gruen/gelb/rot (Browser, Verbindung, Daten, Rate 128/s, Ueberlaeufe, Register, Quelle).
+        Karte ELEKTRODEN (gemessene Zuordnung gruen=LA, gelb=RA, rot=RL), Karte FEHLERSUCHE,
+        Karte GERAET/TECHNIK (Pins, Dienst-UUID, Format), Ereignisprotokoll mit Uhrzeit,
+        Knopf "Bericht kopieren". Sichtbare Fehlermeldung bei JavaScript-Fehlern (leere Seite).
+        Sicherheitsblock deutlich. Stand: im Demo-Modus im Browser geprueft, Bluetooth am Geraet
+        mit dieser Seite noch ungetestet.
+   V3   NEU (Datei EKG_App_V3.html, passend zu Sketch V22): drei Betriebsarten
+        (KALIBRIERUNG / SIMULATION / ELEKTRODEN), aktive Art gruen. Elektroden-Modus
+        mit Sicherheitsabfrage. Alarmbalken bei Elektrode ab, kein Herzschlag,
+        Eingang uebersteuert. Demo kennt die drei Arten ebenfalls.
+        Stand: Oberflaeche im Demo-Modus geprueft, Elektroden-Modus am Geraet ungetestet.
+   V2   NEU (Datei EKG_App_V2.html): Schalter zeigen den Zustand als Farbe (gruen = an,
+        rot = aus, orange = laeuft) mit Klartext (VERBUNDEN/GETRENNT, AN/AUS) und
+        Hinweiszeile. Verbindungsschritte 1/5..5/5 und Fehlermeldungen bleiben stehen
+        (vorher hat die Statuszeile alle 0,5 s alles ueberschrieben -> Fehler unsichtbar).
+        Hinweis wenn verbunden, aber nach 5 s keine Daten kommen.
+   V19  NEU: erste Bluetooth-Version. Verbindet mit "MadWorld-EKG" (Sketch V19),
+        zeigt Kurve, Herzfrequenz, Geraetestatus, Datenluecken; Quelle
+        Chip/Simulation umschaltbar; DEMO-Modus ohne Geraet.
+        Stand: Oberflaeche im Demo-Modus geprueft, Bluetooth noch nicht am Geraet getestet.
+  Voraussetzung: Chrome oder Edge (Android, Windows, Mac, Linux). Nicht Safari/iOS.
+  Seite muss als lokale Datei oder ueber https geoeffnet werden.
+-->
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:linear-gradient(180deg,#0e1620 0,#0b0f14 320px);color:#dfe8f0;font-family:system-ui,Segoe UI,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #1a2735}
+h1{font-size:15px;margin:0;color:#8fb4d4;font-weight:600}
+#fwchip{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap;background:#1f2933;border:1px solid #475569;color:#cbd5e1}
+#fwchip.fw1{background:#14532d;border-color:#4ade80;color:#dcfce7}#fwchip.fw2{background:#713f12;border-color:#fbbf24;color:#fef3c7}#fwchip.fw3{background:#7f1d1d;border-color:#f87171;color:#fee2e2}
+#ver{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:10px;background:#1a2735;border:1px solid #2e4358;color:#cfe3f5;font-size:12px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+#hr{font-size:54px;text-shadow:0 0 18px rgba(74,222,128,.35);font-weight:700;color:#4ade80;line-height:1}
+#hr small{font-size:15px;color:#8fb4d4;font-weight:400;margin-left:6px}
+#st{font-size:13px;color:#8fb4d4;margin-top:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{background:#1a2735;color:#dfe8f0;border:1px solid #2e4358;border-radius:6px;padding:8px 12px;font-size:14px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.tog{display:flex;flex-direction:column;align-items:center;min-width:120px;padding:8px 14px;border-radius:8px;border:2px solid;font-size:12px;line-height:1.25;color:#fff}
+.tog .lab{font-weight:600;letter-spacing:.03em;opacity:.9}
+.tog .val{font-size:17px;font-weight:800}
+.tog.on{background:#15803d;border-color:#4ade80}
+.tog.off{background:#991b1b;border-color:#f87171}
+.tog.busy{background:#b45309;border-color:#fbbf24}
+.tog.dis{background:#1f2933;border-color:#374151;color:#9aa5b1}
+.tog.idle{background:#1f2933;border-color:#5b6b7b;color:#e2e8f0}
+#modes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 14px 8px}
+.mlab{font-size:12px;color:#8fb4d4;font-weight:600;letter-spacing:.04em}
+#alarm{display:none;margin:0 14px 8px;padding:10px 12px;border-radius:8px;font-weight:700;font-size:15px;background:#7f1d1d;color:#fecaca;border:2px solid #f87171}
+#alarm.show{display:block}
+.hint{width:100%;font-size:11px;color:#8fa2b4;text-align:right}
+#msg{padding:0 14px 8px;font-size:13px;color:#fbbf24;min-height:1.2em}
+canvas{display:block;width:100%;height:46vh;background:radial-gradient(ellipse at center,#07110d 0,#04070a 80%);border-top:1px solid #1a2735;border-bottom:1px solid #1a2735}
+#ov{height:260px;border-radius:8px;border:1px solid #1a2735}
+#ovt{font-size:12px;color:#8fa2b4;margin:6px 0 0}
+#lamp{display:inline-block;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:600;background:#2a3542;color:#8fb4d4;margin-top:4px}
+#lamp.ok{background:#14532d;color:#86efac}#lamp.bad{background:#7f1d1d;color:#fecaca}
+#info{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;padding:12px 14px}
+.card{background:linear-gradient(180deg,#111b27,#0e1620);border:1px solid #1d2c3c;border-radius:10px;padding:12px 14px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.card h2{margin:0 0 6px;font-size:12px;color:#8fb4d4;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:2px 0}
+.row span:first-child{color:#8fa2b4}.row span:last-child{font-variant-numeric:tabular-nums;text-align:right}
+.good{color:#86efac}.warn{color:#fbbf24}.err{color:#f87171}
+#warn{margin:4px 14px 16px;padding:10px 12px;border:2px solid #f0b429;border-radius:8px;font-size:13px;color:#fde68a;background:#2a2108}
+#warn b{color:#fbbf24}
+#start{margin:0 14px 10px;padding:12px 14px;border:2px solid #38bdf8;border-radius:8px;background:#0c2233;font-size:14px;line-height:1.5}
+#start h2{margin:0 0 6px;font-size:15px;color:#7dd3fc}
+#start ol{margin:4px 0 0 18px;padding:0}
+#fatal{display:none;margin:0 14px 8px;padding:10px 12px;border-radius:8px;background:#7f1d1d;color:#fecaca;font-size:13px;word-break:break-word}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:3px 0}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:3px;background:#475569}
+.dot.g{background:#4ade80}.dot.y{background:#fbbf24}.dot.r{background:#f87171}
+.chk small{display:block;color:#8fa2b4;font-size:11px}
+.sw{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0}
+.sw i{flex:none;width:16px;height:16px;border-radius:50%;border:1px solid #fff4}
+.card ul{margin:4px 0 0 16px;padding:0;font-size:13px;line-height:1.5}
+.card p{margin:4px 0;font-size:13px;line-height:1.45}
+#log{font-family:ui-monospace,Consolas,monospace;font-size:11px;max-height:150px;overflow:auto;color:#a9bccd}
+.wide{grid-column:1/-1}
+#vb{margin:0 14px 10px;padding:12px 14px;border-radius:8px;border:2px solid #475569;background:#1f2933;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between}
+#vt{font-size:22px;font-weight:800;letter-spacing:.02em}
+#vk{font-size:12px;opacity:.9}
+#vb.l0{background:#14532d;border-color:#4ade80;color:#dcfce7}
+#vb.l1{background:#713f12;border-color:#fbbf24;color:#fef3c7}
+#vb.l2{background:#7f1d1d;border-color:#f87171;color:#fee2e2}
+#vg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;padding:0 14px}
+#tg{height:110px}
+#vd{padding:8px 14px 0;font-size:12px;color:#8fa2b4}
+.why{display:flex;gap:8px;font-size:13px;padding:3px 0;align-items:flex-start}
+.rowb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 0;border-top:1px solid #1a2735;font-size:12px}
+.rowb .tx{flex:1;min-width:160px}
+.rowb button{padding:5px 9px;font-size:12px}
+.tag{font-size:10px;padding:1px 6px;border-radius:8px;background:#334155;color:#cbd5e1}
+select{background:#1a2735;color:#dfe8f0;border:1px solid #2e4358;border-radius:6px;padding:6px 8px;font-size:13px}
+#rep{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#cbd5e1;margin-top:6px}
+#sqalarm{display:none;margin:0 14px 8px;padding:10px 12px;border-radius:8px;font-weight:700;font-size:14px;background:#713f12;color:#fde68a;border:2px solid #fbbf24}
+#sqalarm.show{display:block}
+#sqchip{display:inline-block;margin-left:6px;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:600;background:#2a3542;color:#8fb4d4}
+#sqchip:empty{display:none}
+#sqchip.q0{background:#14532d;color:#86efac}#sqchip.q1{background:#713f12;color:#fde68a}#sqchip.q2{background:#7f1d1d;color:#fecaca}
+#testbar{position:sticky;top:0;z-index:50;background:#78350f;color:#fde68a;font-size:12px;font-weight:700;text-align:center;padding:5px 10px;letter-spacing:.02em}
+#alarmbox{display:none;position:sticky;top:27px;z-index:49;padding:12px 16px;background:#b91c1c;color:#fff;font-weight:800;font-size:16px;gap:12px;align-items:center;justify-content:space-between}
+#alarmbox.on{display:flex;animation:almblink 1s steps(2,start) infinite}
+#alarmbox.ack{display:flex;background:#7f1d1d}
+@keyframes almblink{50%{background:#450a0a}}
+#alarmack{background:#fff;color:#7f1d1d;border:none;font-weight:800;padding:8px 14px;border-radius:6px;white-space:nowrap}
+#tfb{margin-left:auto;opacity:.55;font-size:11px;padding:4px 9px}
+#testfeld{display:none;margin:0 14px 10px;padding:12px 14px;border:2px dashed #a16207;border-radius:10px;background:#1c1405}
+#testfeld h2{margin:0 0 6px;font-size:13px;color:#fbbf24;letter-spacing:.04em}
+#testfeld p{margin:4px 0;font-size:12px;color:#d6c9a0}
+.tfrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+#tfres table{border-collapse:collapse;width:100%;font-size:12px}
+#tfres th,#tfres td{border-top:1px solid #3a2f12;padding:4px 6px;text-align:left;vertical-align:top}
+#tfres .ok{color:#86efac;font-weight:700}#tfres .no{color:#f87171;font-weight:700}
+#evchip{display:inline-block;margin-left:6px;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:700;background:#7f1d1d;color:#fecaca}
+#evchip:empty{display:none}
+.rrt{border-collapse:collapse;width:100%;font-size:12px}
+.rrt th,.rrt td{border-top:1px solid #1d2c3c;padding:3px 6px;text-align:left}
+.rrt .ok{color:#86efac}.rrt .warn{color:#fbbf24}.rrt .err{color:#f87171;font-weight:700}.rrt .mute{color:#7b8b9b}
+#evview{height:200px;border-radius:8px;border:1px solid #1a2735}
+</style></head><body>
+<div id="testbar">TEST-APP &middot; nur zum Testen und Ausprobieren &middot; kein Medizinprodukt &middot; nicht zur &Uuml;berwachung oder Anwendung an Menschen &middot; Elektroden nur mit Batterie, ohne USB zum PC</div>
+<div id="alarmbox"><span id="alarmtxt"></span><button id="alarmack">Quittieren (2 min Ruhe)</button></div>
+<header>
+ <div><h1>MAD WORLD LAB 73 &middot; MAX30003 &middot; Bluetooth <span id="ver">App V18 TEST</span><span id="fwchip">Ger&auml;t: nicht verbunden</span></h1>
+  <div id="st">nicht verbunden</div><span id="lamp">kein Ger&auml;t</span><span id="sqchip"></span><span id="evchip"></span></div>
+ <div id="hr">--<small>/min</small></div>
+ <div class="btns">
+  <button id="conn" class="tog off"></button>
+  <button id="demo" class="tog off"></button>
+  <button id="rec" class="tog dis" disabled></button>
+  <button id="snd" class="tog off"></button>
+  <button id="wake" class="tog off"></button>
+  <div class="hint">Antippen schaltet um &middot; gr&uuml;n = an, rot = aus, orange = l&auml;uft gerade</div>
+ </div>
+</header>
+<div id="modes"><span class="mlab">QUELLE</span>
+  <button id="m0" class="tog dis" disabled></button>
+  <button id="m1" class="tog dis" disabled></button>
+  <button id="m2" class="tog dis" disabled></button>
+  <button id="tfb">Testfeld &#9662;</button>
+  <span id="rhw" style="display:none"><span class="mlab">DEMO-RHYTHMUS</span> <select id="rh"></select></span>
+</div>
+<div id="testfeld"><h2>TESTFELD &middot; nur zum Testen</h2>
+ <p>Hier werden k&uuml;nstliche Fehler eingespeist, um zu pr&uuml;fen, ob die App sie erkennt und Alarm gibt. Es werden weder Elektroden noch ein Ger&auml;t gebraucht. Die Signale sind erfunden, die Ergebnisse sagen nichts &uuml;ber Gesundheit.</p>
+ <div class="tfrow"><select id="tfsel"></select><button id="tfrun">Testsignal starten</button><button id="tfstop">Stoppen</button></div>
+ <p id="tfexp"></p>
+ <div class="tfrow"><button id="tfself">Selbsttest aller Fehler</button><button id="tfalarm">Alarm ausl&ouml;sen (Test)</button><button id="tftone">Ton testen</button></div>
+ <div id="tfres"></div></div>
+<div id="alarm"></div>
+<div id="sqalarm"></div>
+<div id="fatal"></div>
+<div id="msg"></div>
+<div id="start"><h2>SO STARTEST DU</h2>
+ <ol>
+  <li>ESP32 mit Strom versorgen (Powerbank oder USB). Die Quelle steht dann auf <b>KALIBRIERUNG</b> = sicher.</li>
+  <li>Oben auf <b>BLUETOOTH</b> tippen und in der Liste <b>MadWorld-EKG</b> w&auml;hlen, dann &bdquo;Koppeln&ldquo;.</li>
+  <li>Es erscheinen gr&uuml;ne Kurve, <b>60 /min</b> und <b>SYSTEM OK</b>.</li>
+  <li>Ohne Ger&auml;t: <b>DEMO</b> antippen, dann siehst du die Oberfl&auml;che mit Testdaten.</li>
+ </ol></div>
+<canvas id="c"></canvas>
+<div id="vb"><span id="vt">AUSWERTUNG</span><span id="vk"></span></div>
+<div id="vg">
+ <div class="card"><h2>Kennzahlen (letzte 60 s)</h2><div id="v-num"></div></div>
+ <div class="card"><h2>Bewertung</h2><div id="v-why"></div></div>
+ <div class="card" style="grid-column:1/-1"><h2>Abst&auml;nde zwischen den Schl&auml;gen (Tachogramm)</h2><canvas id="tg"></canvas></div>
+ <div class="card" style="grid-column:1/-1"><h2>Abst&auml;nde zwischen den Herzschl&auml;gen (die letzten 14, genau)</h2><div id="rrtab"></div></div>
+ <div class="card" style="grid-column:1/-1"><h2>Alle Schl&auml;ge &uuml;bereinander (an der R-Zacke ausgerichtet)</h2><canvas id="ov"></canvas>
+  <p id="ovt"></p></div>
+</div>
+<div id="vd">Automatische Faustregel-Auswertung f&uuml;r Erwachsene in Ruhe. Keine Diagnose, kein Medizinprodukt. Bei Beschwerden wie Brustschmerz, Atemnot oder Ohnmacht sofort &auml;rztliche Hilfe / Notruf.</div>
+<div id="info">
+ <div class="card"><h2>Herz</h2><div id="k-herz"></div></div>
+ <div class="card"><h2>Datenstrom (Tablet)</h2><div id="k-strom"></div></div>
+ <div class="card"><h2>Ger&auml;t</h2><div id="k-dev"></div></div>
+ <div class="card wide"><h2>Systemcheck</h2><div id="k-chk"></div></div>
+ <div class="card"><h2>Elektroden (gemessene Zuordnung)</h2>
+  <div class="sw"><i style="background:#22c55e"></i><span><b>Gr&uuml;n = LA</b> (ECGP): unter linkes Schl&uuml;sselbein, nahe linker Schulter</span></div>
+  <div class="sw"><i style="background:#facc15"></i><span><b>Gelb = RA</b> (ECGN): unter rechtes Schl&uuml;sselbein, nahe rechter Schulter</span></div>
+  <div class="sw"><i style="background:#ef4444"></i><span><b>Rot = RL</b> (Referenz): rechter Unterbauch</span></div>
+  <p>Haut mit Alkoholtupfer reinigen, nicht auf Haare oder gro&szlig;e Muskeln kleben. Erst an die Buchse stecken, dann auf die Haut. Zuordnung gemessen mit Sketch V24; Beschriftung der Buchse nicht verifiziert.</p></div>
+ <div class="card wide"><h2>Was die App erkennen kann, und was nicht</h2>
+  <p><b>Erkennt</b> (Faustregeln auf den Abst&auml;nden der Herzschl&auml;ge): sehr niedrige oder hohe Herzfrequenz, Pausen ab 2 s, unregelm&auml;&szlig;igen Rhythmus (auch ein Muster wie bei Vorhofflimmern, nur ein Verdacht), vorzeitige Schl&auml;ge (Extrasystolen-Muster), Wechselfolge wie beim Bigeminus, gest&ouml;rtes Signal (Bewegung, Elektrode).</p>
+  <p><b>Erkennt NICHT:</b> Herzfehler (Klappen, L&ouml;cher im Herzen: daf&uuml;r braucht es Ultraschall und eine Untersuchung durch Fachleute), Herzinfarkt und Durchblutungsst&ouml;rungen (ST-Ver&auml;nderungen), Herzbl&ouml;cke und viele andere Rhythmusst&ouml;rungen. Kammerflimmern und Kammertachykardie sind an den Abst&auml;nden allein nicht zuverl&auml;ssig von St&ouml;rungen zu unterscheiden. Ein EKG mit einer Ableitung zeigt nur einen kleinen Ausschnitt, und keine Warnung hei&szlig;t nicht, dass alles in Ordnung ist.</p></div>
+ <div class="card wide"><h2>Als App auf dem Handy</h2>
+  <p id="pwastat"></p>
+  <p><button id="pwainst" style="display:none">App installieren</button></p>
+  <p><b>Ehrlich zu den Grenzen:</b> Das ist eine Webseite im Chrome-Browser, keine echte Android-App. Sobald der Bildschirm ausgeht oder du eine andere App &ouml;ffnest, kann Android die Seite anhalten: dann stehen Anzeige, Ton, Vibration und Alarm. Darum der Knopf <b>BILDSCHIRM</b> (h&auml;lt den Bildschirm an) und am besten das Handy am Ladeger&auml;t. Ein Alarm ohne Bildschirm w&auml;re nur mit einer echten App oder mit einem Summer am ESP32 m&ouml;glich. Bluetooth im Browser gibt es nur in Chrome oder Edge, nicht in Safari/iPhone.</p></div>
+ <div class="card"><h2>Quellen</h2>
+  <ul><li><b>KALIBRIERUNG</b>: Chip erzeugt Rechtecksignal (60/min), Eing&auml;nge offen. Sicherer Grundzustand.</li>
+  <li><b>SIMULATION</b>: Sketch erzeugt ein EKG (72/min).</li>
+  <li><b>ELEKTRODEN</b>: echtes Messen. Nur mit Sicherheitsabfrage, nur Batterie.</li></ul></div>
+ <div class="card"><h2>Fehlersuche</h2>
+  <ul><li>Kein &bdquo;MadWorld-EKG&ldquo; in der Liste: ESP32 an Strom? LED? Bluetooth am Tablet an?</li>
+  <li>Verbunden, aber keine Daten: Bluetooth am Tablet aus/an, Seite neu laden.</li>
+  <li>Chip antwortet nicht (Serial: INFO 0x000000/0xFFFFFF): Kabel am MAX30003 pr&uuml;fen, besonders MISO und GND.</li>
+  <li>Browser: nur Chrome/Edge, nicht Safari/iOS.</li></ul></div>
+ <div class="card"><h2>Ger&auml;t / Technik</h2>
+  <div class="row"><span>Board</span><span>ESP32 + MAX30003 (V3)</span></div>
+  <div class="row"><span>SPI</span><span>CS 5, SCK 18, MOSI 23, MISO 19</span></div>
+  <div class="row"><span>Interrupt</span><span>INT2 an GPIO17</span></div>
+  <div class="row"><span>Abtastrate</span><span>128 Samples/s, 24 Bit</span></div>
+  <div class="row"><span>BLE-Name</span><span>MadWorld-EKG</span></div>
+  <div class="row"><span>Blaue LED</span><span>zeigt die EKG-Kurve</span></div>
+  <div class="row"><span>App erwartet</span><span>Sketch V34</span></div></div>
+ <div class="card wide"><h2>Situationsspeicher (Taste am Ger&auml;t)</h2><p id="evstat"></p>
+  <div id="evviewbox" style="display:none"><canvas id="evview"></canvas><p id="evinfo"></p></div></div>
+ <div class="card wide"><h2>Gespeicherte Aufnahmen</h2><div id="recs">lade ...</div><div id="rep"></div></div>
+ <div class="card wide"><h2>Ereignisse</h2><div id="log"></div>
+  <p><button id="copy">Bericht kopieren</button> <span id="copied"></span></p></div>
+</div>
+<div id="warn"><b>SICHERHEIT:</b> Keine Elektroden an Menschen, solange die Elektronik &uuml;ber USB mit einem PC verbunden ist oder keine geeignete medizinische elektrische Isolation nachgewiesen wurde. Dieses Ger&auml;t ist ein Experiment, kein Medizinprodukt. Die Werte sind nicht f&uuml;r Gesundheitsentscheidungen gedacht. Der Alarm &bdquo;Elektrode ab&ldquo; ist noch nicht zuverl&auml;ssig.</div>
+<script>
+const SVC='7d4b0001-5e6f-4a3b-9c1d-2f4e6a8b0c01';
+const U=n=>'7d4b000'+n+'-5e6f-4a3b-9c1d-2f4e6a8b0c01';
+const EXPECT_FW='V34';
+function fwTok(){return(typeof S.fw==='string')?S.fw.split(' ')[0]:'';}
+function fwShow(){
+  const c=$('fwchip');let t='Gerät: nicht verbunden',k='';
+  if(S.demo)t='Gerät: Demo (kein echtes Gerät)';
+  else if(S.connected){
+    if(S.fw===false){t='Gerät: älter als '+EXPECT_FW+' (meldet keine Version)';k='fw3';}
+    else if(typeof S.fw==='string'){const ok=fwTok()===EXPECT_FW;t='Gerät: Sketch '+S.fw.replace(/\s+/g,' ')+(ok?'':' (App erwartet '+EXPECT_FW+')');k=ok?'fw1':'fw2';}
+    else t='Gerät: Version wird gelesen ...';
+  }
+  c.textContent=t;c.className=k;
+}
+const FS=128, SHOW=8*FS, KEEP=60*FS;
+const $=id=>document.getElementById(id);
+const cv=$('c'), cx=cv.getContext('2d');
+const S={data:[],first:0,next:0,beats:[],lost:0,pkts:0,got:0,t0:performance.now(),rate:0,hr:0,
+  dev:null,ctrl:null,connected:false,demo:false,stat:null,mode:0};
+const MODES=['KALIBRIERUNG','SIMULATION','ELEKTRODEN'];
+let lo=-1000,hi=1000;
+
+function fit(){const r=devicePixelRatio||1;cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r;}
+addEventListener('resize',fit);fit();
+
+/* ---------- Dekodierung (gleiches Format wie Sketch V19) ---------- */
+function onEcg(dv){
+  const seq=dv.getUint32(0,true), n=dv.getUint8(4);
+  if(!S.data.length||seq<S.next){S.data=[];S.beats=[];S.first=seq;S.next=seq;for(const k in SQ)delete SQ[k];}
+  if(REC.on&&REC.seq0===null)REC.seq0=seq;
+  if(seq>S.next){const gap=seq-S.next;S.lost+=gap;
+    const last=S.data.length?S.data[S.data.length-1]:0;
+    for(let i=0;i<Math.min(gap,KEEP);i++)S.data.push(last);
+    if(REC.on)for(let i=0;i<Math.min(gap,5000);i++)REC.s.push(last);}
+  for(let i=0;i<n;i++){
+    let v=dv.getUint8(5+i*3)|(dv.getUint8(6+i*3)<<8)|(dv.getUint8(7+i*3)<<16);
+    if(v&0x800000)v-=0x1000000;
+    S.data.push(v);if(REC.on)REC.s.push(v);
+  }
+  S.next=seq+n;S.pkts++;S.got+=n;
+  if(S.data.length>KEEP){const cut=S.data.length-KEEP;S.data=S.data.slice(cut);S.first+=cut;}
+  S.beats=S.beats.filter(b=>b>=S.first);
+}
+function onBeat(dv){
+  const seq=dv.getUint32(0,true);S.hr=dv.getUint16(4,true)/10;
+  if(!S.beats.includes(seq))S.beats.push(seq);
+  anBeat(seq);
+  if(REC.on&&REC.seq0!==null&&seq>=REC.seq0){const k=seq-REC.seq0;if(REC.b[REC.b.length-1]!==k)REC.b.push(k);}
+}
+function onStatus(dv){
+  const first=!S.stat;
+  const f=dv.getUint8(0);
+  S.stat={valid:!!(f&1),ok:!!(f&2),sim:!!(f&4),leadOff:!!(f&8),noSig:!!(f&16),sat:!!(f&32),mode:(f>>6)&3,hr:dv.getUint16(1,true)/10,
+    bc:dv.getUint32(3,true),rate:dv.getUint16(7,true)/10,ovf:dv.getUint16(9,true),
+    tag:dv.getUint16(11,true),wd:dv.getUint16(13,true),reg:dv.getUint8(15),up:dv.getUint32(16,true)};
+  S.hr=S.stat.hr;
+  {const q=S.stat;
+   if(first){S.base={ovf:q.ovf,tag:q.tag,wd:q.wd,reg:q.reg};S.last={ovf:q.ovf,tag:q.tag,wd:q.wd,reg:q.reg};}
+   else{const L=S.last,n=[];
+     for(const k of ['ovf','tag','wd','reg']){
+       if(q[k]>L[k])n.push(({ovf:'Überläufe',tag:'Tag-Fehler',wd:'Watchdog',reg:'Register-Abweichungen'})[k]+' +'+(q[k]-L[k])+' (gesamt '+q[k]+')');
+       else if(q[k]<L[k]){S.base[k]=q[k];n.push(({ovf:'Überläufe',tag:'Tag-Fehler',wd:'Watchdog',reg:'Register-Abweichungen'})[k]+' gefallen auf '+q[k]+' (Neustart des Geräts?)');}}
+     if(n.length)logEv('Gerätezähler: '+n.join(', '));
+     S.last={ovf:q.ovf,tag:q.tag,wd:q.wd,reg:q.reg};}}
+  if(S.stat.mode!==S.mode)anReset();
+  S.mode=S.stat.mode;refresh();
+}
+
+/* ---------- Auswertung der Herzschlaege ---------- */
+const AN={rr:[],lastSeq:-1,rejected:0};
+function anReset(){AN.rr=[];AN.lastSeq=-1;AN.rejected=0;}
+function anBeat(seq){
+  if(AN.lastSeq>=0){
+    if(seq<AN.lastSeq){anReset();AN.lastSeq=seq;return;}
+    if(seq===AN.lastSeq)return;
+    const ms=(seq-AN.lastSeq)*1000/FS;
+    if(ms>=250&&ms<=6000){AN.rr.push({t:seq/FS,ms:ms});if(AN.rr.length>3000)AN.rr.shift();}
+    else AN.rejected++;
+  }
+  AN.lastSeq=seq;
+}
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function median(a){const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2;}
+function analyze(ms,rejected){
+  const n=ms.length,a={n:n,rejected:rejected||0};
+  if(!n)return a;
+  const mean=avg(ms);a.mean=mean;a.hr=60000/mean;
+  const hrs=ms.map(m=>60000/m);a.hrMin=Math.min(...hrs);a.hrMax=Math.max(...hrs);
+  a.sdnn=Math.sqrt(avg(ms.map(m=>(m-mean)*(m-mean))));
+  a.cv=a.sdnn/mean;
+  const d=[];for(let i=1;i<n;i++)d.push(ms[i]-ms[i-1]);
+  a.rmssd=d.length?Math.sqrt(avg(d.map(x=>x*x))):0;
+  a.pnn50=d.length?100*d.filter(x=>Math.abs(x)>50).length/d.length:0;
+  const med=median(ms);a.med=med;
+  a.dev=ms.filter(m=>Math.abs(m-med)>0.2*med).length;a.devFrac=a.dev/n;
+  a.pauses=ms.filter(m=>m>=2000).length;
+  a.prem=0;for(let i=0;i+1<n;i++)if(ms[i]<0.85*med&&ms[i+1]>1.15*med){a.prem++;i++;}
+  a.nrmssd=a.rmssd/mean;
+  let chg=0;for(let i=1;i<n;i++)if(Math.abs(ms[i]-ms[i-1])>0.10*ms[i-1])chg++;
+  a.ch=n>1?chg/(n-1):0;
+  let best=0,cur=0,last=0;
+  for(let i=1;i<n;i++){const d=ms[i]-ms[i-1];
+    if(Math.abs(d)>0.12*ms[i-1]){const sg=d>0?1:-1;cur=(last!==0&&sg===-last)?cur+1:1;last=sg;}else{cur=0;last=0;}
+    if(cur>best)best=cur;}
+  a.alt=best;
+  a.big=false;
+  if(n>=12&&a.alt>=8){
+    const cvx=x=>{const m=avg(x);return Math.sqrt(avg(x.map(y=>(y-m)*(y-m))))/m;};
+    for(let s0=0;s0+12<=n&&!a.big;s0+=2){
+      const e=[],o=[];for(let k=0;k<12;k++)(k%2?o:e).push(ms[s0+k]);
+      if(cvx(e)<0.10&&cvx(o)<0.10&&Math.abs(avg(e)-avg(o))/avg(ms.slice(s0,s0+12))>0.15)a.big=true;}
+  }
+  a.af=n>=15&&a.nrmssd>0.10&&a.ch>0.5&&a.prem<0.2*n&&!a.big;
+  return a;
+}
+function judge(a,alarm){
+  const R=[];let lvl=0;
+  const add=(l,t)=>{R.push({l:l,t:t});if(l>lvl)lvl=l;};
+  const hr=a.hr.toFixed(0);
+  if(a.hr<40)add(2,'Herzfrequenz sehr niedrig ('+hr+'/min)');
+  else if(a.hr<50)add(1,'Herzfrequenz niedrig ('+hr+'/min)');
+  else if(a.hr<=100)R.push({l:0,t:'Herzfrequenz im Ruhebereich 50 bis 100 ('+hr+'/min)'});
+  else if(a.hr<=120)add(1,'Herzfrequenz erhöht ('+hr+'/min)');
+  else add(2,'Herzfrequenz sehr hoch ('+hr+'/min)');
+  if(a.pauses>0)add(2,a.pauses+' Pause(n) von 2 s oder länger');
+  if(a.devFrac>0.30||a.cv>0.25)add(2,'stark unregelmäßiger Rhythmus ('+a.dev+' von '+a.n+' Abständen weichen über 20 % ab)');
+  else if(a.devFrac>0.12&&a.dev>=3)add(1,'unregelmäßiger Rhythmus ('+a.dev+' von '+a.n+' Abständen weichen über 20 % ab)');
+  else if(!a.prem)R.push({l:0,t:'Rhythmus gleichmäßig'});
+  if(a.prem>=6)add(2,a.prem+' vorzeitige Schläge mit Pause in dieser Minute (Extrasystolen-Muster, häufig): bitte ärztlich abklären lassen');
+  else if(a.prem>0)add(1,a.prem+' vorzeitige(r) Schlag/Schläge mit anschließender Pause (Extrasystolen-Muster). Einzelne sind häufig und oft harmlos; bei Beschwerden oder Häufung ärztlich abklären');
+  if(a.af)add(1,'unregelmäßig-unregelmäßiger Rhythmus (Muster wie bei Vorhofflimmern, nur ein Verdacht): bitte ärztlich abklären lassen');
+  if(a.big)add(1,'Wechselfolge kurz-lang-kurz-lang (Bigeminus-Muster, zum Beispiel jeder zweite Schlag vorzeitig): bitte ärztlich abklären lassen');
+  if(a.rejected>0.2*(a.n+a.rejected))add(1,'viele verworfene Intervalle ('+a.rejected+'): Erkennung unsicher');
+  if(alarm)add(2,'Signal gestört (Elektrode ab, übersteuert oder kein Herzschlag): Auswertung unzuverlässig');
+  return {lvl:lvl,R:R};
+}
+const LVL=['UNAUFFÄLLIG','AUFFÄLLIG','SCHLECHT / PRÜFEN'];
+const DOT=['g','y','r'];
+function kindNow(){return S.demo?'DEMO':(S.mode===2?'ECHT':'TEST');}
+function kindText(k){return k==='EREIGNIS'?'Situationsspeicher: vom Gerät nach Tastendruck aufgezeichnet (60 s davor bis 60 s nach dem letzten Druck)':k==='ECHT'?'Elektroden-Messung':k==='DEMO'?'DEMO-Daten: nur Funktionsprüfung, keine Aussage über Gesundheit':k==='GEMISCHT'?'Quelle wurde gewechselt: nur eingeschränkt aussagekräftig':'Testsignal (Kalibrierung/Simulation): nur Funktionsprüfung, keine Aussage über Gesundheit';}
+function drawTacho(ms,devMed){
+  const c=$('tg'),r=devicePixelRatio||1;c.width=c.clientWidth*r;c.height=c.clientHeight*r;
+  const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+  const lo=300,hi=1600,Y=v=>H-((Math.min(hi,Math.max(lo,v))-lo)/(hi-lo))*H;
+  g.fillStyle='rgba(74,222,128,.10)';g.fillRect(0,Y(1200),W,Y(600)-Y(1200));
+  g.fillStyle='#8fa2b4';g.font=(11*r)+'px system-ui';g.fillText('1200 ms (50/min)',4*r,Y(1200)-3*r);g.fillText('600 ms (100/min)',4*r,Y(600)+12*r);
+  g.strokeStyle='#1d2c3c';g.lineWidth=1;for(const gv of [800,1000]){g.beginPath();g.moveTo(0,Y(gv));g.lineTo(W,Y(gv));g.stroke();g.fillText(gv+' ms',4*r,Y(gv)-3*r);}
+  if(ms.length<2)return;
+  const X=i=>(i/(Math.max(ms.length-1,1)))*(W-20*r)+10*r;
+  g.strokeStyle='#4ade80';g.lineWidth=1.5*r;g.beginPath();ms.forEach((m,i)=>i?g.lineTo(X(i),Y(m)):g.moveTo(X(i),Y(m)));g.stroke();
+  ms.forEach((m,i)=>{g.fillStyle=(Math.abs(m-devMed)>0.2*devMed||m>=2000)?'#f87171':'#4ade80';g.beginPath();g.arc(X(i),Y(m),3*r,0,7);g.fill();});
+  g.font=(10*r)+'px system-ui';
+  ms.forEach((m,i)=>{const out=Math.abs(m-devMed)>0.2*devMed||m>=2000;
+    if(out||i===ms.length-1){g.fillStyle=out?'#fca5a5':'#cbd5e1';g.fillText(Math.round(m)+'',Math.min(W-30*r,Math.max(2*r,X(i)-10*r)),Math.max(12*r,Y(m)-7*r));}});
+}
+function medArr(a){const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2;}
+function drawOverlay(){
+  const c=$('ov'),r=devicePixelRatio||1;c.width=c.clientWidth*r;c.height=c.clientHeight*r;
+  const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+  const PRE=Math.round(0.30*FS),POST=Math.round(0.50*FS),L=PRE+POST+1,d=S.data;
+  const bs=S.beats.slice().sort((a,b)=>a-b),list=[];
+  for(let k=0;k<bs.length;k++){
+    const p=bs[k]-S.first;
+    if(p<PRE+10||p+POST+10>=d.length)continue;
+    if(SQ[Math.floor(bs[k]/FS)]===2)continue;
+    const seg=d.slice(p-PRE,p+POST+1),base0=medArr(seg);
+    let q=p,bv=-1;for(let i=p-8;i<=p+8;i++){const v=Math.abs(d[i]-base0);if(v>bv){bv=v;q=i;}}
+    const w=d.slice(q-PRE,q+POST+1);
+    if(w.length!==L)continue;
+    const base=medArr(w.slice(0,Math.round(0.08*FS)));
+    list.push({w:w.map(v=>v-base),rr:k>0?bs[k]-bs[k-1]:0});
+  }
+  const use=list.slice(-40),n=use.length;
+  if(n<5){$('ovt').textContent='Noch zu wenige Schläge (mindestens 5 nötig).';return;}
+  const T=[];for(let j=0;j<L;j++)T.push(medArr(use.map(u=>u.w[j])));
+  const tmin=Math.min(...T),tmax=Math.max(...T),scale=(tmax-tmin)||1;
+  const medrr=medArr(use.filter(u=>u.rr>0).map(u=>u.rr));
+  let mn=1e9,mx=-1e9;
+  for(const u of use)for(const v of u.w){if(v<mn)mn=v;if(v>mx)mx=v;}
+  const pad=(mx-mn)*0.08||100,y0=mn-pad,y1=mx+pad,X=j=>j/(L-1)*(W-2)+1,Y=v=>H-((v-y0)/(y1-y0))*H;
+  g.strokeStyle='#14202c';g.lineWidth=1;g.fillStyle='#8fa2b4';g.font=(11*r)+'px system-ui';
+  [-0.2,0,0.2,0.4].forEach(t=>{const j=PRE+Math.round(t*FS),x=X(j);g.strokeStyle=t===0?'#2b4054':'#14202c';g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();g.fillText((t>0?'+':'')+t.toFixed(1)+' s',x+3*r,H-4*r);});
+  g.strokeStyle='#14202c';g.beginPath();g.moveTo(0,Y(0));g.lineTo(W,Y(0));g.stroke();
+  let nOut=0;const draws=[];
+  for(const u of use){
+    let s2=0;for(let j=0;j<L;j++){const e=u.w[j]-T[j];s2+=e*e;}
+    const dist=Math.sqrt(s2/L)/scale,prem=u.rr>0&&u.rr<0.85*medrr,out=prem||dist>0.35;
+    if(out)nOut++;draws.push({u:u,out:out});
+  }
+  g.lineJoin='round';
+  for(const o of draws.filter(x=>!x.out).concat(draws.filter(x=>x.out))){
+    g.strokeStyle=o.out?'rgba(248,113,113,.9)':'rgba(74,222,128,.28)';g.lineWidth=(o.out?1.6:1.2)*r;
+    g.beginPath();o.u.w.forEach((v,j)=>j?g.lineTo(X(j),Y(v)):g.moveTo(X(j),Y(v)));g.stroke();
+  }
+  g.strokeStyle='#f1f5f9';g.lineWidth=2.6*r;g.beginPath();T.forEach((v,j)=>j?g.lineTo(X(j),Y(v)):g.moveTo(X(j),Y(v)));g.stroke();
+  $('ovt').innerHTML=n+' Schläge übereinander · weiß = Median-Schlag · grün = normal · <span style="color:#f87171">rot = '+nOut+' abweichend</span> (vorzeitig oder andere Form). Faustregel, keine Diagnose.';
+}
+/* ---------- Signalguete (V11) ---------- */
+const SQ={};                                  // Sekunde (Sequenz/128) -> 0 gut, 1 fraglich, 2 gestoert
+const SQC={cls:-1,n:0,corr:0,good:0,bsd:0,rng:0};
+const SQN=['unbekannt','GUT','FRAGLICH','GESTOERT'];
+function pearson(a,b){
+  let ma=0,mb=0;for(let i=0;i<a.length;i++){ma+=a[i];mb+=b[i];}ma/=a.length;mb/=b.length;
+  let sa=0,sb=0,sab=0;for(let i=0;i<a.length;i++){const x=a[i]-ma,y=b[i]-mb;sa+=x*x;sb+=y*y;sab+=x*y;}
+  return(sa>0&&sb>0)?sab/Math.sqrt(sa*sb):0;
+}
+function sqiWindow(){
+  const d=S.data,PRE=Math.round(0.30*FS),POST=Math.round(0.50*FS),L=PRE+POST+1,N6=6*FS;
+  if(d.length<N6)return null;
+  const a=d.length-N6,b=d.length;
+  const bs=S.beats.map(x=>x-S.first).filter(p=>p>=a+PRE+8&&p+POST+8<b).sort((x,y)=>x-y);
+  if(bs.length<3)return{cls:2,n:bs.length,why:'zu wenige Schläge'};
+  const ws=[];
+  for(const p of bs){
+    const seg=d.slice(p-PRE,p+POST+1),b0=medArr(seg);let q=p,bv=-1;
+    for(let i=p-8;i<=p+8;i++){const v=Math.abs(d[i]-b0);if(v>bv){bv=v;q=i;}}
+    if(q-PRE<a||q+POST>=b)q=p;
+    const w=d.slice(q-PRE,q+POST+1);if(w.length!==L)continue;
+    const base=medArr(w.slice(0,Math.round(0.08*FS)));ws.push({base:base,w:w.map(v=>v-base)});
+  }
+  if(ws.length<3)return{cls:2,n:ws.length,why:'zu wenige Schläge'};
+  const T=[];for(let j=0;j<L;j++)T.push(medArr(ws.map(x=>x.w[j])));
+  const cs=ws.map(x=>pearson(x.w,T)),amp=medArr(ws.map(x=>Math.max(...x.w)-Math.min(...x.w)));
+  const bases=ws.map(x=>x.base),mb=bases.reduce((x,y)=>x+y,0)/bases.length;
+  const bsd=amp?Math.sqrt(bases.reduce((x,y)=>x+(y-mb)*(y-mb),0)/bases.length)/amp:9;
+  const seg6=d.slice(a,b),rng=amp?(Math.max(...seg6)-Math.min(...seg6))/amp:9;
+  const corr=medArr(cs),good=cs.filter(c=>c>=0.8).length/cs.length;
+  const cls=(rng>2||bsd>0.15||corr<0.5)?2:(corr<0.85||good<0.6||bsd>0.07||rng>1.6)?1:0;
+  return{cls:cls,n:ws.length,corr:corr,good:good,bsd:bsd,rng:rng};
+}
+function sqiTick(live){
+  if(!live||S.data.length<6*FS){SQC.cls=-1;return;}
+  const r=sqiWindow();if(!r)return;
+  SQC.cls=r.cls;SQC.n=r.n;SQC.corr=r.corr||0;SQC.good=r.good||0;SQC.bsd=r.bsd||0;SQC.rng=r.rng||0;
+  const sec=Math.floor(S.next/FS)-3;SQ[sec]=r.cls;
+  for(const k in SQ)if(Number(k)<sec-3600)delete SQ[k];
+}
+function sqCounts(){let g=0,f=0,b=0;const end=Math.floor(S.next/FS)-3;
+  for(let s=end-59;s<=end;s++){const c=SQ[s];if(c===0)g++;else if(c===1)f++;else if(c===2)b++;}
+  return{g:g,f:f,b:b};}
+function sqText(){const c=sqCounts();return(c.g+c.f+c.b)?('gut '+c.g+' s · fraglich '+c.f+' s · gestört '+c.b+' s'):'-';}
+function sqiShow(live){
+  const chip=$('sqchip'),al=$('sqalarm');
+  if(!live||SQC.cls<0){chip.textContent='';chip.className='';al.className='';al.textContent='';return;}
+  chip.className='q'+SQC.cls;chip.textContent='SIGNAL '+['GUT','FRAGLICH','GESTÖRT'][SQC.cls];
+  let n=0;for(let s=Math.floor(S.next/FS)-3;SQ[s]===2;s--)n++;
+  if(n>=30){al.textContent='MESSUNG GESTÖRT seit '+n+' s: Auswertung pausiert. Ruhig halten, Elektroden und Kabel prüfen.';al.className='show';}
+  else{al.className='';al.textContent='';}
+}
+function renderAna(live){
+  const lastT=AN.rr.length?AN.rr[AN.rr.length-1].t:0;
+  const Lall=AN.rr.filter(x=>x.t>=lastT-60);
+  const L=Lall.filter(x=>SQ[Math.floor(x.t)]!==2).map(x=>x.ms),exclN=Lall.length-L.length;
+  const a=analyze(L,AN.rejected),vb=$('vb');
+  const s=S.stat,alarm=live&&!S.demo&&s&&(s.leadOff||s.sat||s.noSig);
+  if(!live||L.length<8){
+    ALM.medText='';
+    vb.className='';$('vt').textContent=live?(exclN>=8?('AUSWERTUNG PAUSIERT: Signal gestört ('+exclN+' Abstände nicht gewertet)'):('AUSWERTUNG: sammle Daten ('+L.length+' von 8 Abständen)')):'AUSWERTUNG: kein Signal';
+    $('vk').textContent=live?'Mindestens 8 Herzschläge nötig.':'Verbinden oder DEMO starten.';
+    $('v-num').innerHTML=rows([['Abstände',L.length]]);$('v-why').innerHTML='<div class="why">noch keine Bewertung</div>';
+    renderRR(0);
+    drawTacho(L,L.length?median(L):800);return;
+  }
+  const v=judge(a,alarm);
+  ALM.medText=(v.lvl===2&&SQC.cls!==2)?v.R.filter(x=>x.l===2&&!/^Signal gestört/.test(x.t)).map(x=>x.t).join('; ').slice(0,160):'';
+  vb.className='l'+v.lvl;$('vt').textContent=LVL[v.lvl];$('vk').textContent=kindText(kindNow());
+  $('v-num').innerHTML=rows([
+    ['Herzfrequenz Ø',a.hr.toFixed(1)+' /min'],['Min – Max',a.hrMin.toFixed(0)+' – '+a.hrMax.toFixed(0)+' /min'],
+    ['Abstände (n)',a.n],['Signalgüte (60 s)',sqText()],['SDNN',a.sdnn.toFixed(0)+' ms'],['RMSSD',a.rmssd.toFixed(0)+' ms'],['pNN50',a.pnn50.toFixed(0)+' %'],
+    ['Auffällige Abstände',a.dev+' ('+(a.devFrac*100).toFixed(0)+' %)',a.dev?'warn':'good'],
+    ['Pausen ab 2 s',a.pauses,a.pauses?'err':'good'],['Vorzeitige Schläge',a.prem,a.prem?'warn':'good'],['Verworfen',a.rejected]]);
+  $('v-why').innerHTML=v.R.map(x=>'<div class="why"><span class="dot '+DOT[x.l]+'"></span><span>'+x.t+'</span></div>').join('');
+  renderRR(a.med);
+  drawTacho(L.slice(-60),a.med);
+}
+
+/* ---------- Aufnahme und Speichern ---------- */
+const REC={on:false,seq0:null,s:[],b:[],t0:0,modes:new Set(),lost0:0,alarm:false,tl:[],ev:[],lastTl:0};
+let DB=null,LASTREC=null;
+function dbOpen(){
+  if(DB)return Promise.resolve(DB);
+  return new Promise((res,rej)=>{try{
+    const r=indexedDB.open('mwl73ekg',1);
+    r.onupgradeneeded=()=>{r.result.createObjectStore('meta',{keyPath:'id'});r.result.createObjectStore('raw');};
+    r.onsuccess=()=>{DB=r.result;res(DB);};r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blockiert'));
+  }catch(e){rej(e);}});
+}
+function dbReq(store,mode,fn){
+  return dbOpen().then(db=>new Promise((res,rej)=>{
+    const tx=db.transaction(store,mode),rq=fn(tx.objectStore(store));
+    tx.oncomplete=()=>res(rq&&rq.result);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error);}));
+}
+function recStart(){
+  if(!(S.connected||S.demo))return;
+  Object.assign(REC,{on:true,seq0:null,s:[],b:[],t0:Date.now(),modes:new Set([S.mode]),lost0:S.lost,alarm:false,tl:[],ev:[],lastTl:0});
+  anReset();
+  logEv('Aufnahme gestartet');refresh();
+}
+async function recStop(){
+  if(!REC.on)return;
+  REC.on=false;
+  const dur=REC.s.length/FS;
+  const ms=[];for(let i=1;i<REC.b.length;i++){const m=(REC.b[i]-REC.b[i-1])*1000/FS;if(m>=250&&m<=6000&&(REC.seq0===null||SQ[Math.floor((REC.seq0+REC.b[i])/FS)]!==2))ms.push(m);}
+  const kind=S.demo?'DEMO':(REC.modes.size>1?'GEMISCHT':(REC.modes.has(2)?'ECHT':'TEST'));
+  const a=ms.length>=8?analyze(ms,0):null,v=a?judge(a,REC.alarm):null;
+  const meta={id:REC.t0,kind:kind,dur:dur,beats:REC.b.slice(),lost:S.lost-REC.lost0,alarm:REC.alarm,
+    n:ms.length,hr:a?a.hr:0,level:v?v.lvl:-1,reasons:v?v.R:[],a:a};
+  const raw=Int32Array.from(REC.s);
+  let qLine='keine Angaben';
+  if(REC.seq0!==null){
+    const sec0=Math.floor(REC.seq0/FS),off0=REC.seq0%FS,nsec=Math.ceil((off0+raw.length)/FS),qs=[];let cg=0,cf=0,cb=0,cu=0;
+    for(let k=0;k<nsec;k++){const c=SQ[sec0+k];qs.push(c===undefined?-1:c);if(c===0)cg++;else if(c===1)cf++;else if(c===2)cb++;else cu++;}
+    meta.seq0Off=off0;meta.qs=qs;meta.qg=cg;meta.qf=cf;meta.qb=cb;meta.qu=cu;
+    qLine='gut '+cg+' s, fraglich '+cf+' s, gestört '+cb+' s, unbekannt '+cu+' s ('+(cg+cf+cb?(100*(cg+cf)/(cg+cf+cb)).toFixed(0):'-')+' % nicht gestört); gestörte Sekunden sind nicht in die Bewertung eingegangen';
+    meta.qline='Signalgüte: '+qLine;
+  }
+  meta.info=['--- Angaben fuer die Auswertung (EKG-App V18, passend zu Sketch V34) ---',
+    'Seite: '+(location.protocol+'//'+(location.host||'(Datei)'))+' | Browser: '+navigator.userAgent,
+    'Geraet: '+(S.demo?'Demo (keine echten Daten)':(S.dev&&S.dev.name||'unbekannt'))+(S.demo?'':(typeof S.fw==='string'?' | Sketch auf dem Geraet: '+S.fw:' | Sketch auf dem Geraet: unbekannt oder aelter als V31'))+' | Betriebsarten waehrend der Aufnahme: '+Array.from(REC.modes).map(m=>MODES[m]).join(', '),
+    'Aufnahme: '+new Date(REC.t0).toISOString()+' bis '+new Date().toISOString()+' | Dauer '+dur.toFixed(1)+' s | Samples '+raw.length+' | Schlaege '+meta.beats.length+' | verlorene Samples '+meta.lost+' | Signal-Alarm gesehen: '+(REC.alarm?'ja':'nein'),
+    'Signalgüte: '+qLine,'',reportText(meta),'',
+    'Verlauf alle 2 s (flags: V=gueltig O=ok S=Simulation L=Elektrode ab N=kein Schlag X=uebersteuert):'].concat(REC.tl,['','Ereignisse waehrend der Aufnahme:'],REC.ev.length?REC.ev:['(keine)'],['--- Ende der Angaben ---']);
+  REC.s=[];REC.b=[];REC.tl=[];REC.ev=[];
+  LASTREC={meta:meta,raw:raw};
+  logEv('Aufnahme beendet: '+dur.toFixed(0)+' s, '+meta.beats.length+' Schläge');
+  try{await dbReq('raw','readwrite',s=>s.put(raw,meta.id));await dbReq('meta','readwrite',s=>s.put(meta));setMsg('Aufnahme gespeichert ('+dur.toFixed(0)+' s).');}
+  catch(e){setMsg('Speichern im Browser nicht möglich ('+(e&&e.message||e)+'). Bitte unten die letzte Aufnahme als CSV laden.');}
+  refresh();renderRecs();
+}
+function fmtDur(s){const m=Math.floor(s/60);return m+':'+String(Math.floor(s%60)).padStart(2,'0');}
+function reportText(m){
+  const L=['EKG-Bericht  '+new Date(m.id).toLocaleString(),'Art: '+kindText(m.kind),'Dauer: '+fmtDur(m.dur)+' min, Schläge: '+m.beats.length+', verlorene Samples: '+m.lost];
+  if(m.qline)L.push(m.qline);
+  if(m.level<0)L.push('Zu wenig Schläge (unter 9) für eine Bewertung.');
+  else{L.push('Ergebnis: '+LVL[m.level]);
+    L.push('Herzfrequenz Ø '+m.a.hr.toFixed(1)+'/min (Min '+m.a.hrMin.toFixed(0)+', Max '+m.a.hrMax.toFixed(0)+'), SDNN '+m.a.sdnn.toFixed(0)+' ms, RMSSD '+m.a.rmssd.toFixed(0)+' ms, pNN50 '+m.a.pnn50.toFixed(0)+' %');
+    m.reasons.forEach(r=>L.push((r.l===0?' + ':r.l===1?' ! ':' !! ')+r.t));}
+  L.push('','Faustregel-Auswertung, keine Diagnose, kein Medizinprodukt.');
+  return L.join('\n');
+}
+function recRows(list){
+  return list.map(m=>{
+    const col=m.level<0?'':'<span class="dot '+DOT[m.level]+'" style="display:inline-block"></span> ';
+    return '<div class="rowb"><span class="tx">'+col+new Date(m.id).toLocaleString()+' &middot; '+fmtDur(m.dur)+' min &middot; '+(m.level<0?'zu kurz':LVL[m.level]+', '+m.hr.toFixed(0)+'/min')+' <span class="tag">'+m.kind+'</span></span>'+
+      (m.kind==='EREIGNIS'?'<button data-act="view" data-id="'+m.id+'">Ansehen</button>':'')+'<button data-act="rep" data-id="'+m.id+'">Bericht</button><button data-act="csv" data-id="'+m.id+'">CSV</button><button data-act="del" data-id="'+m.id+'">Löschen</button></div>';}).join('');
+}
+async function renderRecs(){
+  let list=[];const box=$('recs');
+  try{list=(await dbReq('meta','readonly',s=>s.getAll()))||[];list.sort((x,y)=>y.id-x.id);}
+  catch(e){
+    box.innerHTML='<p class="warn">Browser-Speicher nicht verfügbar ('+(e&&e.message||e)+').'+(LASTREC?' Nur die letzte Aufnahme ist im Arbeitsspeicher:':' Aufnahmen werden nicht dauerhaft gespeichert.')+'</p>';
+    if(LASTREC)box.innerHTML+=recRows([LASTREC.meta]);
+    return;}
+  box.innerHTML=list.length?recRows(list):'<p>Noch keine Aufnahme. Oben <b>AUFNAHME</b> antippen (grün = läuft), nochmal antippen zum Speichern.</p>';
+}
+async function getRec(id){
+  if(LASTREC&&LASTREC.meta.id===id)return LASTREC;
+  const meta=await dbReq('meta','readonly',s=>s.get(id)),raw=await dbReq('raw','readonly',s=>s.get(id));
+  return {meta:meta,raw:raw};
+}
+function csvBlob(r){
+  const bs=new Set(r.meta.beats),parts=[];
+  let buf=['# Mad World LAB 73 EKG, Start '+new Date(r.meta.id).toISOString()+', Art '+r.meta.kind+', 128 Samples/s, Einheit Chip-Counts',].concat((r.meta.info||[]).join('\n').split('\n').map(x=>'# '+x),[r.meta.qs?'t_s,wert,schlag,guete':'t_s,wert,schlag']);
+  for(let i=0;i<r.raw.length;i++){buf.push((i/FS).toFixed(4)+','+r.raw[i]+','+(bs.has(i)?1:0)+(r.meta.qs?','+(r.meta.qs[Math.floor((r.meta.seq0Off+i)/FS)]??-1):''));if(buf.length>20000){parts.push(buf.join('\n')+'\n');buf=[];}}
+  parts.push(buf.join('\n')+'\n');return new Blob(parts,{type:'text/csv'});
+}
+$('recs').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const id=Number(b.dataset.id),act=b.dataset.act;
+  try{
+    if(act==='del'){if(!confirm('Aufnahme wirklich löschen? Das kann nicht rückgängig gemacht werden.'))return;
+      await dbReq('meta','readwrite',s=>s.delete(id));await dbReq('raw','readwrite',s=>s.delete(id));
+      if(LASTREC&&LASTREC.meta.id===id)LASTREC=null;$('rep').textContent='';renderRecs();return;}
+    const r=await getRec(id);if(!r||!r.meta){setMsg('Aufnahme nicht gefunden.');return;}
+    if(act==='rep')$('rep').textContent=reportText(r.meta);
+    if(act==='view')viewEvent(r);
+    if(act==='csv'){const u=URL.createObjectURL(csvBlob(r)),a=document.createElement('a');
+      const d=new Date(id),p=n=>String(n).padStart(2,'0');
+      a.href=u;a.download='EKG_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+'.csv';
+      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);logEv('CSV heruntergeladen');}
+  }catch(err){setMsg('Fehler: '+(err&&err.message||err));}
+});
+$('rec').onclick=()=>{if(REC.on)recStop();else recStart();};
+
+/* ---------- Anzeige ---------- */
+function draw(){
+  const W=cv.width,H=cv.height;cx.clearRect(0,0,W,H);
+  cx.strokeStyle='#14202c';cx.lineWidth=1;
+  for(let i=0;i<=8;i++){const x=W-(i*FS/SHOW)*W;cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke();}
+  cx.strokeStyle='#0f1a24';for(let k=1;k<8;k++){const y=H*k/8;cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();}
+  const d=S.data;if(d.length<2)return;
+  const n=Math.min(d.length,SHOW),off=d.length-n;
+  let mn=1e9,mx=-1e9;
+  for(let i=off;i<d.length;i++){if(d[i]<mn)mn=d[i];if(d[i]>mx)mx=d[i];}
+  if(mx-mn<500){const m=(mx+mn)/2;mn=m-250;mx=m+250;}
+  lo+=(mn-lo)*0.1;hi+=(mx-hi)*0.1;
+  const pad=(hi-lo)*0.1,y0=lo-pad,y1=hi+pad;
+  const X=i=>W-((d.length-1-i)/SHOW)*W,Y=v=>H-((v-y0)/(y1-y0))*H;
+  const r=devicePixelRatio||1;
+  {const s0=Math.floor((S.first+off)/FS),s1=Math.floor((S.first+d.length-1)/FS);
+   cx.fillStyle='rgba(251,191,36,.13)';
+   for(let sc=s0;sc<=s1;sc++)if(SQ[sc]===2){const xa=X(Math.max(sc*FS-S.first,off)),xb=X(Math.min((sc+1)*FS-S.first,d.length-1));cx.fillRect(xa,0,Math.max(xb-xa,1),H);}}
+  cx.lineJoin='round';cx.strokeStyle='#4ade80';cx.lineWidth=2*r;cx.beginPath();
+  for(let i=off;i<d.length;i++){const x=X(i),y=Y(d[i]);i==off?cx.moveTo(x,y):cx.lineTo(x,y);}
+  cx.stroke();
+  cx.strokeStyle='rgba(248,113,113,.65)';cx.lineWidth=1.2*r;cx.fillStyle='#f87171';
+  for(const b of S.beats){const i=b-S.first;if(i<off||i>=d.length)continue;
+    const x=X(i);cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke();
+    cx.beginPath();cx.arc(x,Y(d[i]),3.5*r,0,7);cx.fill();}
+  {const bs=S.beats.slice().sort((p,q)=>p-q).filter(b=>b>=S.first+off&&b<S.first+d.length);
+   const medv=AN.rr.length>=3?medArr(AN.rr.slice(-20).map(x=>x.ms)):0;
+   cx.font='bold '+(12*r)+'px system-ui';cx.textBaseline='top';cx.textAlign='center';cx.lineWidth=1*r;
+   for(let k=1;k<bs.length;k++){
+     const ms=Math.round((bs[k]-bs[k-1])*1000/FS),xa=X(bs[k-1]-S.first),xb=X(bs[k]-S.first),xm=(xa+xb)/2;
+     const col=ms>=2000?'#f87171':(medv&&ms<0.85*medv)?'#fb923c':(medv&&ms>1.15*medv)?'#fde047':'#9fb4c7';
+     const t=ms+' ms',w=cx.measureText(t).width+8*r;
+     cx.fillStyle='rgba(5,7,9,.78)';cx.fillRect(xm-w/2,4*r,w,17*r);
+     cx.fillStyle=col;cx.fillText(t,xm,6*r);
+     cx.strokeStyle=col;cx.beginPath();cx.moveTo(xa,27*r);cx.lineTo(xb,27*r);cx.stroke();}
+   cx.textAlign='start';cx.textBaseline='alphabetic';}
+}
+function rows(l){return l.map(r=>'<div class="row"><span>'+r[0]+'</span><span class="'+(r[2]||'')+'">'+r[1]+'</span></div>').join('');}
+function fmtT(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+' h '+m+' min '+(s%60)+' s';}
+function setTog(id,label,state,text){
+  const b=$(id);b.className='tog '+state;
+  b.innerHTML='<span class="lab">'+label+'</span><span class="val">'+text+'</span>';
+}
+const LOG=[];
+function logEv(t){const d=new Date(),p=n=>String(n).padStart(2,'0');
+  LOG.push(p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+'  '+t);
+  if(REC.on&&REC.ev.length<300)REC.ev.push('+'+((Date.now()-REC.t0)/1000).toFixed(1)+' s  '+t);
+  if(LOG.length>60)LOG.shift();
+  const l=$('log');if(l){l.innerHTML=LOG.slice().reverse().map(x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;')).join('<br>');}}
+function setMsg(t){if(t&&t!==S.msg)logEv(t);S.msg=t;$('msg').textContent=t||'';}
+addEventListener('error',e=>{const f=$('fatal');f.style.display='block';
+  f.textContent='Programmfehler auf der Seite: '+e.message+' (Zeile '+e.lineno+'). Seite neu laden.';logEv('JS-Fehler: '+e.message);});
+function chk(c,t,sub){return '<div class="chk"><span class="dot '+c+'"></span><span>'+t+(sub?'<small>'+sub+'</small>':'')+'</span></div>';}
+function checks(live,s){
+  const o=[];
+  o.push(navigator.bluetooth?chk('g','Browser kann Bluetooth'):chk('r','Browser kann KEIN Bluetooth','Chrome oder Edge verwenden, nicht Safari/iOS'));
+  o.push(S.demo?chk('y','Demo-Modus','Testdaten, kein echtes Ger&auml;t'):S.connected?chk((S.fw===false||(typeof S.fw==='string'&&fwTok()!==EXPECT_FW))?'y':'g','Mit Ger&auml;t verbunden',typeof S.fw==='string'?'Sketch auf dem Ger&auml;t: '+S.fw+(fwTok()!==EXPECT_FW?' (App erwartet '+EXPECT_FW+')':''):(S.fw===false?'Ger&auml;t meldet keine Version: Sketch &auml;lter als V31':'')):chk('y','Nicht verbunden','oben auf BLUETOOTH tippen'));
+  if(!live)return o.join('');
+  o.push(S.pkts>0?chk('g','Daten kommen an','Pakete: '+S.pkts):chk('y','Noch keine Daten','Bluetooth am Tablet aus/an, Seite neu laden'));
+  if(S.pkts>0&&S.rate)o.push(Math.abs(S.rate-128)<3?chk('g','Datenrate '+S.rate.toFixed(1)+' /s','Soll 128'):chk('y','Datenrate '+S.rate.toFixed(1)+' /s','Soll 128, Funkst&ouml;rung m&ouml;glich'));
+  if(s&&s.valid){
+    o.push(s.reg==0?chk('g','Chip-Register stimmen'):chk('r','Chip-Register weichen ab ('+s.reg+')','Verkabelung/Funk pr&uuml;fen'));
+    {const b=S.base||{ovf:0,tag:0},dO=s.ovf-b.ovf,dT=s.tag-b.tag;
+     o.push(dO<=0&&dT<=0?chk('g','Seit dem Verbinden keine &Uuml;berl&auml;ufe, keine Tag-Fehler','Z&auml;hler am Ger&auml;t seit Start: &Uuml;berl&auml;ufe '+s.ovf+', Tag-Fehler '+s.tag):chk('r','Seit dem Verbinden: &Uuml;berl&auml;ufe +'+dO+', Tag-Fehler +'+dT,'Messdaten evtl. gest&ouml;rt, siehe Ereignisse'));}
+    o.push(Math.abs(s.rate-128)<0.5?chk('g','Abtastrate am Ger&auml;t '+s.rate.toFixed(1)):chk('y','Abtastrate am Ger&auml;t '+s.rate.toFixed(1),'Soll 128'));
+    o.push(chk(s.mode===2?'y':'g','Quelle: '+MODES[s.mode],s.mode===2?'Elektroden-Modus aktiv: nur Batterie, Sicherheitsregel beachten':'Eing&auml;nge sicher (kein Anschluss an K&ouml;rper n&ouml;tig)'));
+    if(s.mode===2)o.push(s.leadOff||s.noSig||s.sat?chk('r','Signal-Alarm aktiv','siehe roter Balken'):chk('g','Kein Signal-Alarm'));
+  }else o.push(chk('y','Warte auf Ger&auml;testatus'));
+  return o.join('');
+}
+function refresh(){
+  const live=S.connected||S.demo;
+  fwShow();
+  evShow();
+  if(S.connecting)setTog('conn','BLUETOOTH','busy','VERBINDE ...');
+  else setTog('conn','BLUETOOTH',S.connected?'on':'off',S.connected?'VERBUNDEN':'GETRENNT');
+  setTog('demo','DEMO',S.demo?'on':'off',S.demo?'AN':'AUS');
+  setTog('snd','ALARMTON',ALM.sound?'on':'off',ALM.sound?'AN':'AUS');
+  setTog('wake','BILDSCHIRM',WAKE.lock?'on':'off',WAKE.lock?'BLEIBT AN':'AUS');
+  for(let i=0;i<3;i++){
+    const b=$('m'+i);b.disabled=!live;
+    if(!live)setTog('m'+i,MODES[i],'dis','-');
+    else setTog('m'+i,MODES[i],S.mode===i?'on':'idle',S.mode===i?'AKTIV':'antippen');
+  }
+  $('hr').innerHTML=(S.hr>0&&live?S.hr.toFixed(0):'--')+'<small>/min</small>';
+  $('st').textContent=S.connected?('verbunden mit '+(S.dev&&S.dev.name||'Gerät')):(S.demo?'Demo-Modus (keine echten Daten)':(S.connecting?'verbinde ...':'nicht verbunden'));
+  if(S.connected&&S.pkts===0&&performance.now()-S.connAt>5000)
+    setMsg('Verbunden, aber keine Daten. Seite neu laden und Bluetooth am Tablet aus/an schalten.');
+  const l=$('lamp'),s=S.stat;
+  const al=$('alarm');let alarmText='';
+  if(live&&s){
+    if(s.leadOff)alarmText='ELEKTRODE AB: Elektroden und Kabel prüfen / anlegen';
+    else if(s.sat)alarmText='EINGANG ÜBERSTEUERT: Kontakt/Störung prüfen';
+    else if(s.noSig)alarmText='KEIN HERZSCHLAG ERKANNT (länger als 5 s)';
+  }
+  al.textContent=alarmText;al.className=alarmText?'show':'';ALM.techText=alarmText;
+  if(!live){l.className='';l.textContent='kein Gerät';}
+  else if(alarmText){l.className='bad';l.textContent='ALARM';}
+  else if(!s||!s.valid){l.className='';l.textContent='Messung läuft ...';}
+  else if(s.ok){l.className='ok';l.textContent='SYSTEM OK';}
+  else{l.className='bad';l.textContent='PRÜFEN';}
+  const secs=(performance.now()-S.t0)/1000;
+  if(secs>=5){S.rate=S.got/secs;S.got=0;S.t0=performance.now();}
+  $('start').style.display=live?'none':'block';
+  if(REC.on){REC.modes.add(S.mode);if(S.stat&&!S.demo&&(S.stat.leadOff||S.stat.sat||S.stat.noSig))REC.alarm=true;
+    if(REC.s.length>=FS*1800)recStop();}
+  if(REC.on&&Date.now()-REC.lastTl>=2000&&REC.tl.length<1000){REC.lastTl=Date.now();
+    const q=S.stat;
+    REC.tl.push('+'+((Date.now()-REC.t0)/1000).toFixed(0)+' s | '+(S.demo?'DEMO':MODES[S.mode])+' | HR '+(S.hr>0?S.hr.toFixed(1):'--')+
+      (q?' | Schlaege '+q.bc+' | Rate Geraet '+q.rate.toFixed(1)+' | ovf '+q.ovf+' | tag '+q.tag+' | wd '+q.wd+' | reg '+q.reg+' | flags '+(q.valid?'V':'-')+(q.ok?'O':'-')+(q.sim?'S':'-')+(q.leadOff?'L':'-')+(q.noSig?'N':'-')+(q.sat?'X':'-'):' | kein Geraetestatus')+
+      ' | Rate Tablet '+(S.rate?S.rate.toFixed(1):'-')+' | verloren '+(S.lost-REC.lost0)+' | Alarm: '+(alarmText||'keiner')+' | AppAlarm: '+(ALM.active?ALM.txt.slice(0,70):'keiner')+' | Signal: '+SQN[SQC.cls+1]+' | Lampe: '+l.textContent+' | Ampel: '+($('vt')?$('vt').textContent:'-'));}
+  setTog('rec','AUFNAHME',REC.on?'on':(live?'off':'dis'),REC.on?'LÄUFT '+fmtDur(REC.s.length/FS):'AUS');
+  $('rec').disabled=!live&&!REC.on;
+  $('rhw').style.display=S.demo?'inline':'none';
+  sqiTick(live);sqiShow(live);
+  drawOverlay();
+  renderAna(live);
+  alarmEval();
+  $('k-chk').innerHTML=checks(live,s);
+  $('k-herz').innerHTML=rows([
+    ['Herzfrequenz',S.hr>0&&live?S.hr.toFixed(1)+' /min':'---'],
+    ['Schläge gesamt',s?s.bc:'-'],
+    ['Quelle',s?MODES[s.mode]:'-']]);
+  $('k-strom').innerHTML=rows([
+    ['Samples/s (Tablet)',live&&S.rate?S.rate.toFixed(1):'-',live&&S.rate&&Math.abs(S.rate-128)<3?'good':'warn'],
+    ['Pakete',S.pkts],
+    ['Verlorene Samples',S.lost,S.lost>0?'warn':'good']]);
+  $('k-dev').innerHTML=rows([
+    ['Sketch auf dem Gerät',S.demo?'Demo':(S.connected?(typeof S.fw==='string'?S.fw:(S.fw===false?'älter als V31':'...')):'-'),S.connected&&S.fw===false?'err':(S.connected&&typeof S.fw==='string'&&fwTok()!==EXPECT_FW?'warn':'good')],
+    ['Abtastrate (Gerät)',s&&s.valid?s.rate.toFixed(1)+' /s':'-',s&&s.valid&&Math.abs(s.rate-128)<0.5?'good':'warn'],
+    ['Überläufe seit Verbinden',s?('+'+(s.ovf-(S.base?S.base.ovf:0))+' (gesamt '+s.ovf+')'):'-',s&&s.ovf>(S.base?S.base.ovf:0)?'err':'good'],
+    ['Tag-Fehler seit Verbinden',s?('+'+(s.tag-(S.base?S.base.tag:0))+' (gesamt '+s.tag+')'):'-',s&&s.tag>(S.base?S.base.tag:0)?'err':'good'],
+    ['Watchdog',s?s.wd:'-',s&&s.wd>0?'warn':'good'],
+    ['Register',s&&s.valid?(s.reg==0?'alle OK':s.reg+' Abweichung(en)'):'-',s&&s.reg>0?'err':'good'],
+    ['Laufzeit',s?fmtT(s.up):'-']]);
+}
+function loop(){draw();requestAnimationFrame(loop);}
+loop();setInterval(refresh,500);
+
+/* ---------- Fehlermuster (Testfeld und Demo) und Alarm (V14) ---------- */
+function faultRR(r,n){const q=Math.random();
+  switch(r){
+    case 1:return 55+Math.floor(q*110);
+    case 2:return 165+Math.floor(q*10);
+    case 3:return 58+Math.floor(q*6);
+    case 4:return n%8===0?310:101+Math.floor(q*13);
+    case 5:return n%20===0?55:n%20===1?160:101+Math.floor(q*13);
+    case 6:return n%2===0?70:122;
+    case 8:return n%5===0?55:n%5===1?160:101+Math.floor(q*13);
+    case 9:return[105,55,160][n%3];
+    case 10:return 212+Math.floor(q*10);
+    case 12:return 68+Math.floor(q*5);
+    default:return 101+Math.floor(q*13);}
+}
+const FAULTS=[
+ {id:0,n:'Normal (72/min)',exp:'UNAUFFÄLLIG, kein Alarm',chk:(a,v)=>v.lvl===0,alarm:false},
+ {id:1,n:'Vorhofflimmern-Muster (unregelmäßig-unregelmäßig)',exp:'Verdacht auf Vorhofflimmern',chk:(a,v)=>a.af,alarm:null},
+ {id:2,n:'Zu langsam (45/min)',exp:'AUFFÄLLIG: Herzfrequenz niedrig, kein Alarm',chk:(a,v)=>v.lvl===1&&a.hr<50,alarm:false},
+ {id:10,n:'Sehr langsam (35/min)',exp:'SCHLECHT: Herzfrequenz sehr niedrig, Alarm',chk:(a,v)=>v.lvl===2&&a.hr<40,alarm:true},
+ {id:12,n:'Etwas schnell (110/min)',exp:'AUFFÄLLIG: Herzfrequenz erhöht, kein Alarm',chk:(a,v)=>v.lvl===1&&a.hr>100&&a.hr<=120,alarm:false},
+ {id:3,n:'Zu schnell (130/min)',exp:'SCHLECHT: Herzfrequenz sehr hoch, Alarm',chk:(a,v)=>v.lvl===2&&a.hr>120,alarm:true},
+ {id:4,n:'Pausen (2,4 s)',exp:'SCHLECHT: Pause ab 2 s, Alarm',chk:(a,v)=>a.pauses>0&&v.lvl===2,alarm:true},
+ {id:5,n:'Einzelne Extrasystolen (ca. 3 pro Minute)',exp:'AUFFÄLLIG: vorzeitige Schläge, kein Alarm',chk:(a,v)=>a.prem>0&&a.prem<6&&v.lvl===1,alarm:false},
+ {id:8,n:'Häufige Extrasystolen (ca. 14 pro Minute)',exp:'SCHLECHT: viele vorzeitige Schläge, Alarm',chk:(a,v)=>a.prem>=6&&v.lvl===2,alarm:true},
+ {id:6,n:'Bigeminus (jeder 2. Schlag vorzeitig)',exp:'Bigeminus-Muster erkannt',chk:(a,v)=>a.big,alarm:null},
+ {id:9,n:'Trigeminus (jeder 3. Schlag vorzeitig)',exp:'mindestens AUFFÄLLIG',chk:(a,v)=>v.lvl>=1,alarm:null},
+ {id:7,n:'Bewegungsstörung (nur live testbar)',exp:'SIGNAL GESTÖRT, Auswertung pausiert',live:true},
+ {id:11,n:'Elektrode ab (nur live testbar)',exp:'technischer Alarm ELEKTRODE AB',live:true}
+];
+const ALM={sound:false,ctx:null,active:false,since:0,ackUntil:0,txt:'',pk:'',pend:0,techText:'',medText:'',forceUntil:0,forceTxt:'',count:0};
+function beep(){if(!ALM.sound||!ALM.ctx)return;const c=ALM.ctx;
+  for(let i=0;i<3;i++){const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=880;g.gain.value=0.15;o.connect(g);g.connect(c.destination);const t=c.currentTime+i*0.22;o.start(t);o.stop(t+0.12);}}
+function vib(){try{if(navigator.vibrate)navigator.vibrate([250,120,250]);}catch(e){}}
+function alarmShow(){
+  const b=$('alarmbox'),now=Date.now();
+  if(!ALM.active){b.className='';return;}
+  const acked=now<ALM.ackUntil;
+  b.className=acked?'ack':'on';
+  $('alarmtxt').textContent=(S.demo?'TEST-ALARM: ':'ALARM: ')+ALM.txt+(acked?' (quittiert, ruht bis '+new Date(ALM.ackUntil).toLocaleTimeString()+')':'');
+  $('alarmack').style.display=acked?'none':'inline-block';
+}
+function alarmTick(kind,txt){
+  const now=Date.now();
+  if(!kind){ALM.pend=0;ALM.pk='';if(ALM.active){ALM.active=false;logEv('Alarm beendet');}alarmShow();return;}
+  if(ALM.pk!==kind){ALM.pk=kind;ALM.pend=now;}
+  const need=kind==='tech'?3000:6000;
+  if(!ALM.active&&now-ALM.pend>=need){ALM.active=true;ALM.since=now;ALM.ackUntil=0;ALM.count++;logEv((S.demo?'TEST-ALARM: ':'ALARM: ')+txt);vib();beep();}
+  if(ALM.active)ALM.txt=txt;
+  alarmShow();
+}
+function alarmEval(){
+  if(Date.now()<ALM.forceUntil){ALM.active=true;ALM.txt=ALM.forceTxt;alarmShow();return;}
+  const live=S.connected||S.demo;
+  if(!live){alarmTick('','');return;}
+  if(ALM.techText){alarmTick('tech',ALM.techText);return;}
+  if(ALM.medText){alarmTick('med',ALM.medText);return;}
+  alarmTick('','');
+}
+setInterval(()=>{if(ALM.active&&Date.now()>=ALM.ackUntil){beep();vib();}},2500);
+$('alarmack').onclick=()=>{ALM.ackUntil=Date.now()+120000;logEv('Alarm quittiert (2 min Ruhe)');alarmShow();};
+$('snd').onclick=()=>{
+  if(ALM.sound){ALM.sound=false;}
+  else{try{ALM.ctx=ALM.ctx||new(window.AudioContext||window.webkitAudioContext)();ALM.ctx.resume();ALM.sound=true;beep();}
+    catch(e){setMsg('Ton nicht möglich: '+(e&&e.message||e));}}
+  refresh();
+};
+function fillSel(sel){sel.innerHTML=FAULTS.map(f=>'<option value="'+f.id+'">'+f.n+'</option>').join('');}
+fillSel($('rh'));fillSel($('tfsel'));
+function setFault(id){demoRhythm=id;$('rh').value=String(id);$('tfsel').value=String(id);const f=FAULTS.find(x=>x.id===id);$('tfexp').textContent=f?('Erwartet: '+f.exp):'';}
+$('rh').onchange=()=>setFault(Number($('rh').value));
+$('tfsel').onchange=()=>setFault(Number($('tfsel').value));
+$('tfb').onclick=()=>{const t=$('testfeld');t.style.display=t.style.display==='block'?'none':'block';};
+$('tfrun').onclick=()=>{
+  const id=Number($('tfsel').value);
+  if(!S.demo)$('demo').click();
+  setTimeout(()=>{if(!$('m1').disabled)$('m1').click();setFault(id);logEv('Testfeld: Testsignal "'+(FAULTS.find(x=>x.id===id)||{}).n+'" gestartet');refresh();},300);
+};
+$('tfstop').onclick=()=>{if(S.demo){stopDemo();refresh();}};
+function genMs(id){const ms=[];let tot=0,i=0;
+  while(tot<80000){const m=faultRR(id,i+1)*1000/FS;ms.push(m);tot+=m;i++;}
+  const o=[];let acc=0;for(let k=ms.length-1;k>=0;k--){acc+=ms[k];if(acc>60000)break;o.unshift(ms[k]);}return o;}
+$('tfself').onclick=()=>{
+  let ok=0,tot=0,h='<table><tr><th>Fehler</th><th>App sagt</th><th>Erwartet</th><th>Alarm</th><th></th></tr>';
+  for(const f of FAULTS){
+    if(f.live){h+='<tr><td>'+f.n+'</td><td colspan="3">nur mit "Testsignal starten" prüfbar</td><td></td></tr>';continue;}
+    const a=analyze(genMs(f.id),0),v=judge(a,false);
+    const alarm=v.lvl===2,pass=!!f.chk(a,v)&&(f.alarm===null||f.alarm===undefined||f.alarm===alarm);
+    tot++;if(pass)ok++;
+    const say=LVL[v.lvl]+' · HF '+a.hr.toFixed(0)+(a.af?' · AF-Verdacht':'')+(a.big?' · Bigeminus':'')+(a.prem?' · vorzeitig '+a.prem:'')+(a.pauses?' · Pausen '+a.pauses:'');
+    h+='<tr><td>'+f.n+'</td><td>'+say+'</td><td>'+f.exp+'</td><td>'+(alarm?'ja':'nein')+'</td><td class="'+(pass?'ok':'no')+'">'+(pass?'✓':'✗')+'</td></tr>';
+  }
+  $('tfres').innerHTML='<p><b>'+ok+' von '+tot+' Mustern wie erwartet erkannt.</b></p>'+h+'</table>';
+  logEv('Testfeld: Selbsttest '+ok+' von '+tot+' bestanden');
+};
+$('tfalarm').onclick=()=>{ALM.forceUntil=Date.now()+10000;ALM.forceTxt='Testalarm von Hand ausgelöst';ALM.active=true;ALM.since=Date.now();ALM.ackUntil=0;ALM.txt=ALM.forceTxt;
+  logEv('TEST-ALARM von Hand ausgelöst');vib();beep();alarmShow();};
+$('tftone').onclick=()=>{
+  if(!ALM.ctx){try{ALM.ctx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){setMsg('Ton nicht möglich');return;}}
+  ALM.ctx.resume();const sv=ALM.sound;ALM.sound=true;beep();ALM.sound=sv;
+};
+
+/* ---------- Situationsspeicher (V15) ---------- */
+S.ev={state:0,presses:0,id:0,len:0,pre:0};S.evt=null;S.evd=null;
+const EVX={active:false,id:-1,len:0,pre:0,got:null,have:null,cnt:0,tries:0,lastRx:0,endTs:0,presses:0,doneIds:new Set()};
+function renderRR(med){
+  const el=$('rrtab');if(!el)return;
+  const arr=AN.rr.slice(-14).reverse();
+  if(arr.length<2){el.innerHTML='<p>Noch zu wenige Schläge.</p>';return;}
+  const m=med||medArr(arr.map(x=>x.ms)),lastT=AN.rr[AN.rr.length-1].t;
+  let h='<table class="rrt"><tr><th>vor</th><th>Abstand</th><th>Herzfrequenz</th><th>zum Median</th><th>Bewertung</th></tr>';
+  for(const x of arr){
+    const dv=(x.ms-m)/m*100;let c='ok',txt='normal';
+    if(x.ms>=2000){c='err';txt='Pause';}else if(x.ms<0.85*m){c='warn';txt='vorzeitig';}else if(x.ms>1.15*m){c='warn';txt='lang';}
+    if(SQ[Math.floor(x.t)]===2){c='mute';txt+=' (Signal gestört, nicht gewertet)';}
+    h+='<tr><td>'+(lastT-x.t).toFixed(1)+' s</td><td><b>'+Math.round(x.ms)+' ms</b></td><td>'+(60000/x.ms).toFixed(0)+'/min</td><td>'+(dv>=0?'+':'')+dv.toFixed(0)+' %</td><td class="'+c+'">'+txt+'</td></tr>';}
+  const ms=arr.map(x=>x.ms);
+  el.innerHTML='<p>Median '+Math.round(m)+' ms · kürzester '+Math.round(Math.min(...ms))+' ms · längster '+Math.round(Math.max(...ms))+' ms (diese 14 Abstände)</p>'+h+'</table>';
+}
+async function evReq(from){
+  if(!S.ctrl)return;
+  try{await S.ctrl.writeValueWithResponse(new Uint8Array([3,from&255,(from>>8)&255,(from>>16)&255,(from>>>24)&255]));}
+  catch(e){logEv('Situationsspeicher: Abruf fehlgeschlagen: '+(e&&e.message||e));}
+}
+function onEvtMeta(dv){
+  const m={state:dv.getUint8(0),presses:dv.getUint8(1),id:dv.getUint16(2,true),len:dv.getUint32(4,true),pre:dv.getUint32(8,true)};
+  const prev=S.ev;S.ev=m;
+  if(m.state===0)EVX.doneIds.clear();
+  if(m.state===1&&(prev.state!==1||m.presses!==prev.presses))logEv('Situationsspeicher: Taste am Gerät gedrückt ('+m.presses+'×), Aufzeichnung läuft');
+  if(m.state===2&&!EVX.doneIds.has(m.id)&&!(EVX.active&&EVX.id===m.id)&&m.len>0)evStartDownload(m);
+  refresh();
+}
+function evStartDownload(m){
+  Object.assign(EVX,{active:true,id:m.id,len:m.len,pre:m.pre,got:new Uint16Array(m.len),have:new Uint8Array(m.len),cnt:0,tries:0,lastRx:Date.now(),endTs:Date.now(),presses:m.presses});
+  logEv('Situationsspeicher: Ereignis '+m.id+' ('+(m.len/FS).toFixed(0)+' s, Taste '+m.presses+'×) wird übertragen');
+  evReq(0);
+}
+function onEvtData(dv){
+  if(!EVX.active)return;
+  const idx=dv.getUint32(0,true),n=dv.getUint8(4);
+  for(let i=0;i<n&&idx+i<EVX.len;i++){
+    if(!EVX.have[idx+i]){EVX.have[idx+i]=1;EVX.cnt++;}
+    EVX.got[idx+i]=dv.getUint16(5+2*i,true);}
+  EVX.lastRx=Date.now();
+  if(EVX.cnt>=EVX.len)evFinish();
+}
+async function evFinish(){
+  EVX.active=false;EVX.doneIds.add(EVX.id);
+  const n=EVX.len,raw=new Int32Array(n),beats=[];
+  for(let i=0;i<n;i++){const w=EVX.got[i];raw[i]=(w&0x7fff)-16384;if(w&0x8000)beats.push(i);}
+  try{await S.ctrl.writeValueWithResponse(new Uint8Array([5]));}catch(e){}
+  await saveEvent(raw,beats,EVX.id,EVX.endTs,EVX.pre,EVX.presses);
+}
+async function saveEvent(raw,beats,evid,endTs,pre,presses){
+  const n=raw.length,dur=n/FS,id=Math.round(endTs-dur*1000);
+  const ms=[];for(let i=1;i<beats.length;i++){const m=(beats[i]-beats[i-1])*1000/FS;if(m>=250&&m<=6000)ms.push(m);}
+  const a=ms.length>=8?analyze(ms,0):null,v=a?judge(a,false):null;
+  const meta={id:id,kind:'EREIGNIS',dur:dur,beats:beats,lost:0,alarm:false,n:ms.length,hr:a?a.hr:0,level:v?v.lvl:-1,reasons:v?v.R:[],a:a,pre:pre,presses:presses,evid:evid};
+  meta.info=['--- Situationsspeicher (EKG-App V18, passend zu Sketch V34) ---',
+    'Ereignis Nr. '+evid+' vom Geraet, Taste '+presses+' mal gedrueckt. Aufgezeichnet '+dur.toFixed(1)+' s, davon Vorlauf vor dem ersten Druck '+(pre/FS).toFixed(1)+' s (der erste Druck liegt bei t_s = '+(pre/FS).toFixed(1)+').',
+    'Geraet: '+((S.dev&&S.dev.name)||'unbekannt')+(typeof S.fw==='string'?' | Sketch auf dem Geraet: '+S.fw:'')+' | Messwerte auf +-16383 Counts begrenzt, Schlagmarken vom Geraet',
+    'Abstaende zwischen den Schlaegen in ms: '+ms.map(x=>Math.round(x)).join(' '),
+    '',reportText(meta),'--- Ende der Angaben ---'];
+  LASTREC={meta:meta,raw:raw};
+  try{await dbReq('raw','readwrite',s=>s.put(raw,meta.id));await dbReq('meta','readwrite',s=>s.put(meta));setMsg('Situationsspeicher: Ereignis gespeichert ('+dur.toFixed(0)+' s).');}
+  catch(e){setMsg('Situationsspeicher: Speichern im Browser nicht möglich ('+(e&&e.message||e)+'). Bitte unten die letzte Aufnahme als CSV laden.');}
+  logEv('Situationsspeicher: Ereignis '+evid+' übernommen ('+dur.toFixed(0)+' s, '+beats.length+' Schläge)');
+  refresh();renderRecs();
+}
+function viewEvent(r){
+  $('evviewbox').style.display='block';
+  const c=$('evview'),dp=devicePixelRatio||1;c.width=c.clientWidth*dp;c.height=c.clientHeight*dp;
+  const g=c.getContext('2d'),W=c.width,H=c.height,raw=r.raw,n=raw.length;g.clearRect(0,0,W,H);
+  const so=Array.from(raw).sort((x,y)=>x-y),lo=so[Math.floor(n*0.005)],hi=so[Math.floor(n*0.995)],pad=(hi-lo)*0.1||100;
+  const y0=lo-pad,y1=hi+pad,Y=v=>H-((Math.min(Math.max(v,y0),y1)-y0)/(y1-y0))*H;
+  g.strokeStyle='#14202c';g.fillStyle='#8fa2b4';g.font=(11*dp)+'px system-ui';g.lineWidth=1;
+  for(let t=0;t<=n/FS;t+=10){const x=t*FS/n*W;g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();g.fillText(t+' s',x+3*dp,H-4*dp);}
+  g.strokeStyle='#4ade80';g.lineWidth=1*dp;g.beginPath();
+  for(let x=0;x<W;x++){const a=Math.floor(x/W*n),b=Math.max(a+1,Math.floor((x+1)/W*n));let mn=1e9,mx=-1e9;
+    for(let i=a;i<b&&i<n;i++){if(raw[i]<mn)mn=raw[i];if(raw[i]>mx)mx=raw[i];}
+    g.moveTo(x+.5,Y(mx));g.lineTo(x+.5,Y(mn));}
+  g.stroke();
+  g.fillStyle='#f87171';for(const b of r.meta.beats){g.beginPath();g.arc(b/n*W,6*dp,2.2*dp,0,7);g.fill();}
+  const px=(r.meta.pre||0)/n*W;g.strokeStyle='#fbbf24';g.lineWidth=2*dp;g.beginPath();g.moveTo(px,0);g.lineTo(px,H);g.stroke();g.fillStyle='#fbbf24';g.fillText('erster Tastendruck',px+4*dp,16*dp);
+  const rr=[];for(let i=1;i<r.meta.beats.length;i++)rr.push((r.meta.beats[i]-r.meta.beats[i-1])*1000/FS);
+  $('evinfo').innerHTML=new Date(r.meta.id).toLocaleString()+' · '+r.meta.dur.toFixed(0)+' s · '+r.meta.beats.length+' Schläge'+(r.meta.level<0?'':' · '+LVL[r.meta.level]+', HF '+r.meta.hr.toFixed(0)+'/min')+(rr.length?' · Abstände '+Math.round(Math.min(...rr))+' bis '+Math.round(Math.max(...rr))+' ms':'')+'<br>Gelb = erster Tastendruck (links davon der 60-s-Vorlauf), rote Punkte = erkannte Herzschläge. Die genaue Liste der Abstände steht im Bericht und in der CSV.';
+  $('evviewbox').scrollIntoView({block:'nearest'});
+}
+function evShow(){
+  const st=$('evstat'),chip=$('evchip');if(!st)return;
+  let t;
+  if(S.demo)t='Demo-Modus: kein echtes Gerät, kein Situationsspeicher.';
+  else if(!S.connected)t='Taste BOOT am ESP32 drücken (nicht Reset): speichert die 60 s davor und läuft bis 60 s nach dem letzten Druck weiter (höchstens 3 min). Ist die App verbunden, holt sie das Ereignis automatisch ab. Die Ereignisse stehen unten in der Liste (Art EREIGNIS).';
+  else if(!S.evt)t='Dieses Gerät hat noch keinen Situationsspeicher (Sketch älter als V32).';
+  else if(EVX.active)t='Übertragung läuft: '+Math.round(100*EVX.cnt/Math.max(EVX.len,1))+' % ('+EVX.cnt+' von '+EVX.len+' Werten)';
+  else if(S.ev.state===1)t='AUFZEICHNUNG LÄUFT: Taste '+S.ev.presses+'× gedrückt, bisher '+(S.ev.len/FS).toFixed(0)+' s (davon Vorlauf '+(S.ev.pre/FS).toFixed(0)+' s). Jeder weitere Druck verlängert um 60 s.';
+  else if(S.ev.state===2)t='Ereignis fertig, wird abgeholt ...';
+  else t='Bereit. Taste BOOT am Gerät drücken: speichert die letzten 60 s und die nächsten 60 s. Die App holt es automatisch ab.';
+  st.textContent=t;
+  chip.textContent=(S.connected&&S.evt&&S.ev.state===1)?'● EREIGNIS':'';
+  if(EVX.active&&Date.now()-EVX.lastRx>4000){
+    let miss=-1;for(let i=0;i<EVX.len;i++)if(!EVX.have[i]){miss=i;break;}
+    if(miss>=0&&EVX.tries<5){EVX.tries++;EVX.lastRx=Date.now();logEv('Situationsspeicher: fehlende Werte ab '+miss+', fordere erneut an (Versuch '+EVX.tries+')');evReq(miss);}
+    else if(EVX.tries>=5){EVX.active=false;logEv('Situationsspeicher: Übertragung abgebrochen, bitte neu verbinden');}
+  }
+}
+
+/* ---------- Handy-App: Bildschirm anlassen, Installieren, Service Worker (V18) ---------- */
+const WAKE={lock:null,want:false};
+async function wakeSet(on){
+  WAKE.want=on;
+  try{
+    if(on){if(!('wakeLock' in navigator))throw new Error('nicht unterstützt (nur über https und in Chrome)');
+      WAKE.lock=await navigator.wakeLock.request('screen');WAKE.lock.addEventListener('release',()=>{WAKE.lock=null;refresh();});logEv('Bildschirm bleibt an');}
+    else{if(WAKE.lock){await WAKE.lock.release();}WAKE.lock=null;logEv('Bildschirm darf wieder ausgehen');}
+  }catch(e){WAKE.want=false;WAKE.lock=null;setMsg('Bildschirm anlassen nicht möglich: '+(e&&e.message||e));}
+  refresh();
+}
+$('wake').onclick=()=>wakeSet(!WAKE.want);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&WAKE.want&&!WAKE.lock)wakeSet(true);});
+let pwaPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwaPrompt=e;$('pwainst').style.display='inline-block';pwaShow();});
+window.addEventListener('appinstalled',()=>{pwaPrompt=null;$('pwainst').style.display='none';logEv('App installiert');pwaShow();});
+$('pwainst').onclick=async()=>{if(!pwaPrompt)return;pwaPrompt.prompt();try{await pwaPrompt.userChoice;}catch(e){}pwaPrompt=null;$('pwainst').style.display='none';};
+function pwaShow(){
+  const el=$('pwastat');if(!el)return;
+  const standalone=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches;
+  const https=location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
+  el.textContent=standalone?'Läuft als installierte App (Vollbild).':(https?(pwaPrompt?'Diese Seite lässt sich installieren: Knopf unten oder Chrome-Menü ⋮ → "App installieren" / "Zum Startbildschirm".':'Chrome-Menü ⋮ → "App installieren" oder "Zum Startbildschirm hinzufügen".'):'Geöffnet als lokale Datei: das funktioniert, aber Installieren und Offline-Start gehen nur, wenn die Seite über https geladen wird (siehe LIESMICH_Handy-App.txt).');
+}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  navigator.serviceWorker.register('sw.js').then(()=>logEv('Offline-Zwischenspeicher aktiv')).catch(e=>logEv('Service Worker nicht möglich: '+(e&&e.message||e)));
+}
+pwaShow();
+
+/* ---------- Bluetooth ---------- */
+async function connect(){
+  if(!navigator.bluetooth){alert('Dieser Browser kann kein Web Bluetooth. Bitte Chrome oder Edge verwenden (nicht Safari).');return;}
+  let step='Suche Gerät';
+  try{
+    stopDemo();
+    S.connecting=true;refresh();
+    setMsg('1/5 Suche Gerät: in der Liste auf "MadWorld-EKG" tippen, dann "Koppeln".');
+    const dev=await navigator.bluetooth.requestDevice({
+      filters:[{services:[SVC]},{namePrefix:'MadWorld'}],optionalServices:[SVC]});
+    S.dev=dev;
+    dev.addEventListener('gattserverdisconnected',()=>{if(REC.on)recStop();S.connected=false;S.ctrl=null;S.evt=null;S.evd=null;EVX.active=false;
+      setMsg('Verbindung getrennt.');refresh();});
+    step='Verbinden';setMsg('2/5 Verbinde mit dem Gerät ...');
+    const srv=await dev.gatt.connect();
+    step='Dienst suchen';setMsg('3/5 Suche Dienst ...');
+    const svc=await srv.getPrimaryService(SVC);
+    const ecg=await svc.getCharacteristic(U(2)), beat=await svc.getCharacteristic(U(3));
+    const stat=await svc.getCharacteristic(U(4));
+    S.ctrl=await svc.getCharacteristic(U(5));
+    S.fw=null;
+    try{const inf=await svc.getCharacteristic(U(6));const dv=await inf.readValue();
+      S.fw=new TextDecoder().decode(dv).replace(/\0/g,'').trim();logEv('Gerät meldet Sketch: '+S.fw);}
+    catch(e){S.fw=false;logEv('Gerät meldet keine Version (Sketch älter als '+EXPECT_FW+', oder Android-Zwischenspeicher: Bluetooth am Tablet aus/an): '+(e&&e.message||e));}
+    S.evt=null;S.evd=null;S.ev={state:0,presses:0,id:0,len:0,pre:0};EVX.active=false;EVX.doneIds.clear();
+    try{S.evt=await svc.getCharacteristic(U(7));S.evd=await svc.getCharacteristic(U(8));
+      S.evt.addEventListener('characteristicvaluechanged',e=>onEvtMeta(e.target.value));
+      S.evd.addEventListener('characteristicvaluechanged',e=>onEvtData(e.target.value));}
+    catch(e){S.evt=null;S.evd=null;logEv('Gerät hat keinen Situationsspeicher (Sketch älter als V32)');}
+    step='Daten abonnieren';setMsg('4/5 Abonniere Daten ...');
+    ecg.addEventListener('characteristicvaluechanged',e=>onEcg(e.target.value));
+    beat.addEventListener('characteristicvaluechanged',e=>onBeat(e.target.value));
+    stat.addEventListener('characteristicvaluechanged',e=>onStatus(e.target.value));
+    S.data=[];S.beats=[];S.lost=0;S.pkts=0;S.got=0;S.t0=performance.now();S.stat=null;anReset();
+    await ecg.startNotifications();await beat.startNotifications();await stat.startNotifications();
+    try{onStatus(await stat.readValue());}catch(e){}
+    if(S.evt){try{await S.evt.startNotifications();await S.evd.startNotifications();onEvtMeta(await S.evt.readValue());}
+      catch(e){logEv('Situationsspeicher: Abonnieren fehlgeschlagen: '+(e&&e.message||e));}}
+    S.connected=true;S.connecting=false;S.connAt=performance.now();
+    setMsg('5/5 Verbunden, warte auf Daten ...');refresh();
+    setTimeout(()=>{if(S.connected&&S.pkts>0)setMsg('');},3000);
+  }catch(e){
+    S.connected=false;S.connecting=false;
+    setMsg('Fehler bei "'+step+'": '+(e&&e.message||e));
+    refresh();
+  }
+}
+function disconnect(){ if(REC.on)recStop(); if(S.dev&&S.dev.gatt.connected)S.dev.gatt.disconnect(); S.connected=false;setMsg('');refresh(); }
+$('conn').onclick=()=>{ if(S.connecting)return; if(S.connected)disconnect(); else connect(); };
+async function setMode(i){
+  if(i===S.mode)return;
+  if(i===2&&!S.demo&&!confirm('ELEKTRODEN-MODUS einschalten?\n\nNur wenn das Gerät NICHT am USB/PC hängt (Akku) und eine geprüfte Isolation vorhanden ist. Erste Tests nur mit EKG-Simulator oder Widerstandsnetz, nicht am Menschen.\n\nOK = einschalten'))return;
+  if(S.demo){demoMode=i;S.mode=i;refresh();return;}
+  if(!S.ctrl)return;
+  try{await S.ctrl.writeValueWithResponse(new Uint8Array([i]));}catch(e){setMsg('Umschalten fehlgeschlagen: '+e.message);}
+}
+for(let i=0;i<3;i++)$('m'+i).onclick=()=>setMode(i);
+
+/* ---------- Demo (erzeugt Pakete im selben Format wie das Geraet) ---------- */
+let demoTimer=null,demoSeq=0,demoMode=0,demoPhase=0,demoRR=107,demoBeats=0,demoUp=0,demoRhythm=0,demoN=0;
+const TPL=[];(function(){const c=[[.06,300,.04],[.185,-400,.012],[.215,3000,.012],[.245,-600,.012],[.47,700,.07]];
+  for(let i=0;i<90;i++){const t=i/128;let v=0;for(const k of c)v+=k[1]*Math.exp(-Math.pow(t-k[0],2)/(2*k[2]*k[2]));TPL.push(v);}})();
+function demoSample(){
+  let v;
+  if(demoMode>=1){
+    if(demoPhase>=demoRR){demoPhase=0;demoN++;demoRR=faultRR(demoRhythm,demoN);}
+    v=(demoPhase<90?TPL[demoPhase]:0)+150*Math.sin(2*Math.PI*0.25*demoSeq/128)+(Math.random()*40-20);
+    if(demoRhythm===7&&demoSeq%5120>=1920&&demoSeq%5120<4480)v+=900*Math.sin(2*Math.PI*5.6*demoSeq/128)+(Math.random()*1200-600);
+    if(demoPhase===27){demoBeats++;demoBeat(demoSeq);}
+    demoPhase++;
+  }else{
+    v=((Math.floor(demoSeq/64))%2)?2700:-2800;v+=Math.random()*6-3;
+    if(demoSeq%128===0){demoBeats++;demoBeat(demoSeq);}
+  }
+  demoSeq++;return Math.round(v);
+}
+function demoBeat(seq){const b=new DataView(new ArrayBuffer(6));b.setUint32(0,seq,true);b.setUint16(4,Math.round(demoMode>=1?7680/demoRR*10:600),true);onBeat(b);}
+function demoTick(){
+  const dv=new DataView(new ArrayBuffer(20));dv.setUint32(0,demoSeq,true);dv.setUint8(4,5);
+  for(let i=0;i<5;i++){let v=demoSample();if(v<0)v+=0x1000000;dv.setUint8(5+i*3,v&255);dv.setUint8(6+i*3,(v>>8)&255);dv.setUint8(7+i*3,(v>>16)&255);}
+  onEcg(dv);
+  if(demoSeq%128<5){demoUp++;const s=new DataView(new ArrayBuffer(20));
+    s.setUint8(0,1|2|(demoMode===1?4:0)|(demoRhythm===11?8:0)|(demoMode<<6));s.setUint16(1,Math.round(demoMode>=1?7680/demoRR*10:600),true);s.setUint32(3,demoBeats,true);
+    s.setUint16(7,1280,true);s.setUint32(16,demoUp,true);onStatus(s);}
+}
+function stopDemo(){if(REC.on&&S.demo)recStop();if(demoTimer){clearInterval(demoTimer);demoTimer=null;}S.demo=false;}
+$('demo').onclick=()=>{
+  if(S.demo){stopDemo();refresh();return;}
+  if(S.connected)disconnect();
+  S.data=[];S.beats=[];S.lost=0;S.pkts=0;S.got=0;S.t0=performance.now();S.stat=null;anReset();demoSeq=0;demoBeats=0;demoPhase=0;
+  demoMode=0;S.mode=0;S.demo=true;demoTimer=setInterval(demoTick,5000/128);refresh();
+};
+$('copy').onclick=async()=>{
+  const s=S.stat,live=S.connected||S.demo;
+  const t=['EKG-App V18 Bericht '+new Date().toLocaleString(),
+    'Verbunden: '+S.connected+'  Sketch auf dem Geraet: '+(typeof S.fw==='string'?S.fw:'unbekannt/aelter als V31')+'  Demo: '+S.demo+'  Pakete: '+S.pkts+'  Rate Tablet: '+(S.rate||0).toFixed(1),
+    s?('Quelle: '+MODES[s.mode]+'  HF: '+s.hr+'  Schlaege: '+s.bc+'  Rate Geraet: '+s.rate+'  Ueberlaeufe: '+s.ovf+'  Tag: '+s.tag+'  Watchdog: '+s.wd+'  Register: '+s.reg+'  Laufzeit s: '+s.up):'Kein Geraetestatus',
+    '--- Ereignisse ---'].concat(LOG).join('\n');
+  try{await navigator.clipboard.writeText(t);$('copied').textContent='kopiert';}catch(e){$('copied').textContent='Kopieren nicht möglich';}
+  setTimeout(()=>$('copied').textContent='',3000);
+};
+logEv('Seite geladen (V18)');renderRecs();
+refresh();
+</script></body></html>
