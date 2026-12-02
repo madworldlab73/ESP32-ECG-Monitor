@@ -38,15 +38,17 @@ Geplante Funktionen:
 | Funktion | Status |
 |---|---|
 | ESP32 eingerichtet und programmiert | Erledigt |
-| SPI-Kommunikation mit MAX30003 | Erfolgreich getestet |
-| Sensor-ID `0x513022` ausgelesen | Erledigt |
-| Sanft pulsierende ESP32-LED | Funktioniert |
-| EKG-Messwerte erfassen | Noch nicht bestätigt |
-| Herzschlagerkennung | Geplant |
-| Drahtlose Datenübertragung | Geplant |
-| Alarmsystem | Geplant |
+| SPI-Kommunikation mit MAX30003, Sensor-ID `0x513022` | Erledigt |
+| EKG-Messwerte erfassen und anzeigen | Funktioniert im Test (Kurve in der Android-App) |
+| Herzschlagerkennung und Schlagabstände | Funktioniert, mit Testdaten und simulierten Fällen geprüft |
+| Drahtlose Datenübertragung (Bluetooth LE) | Funktioniert |
+| Android-App (Kurve, Rhythmus-Auswertung, Alarme, Aufnahme) | Version 0.27, Testversion |
+| Nachholen verpasster Daten, Zeit im ESP32 gespeichert | Funktioniert |
+| Handy-Bewegungssensoren zum Vergleich mit dem EKG-Zustand | Testversion |
+| Sprachen der App | Deutsch, Englisch, Französisch, Spanisch (maschinell übersetzt, nicht alles geprüft) |
+| Medizinische Validierung | **Nicht erfolgt** |
 
-**Projektstatus: Frühe Prototypenentwicklung**
+**Projektstatus: Prototyp in Entwicklung, kein Medizinprodukt**
 
 ## Verwendete Hardware
 
@@ -57,7 +59,8 @@ Geplante Funktionen:
 
 ## Projektdateien
 
-- `firmware/` – Arduino-Programme und Testversionen
+- `firmware/` – Arduino-Programme und Testversionen; aktueller Stand: `firmware/MadWorldLab73_V36/`
+- `android/` – Android-App (Kotlin, Android Studio), mit `VERSIONEN_Android-App.txt` und `LIESMICH_Android-App.txt`
 - `hardware/Verkabelung_DE.md` – Verkabelung und Pinbelegung
 - [📘 Verkabelungsanleitung](hardware/Verkabelung_DE.md)
 

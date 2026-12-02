@@ -1,0 +1,92 @@
+MadWorld EKG - echte Android-App (Version 0.04, TEST-App; Verlauf in VERSIONEN_Android-App.txt)
+=========================================================
+
+WICHTIG ZUERST
+- Das ist eine TEST-App fuer einen selbstgebauten EKG-Monitor. Kein Medizinprodukt, nicht zur
+  Ueberwachung oder Anwendung an Menschen gedacht. Herzfehler und Herzinfarkt erkennt sie nicht.
+  Keine Warnung heisst NICHT, dass alles in Ordnung ist.
+- Elektroden am Koerper nur mit Batterie, OHNE USB-Verbindung des ESP32 zum PC. Eine medizinische
+  Isolation ist nicht nachgewiesen.
+- Stand 0.04: kompiliert, Rechenteile mit Tests geprueft; das Nachholen (Rhythmus-Protokoll) ist noch
+  NICHT mit dem Geraet getestet (Sketch V35 muss erst hochgeladen werden).
+
+WAS DIE APP KANN (Phase 1)
+- Laeuft als Vordergrunddienst mit Benachrichtigung "MadWorld EKG" weiter, auch bei ausgeschaltetem
+  Bildschirm. Verbindet sich nach Verbindungsabbruch von selbst neu.
+- Gleiches Bluetooth-Protokoll wie die Web-App (Sketch V34/V35): Kurve, Herzschlaege, Status, Version,
+  Situationsspeicher.
+- Auswertung wie in der Web-App: Herzfrequenz, Pausen, unregelmaessig, vorzeitige Schlaege,
+  Verdacht auf Vorhofflimmern, Bigeminus, Signalguete (Bewegung), Abstaende genau.
+- ALARM: Benachrichtigung mit hoher Prioritaet, Ton (Schalter ALARMTON), Vibration, Quittieren
+  (2 min Ruhe). Funktioniert auch bei ausgeschaltetem Bildschirm, solange der Dienst laeuft.
+- Aufnahme als CSV (Ordner Downloads/MadWorldEKG), mit allen Angaben im Kopf wie bei der Web-App.
+- Situationsspeicher: BOOT-Taste am ESP32 druecken, die App holt das Ereignis ab und speichert es.
+- Nachholen: mit Sketch V35 merkt sich das Geraet Schlagabstaende und Marker auch ohne Handy; die App
+  holt nach dem Wiederverbinden nach, was fehlt (Karte "Rhythmus-Protokoll").
+- NOCH NICHT DRIN: Testfeld (Fehler einspeisen), Personenprofile.
+
+SO BAUST DU DIE APP (einmalig, etwa 1 Stunde)
+1. Android Studio installieren: developer.android.com/studio (kostenlos). Beim ersten Start die
+   vorgeschlagenen Komponenten (SDK) installieren lassen.
+2. Neues Projekt: File > New > New Project > "Empty Activity" (die mit Jetpack Compose).
+   - Name: MadWorld EKG
+   - Package name: de.madworld.ekg     (GENAU so, sonst passen die Dateien nicht)
+   - Language: Kotlin
+   - Minimum SDK: API 29 (Android 10)
+   - Build configuration language: Kotlin DSL
+   Auf "Finish" tippen und warten, bis unten "Gradle sync" fertig ist.
+3. Dateien aus diesem Ordner ins Projekt kopieren (Ansicht links auf "Project" umstellen, nicht
+   "Android"):
+   a) app\src\main\AndroidManifest.xml   ersetzt die Datei gleichen Namens im Projekt.
+   b) app\src\main\java\de\madworld\ekg\*.kt   in den Ordner app/src/main/java/de/madworld/ekg/
+      des Projekts. MainActivity.kt ueberschreiben (Rueckfrage mit "Overwrite" bestaetigen), dazu
+      kommen vier neue Dateien: Analysis.kt, EkgService.kt, Model.kt, Protocol.kt.
+   c) Der Ordner ui/theme, den Android Studio erzeugt hat, darf bleiben (wird nicht benutzt).
+   Es werden KEINE zusaetzlichen Bibliotheken gebraucht: alles ist schon im Compose-Projekt.
+4. Bauen: Menue Build > Make Project. Fehler erscheinen unten im Fenster "Build". Text kopieren und
+   schicken.
+5. Aufs Handy:
+   Weg A (Kabel): Handy: Einstellungen > Ueber das Telefon > Buildnummer 7 mal antippen, dann
+   Entwickleroptionen > USB-Debugging an. Handy per USB an den PC, Debug-Erlaubnis am Handy
+   bestaetigen, oben in Android Studio das Handy waehlen und auf den gruenen Pfeil (Run) tippen.
+   Weg B (Datei): Build > Build Bundle(s) / APK(s) > Build APK(s). Die APK aufs Handy kopieren und
+   antippen (Installation aus unbekannter Quelle erlauben).
+
+ERSTER START AM HANDY
+1. App oeffnen. Beim ersten Tippen auf BLUETOOTH fragt Android nach Berechtigungen:
+   - Android 10 und 11: "Standort" erlauben UND den Standort-Schalter des Handys einschalten
+     (Android braucht ihn zum Bluetooth-Suchen).
+   - Android 12 und neuer: "Geraete in der Naehe". Android 13 und neuer: "Benachrichtigungen".
+2. "Akku-Optimierung aus" antippen und erlauben (sonst beendet der Hersteller die App im
+   Hintergrund; bei Samsung zusaetzlich: Einstellungen > Akku > Hintergrundnutzung > die App als
+   "nie schlafende App" eintragen).
+3. ESP32 mit Sketch V35 einschalten (zuerst OHNE Elektroden). BLUETOOTH antippen: "suche ..." dann
+   "verbunden mit MadWorld-EKG". Chip "Gerät: Sketch V35 ..." muss gruen sein.
+
+SO PRUEFST DU, DASS ES TUT
+- Kalibrierung: 60/min, Ampel UNAUFFAELLIG ("Testsignal").
+- ALARMTON einschalten, "Alarm testen" antippen: rote Meldung, Ton, Vibration, Benachrichtigung.
+  Dann den Bildschirm ausschalten und noch einmal "Alarm testen" (vorher einschalten): auch dann
+  muss die Benachrichtigung kommen.
+- Bildschirm 2 Minuten aus, wieder an: Verbindung muss noch stehen, Kurve laeuft.
+- BOOT-Taste am ESP32 druecken (ohne Elektroden, in der Kalibrierung): Karte "Situationsspeicher"
+  zeigt Aufzeichnung, danach Uebertragung, am Ende erscheint die Datei in der Liste
+  (Downloads/MadWorldEKG).
+- AUFNAHME antippen, nach einer Minute wieder antippen: CSV in Downloads/MadWorldEKG.
+- BEENDEN: BLUETOOTH antippen (Dienst aus) oder in der Benachrichtigung "Beenden".
+
+DATEIEN
+  app\src\main\AndroidManifest.xml            Berechtigungen, Dienst, Start-Bildschirm
+  ...\Protocol.kt   Bluetooth-Kennungen und Paketformate
+  ...\Analysis.kt   Auswertung der Abstaende (Nachbau analyze/judge der Web-App)
+  ...\Model.kt      Daten, Signalguete, Alarm, Aufnahme, Situationsspeicher, Dateien
+  ...\EkgService.kt Vordergrunddienst: Bluetooth, Wiederverbinden, Ton, Vibration, Benachrichtigung
+  ...\MainActivity.kt Oberflaeche (Compose)
+
+BEKANNTE GRENZEN
+- Alarm ersetzt keine Ueberwachung. Er funktioniert nur, solange der Dienst laeuft, das Handy
+  Bluetooth-Verbindung hat und der Hersteller die App nicht beendet. Ein Summer am ESP32 waere
+  unabhaengig vom Handy.
+- Standort muss auf Android 10/11 fuer die Suche an sein.
+- Die Rechenteile sind Nachbauten der getesteten Web-App, aber in Kotlin nicht ausgefuehrt worden.
+  Vergleiche die ersten Messungen mit der Web-App (gleiche Herzfrequenz, gleiche Ampel).

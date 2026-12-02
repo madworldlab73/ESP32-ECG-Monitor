@@ -1,0 +1,196 @@
+﻿MadWorld EKG (Android) - Versionsverlauf
+=========================================
+Zaehlung: 0.01 = erster lauffaehiger Stand, dann hochzaehlen. 1.0 erst, wenn die App ausgereift ist.
+Die Nummer steht an zwei Stellen (immer gleich halten):
+  - Protocol.kt:            APP_VERSION  (erscheint oben in der App und in jeder CSV)
+  - app/build.gradle.kts:   versionName und versionCode (Android-Einstellungen: App-Info)
+Passender Sketch: bis 0.03 V34, 0.04 bis 0.07 V35, ab 0.08 V36 (EXPECT_FW in Protocol.kt). Mit aelterem Sketch laeuft die App weiter, nur ohne die neuen Funktionen.
+
+0.27  (2026-12-02)
+  - Eine einzige Datei: Knopf "Gesamtverlauf als Datei speichern" schreibt EKG_Gesamtverlauf.csv (Download/MadWorldEKG) mit allen
+    Herzschlaegen und Abstaenden, den Markern, den Alarmen (# ALARM) und der Handy-Bewegung (Zeilen BEW,...). Jedes Speichern ersetzt
+    die alte Datei, es gibt immer genau eine.
+  - Das Nachholen vom Geraet legt keine eigene Datei mehr an, sondern landet im Gesamtverlauf.
+
+0.26  (2026-12-02)
+  - Alarmliste: Zeilen werden erst bei 400 statt 120 Zeichen gekuerzt, damit sie sich vollstaendig uebersetzen lassen. Alte, bereits
+    gekuerzte Eintraege bleiben teilweise deutsch (Alarmliste loeschen).
+
+0.25  (2026-12-02)
+  - Sprache: zusammengesetzte Texte werden jetzt teilweise uebersetzt: Listen mit " | " oder "; ", Zeitvorspann ("02.12. 03:22:52"),
+    Zusatz in eckigen Klammern ("[Handy ruhig]"), Vorspann "TEST:". Dazu mehr Zeilen des Ereignisprotokolls (Alarm beendet, Test
+    gestartet/beendet, Nachtruhe, Verbunden mit ..., geladener Verlauf, Aufnahme). Am Handy auf Englisch geprueft: fast alles uebersetzt.
+
+0.24  (2026-12-02)
+  - Sprache, zweiter Schritt: JEDER angezeigte Text laeuft jetzt ueber die Uebersetzung (eigenes Text() in TextWrap.kt), auch
+    Texte mit Zahlen. Die Logik der App bleibt Deutsch; uebersetzt wird erst beim Anzeigen. Texte mit Zahlen oder Namen stehen in
+    der Textdatenbank als Vorlagen mit Platzhaltern ({0}, {1}), zum Beispiel "Herzfrequenz sehr niedrig ({0}/min)".
+  - Neu uebersetzt (Englisch, Franzoesisch, Spanisch): Ampel und Gruende der Auswertung, Alarmtexte mit Erklaerungen (Fachbegriff plus
+    einfacher Text), Handy-Bewegung und Auswertung Bewegung/Stoerung, Marker, Statusmeldungen, Situationsspeicher-Hinweise,
+    Testfeld mit allen Szenarien.
+  - Noch Deutsch: Ereignisprotokoll der App (die meisten Zeilen), Texte des Rhythmus-Protokolls mit mehreren Zahlen, alle Dateien
+    (CSV-Berichte). Uebersetzungen sind KI-Entwuerfe, nicht von Fachleuten geprueft.
+
+0.23  (2026-12-02)
+  - Der Knopf JETZT steht jetzt rechts neben der Ueberschrift ueber dem EKG-Feld (vorher in der Kurve und verdeckte zwei Zahlen).
+    Das Zurueckwischen ist am Geraet geprueft (Zeitachse zeigt die Vergangenheit, JETZT erscheint).
+
+0.22  (2026-12-02)
+  - Die Ueberschrift "Abstand zwischen den Schlaegen in Millisekunden (ms)" steht jetzt als eigener Text UEBER dem EKG-Feld
+    (nicht mehr im Feld); im Feld stehen oben nur noch die Zahlen in zwei Zeilen.
+
+0.21  (2026-12-02)
+  - EKG-Kurve: Ueberschrift und Millisekunden-Zeilen stehen hoeher (mehr Platz oben, kein Ueberlappen mit der Kurve).
+    Unter der Kurve steht die Uhrzeit (alle 2 s). Mit dem Finger nach rechts wischen = zurueck in die Vergangenheit (bis 60 s),
+    nach links = wieder vor. Beim Zurueckwischen laeuft die Anzeige NICHT von selbst weiter; oben rechts erscheint der Knopf JETZT,
+    der zur Live-Anzeige zurueckfuehrt.
+  - Sprache: Oben rechts "Einstellungen" > Sprache (Deutsch, English, Francais, Espanol). Feste Texte stehen im Quelltext auf
+    Deutsch; Lang.kt/Texts.kt sind die Textdatenbank (Schluessel = deutscher Text). Weitere Sprachen: Eintrag in Lang.langs und
+    je Zeile in Texts.kt ein Paar. Noch NICHT uebersetzt: Texte, die die Auswertung erzeugt (Alarmgruende, Erklaerungen,
+    Bewertungen, Testszenarien). Uebersetzungen sind KI-Entwuerfe und nicht von Fachleuten geprueft.
+
+0.20  (2026-12-02)
+  - Testfeld: Knopf "ALLE 11 NACHEINANDER ABSPIELEN" (rund 12 min). Die App spielt alle Szenarien selbst nacheinander ab und
+    zeigt am Ende eine Ergebnisliste (erkannt / nicht erkannt, mit der Meldung des Systems). Keine Bedienung von aussen noetig.
+
+0.19  (2026-12-02)
+  - Testfeld: Die Ueberschrift der Ampel ("UNAUFFAELLIG") zaehlte als Meldung des Systems; deshalb stand beim Szenario Normal
+    "NICHT ERKANNT: System meldet etwas". Jetzt zaehlen nur echte Meldungen (technischer Alarm, Rhythmus-Befund, Gruende).
+
+0.18  (2026-12-02)
+  - FEHLER BEHOBEN: Die Testkarte zeigte waehrend eines laufenden Tests weiter die Szenarienliste statt "LAEUFT / Erwartet /
+    System meldet / Ergebnis", weil sie sich nicht neu zeichnete. Der Test selbst lief und das System erkannte den Fehler schon
+    (Beispiel Bradykardie: Alarmbalken mit Klartext und Erklaerung). Jetzt aktualisiert sich die Karte jede Sekunde.
+
+0.17  (2026-12-02)
+  - Testfeld: Der Start wartet jetzt bis zu 20 s, bis der Bluetooth-Dienst wirklich beendet ist (vorher nur 2,5 s; dauerte das
+    Beenden laenger, startete der Test stumm gar nicht). Kommt der Dienst nicht weg, steht eine Meldung in der Testkarte.
+  - Laeuft ein Test, ignoriert die App Verbindungs- und Trennmeldungen des Bluetooth-Dienstes (sie konnten den Test stoeren).
+
+0.16  (2026-12-02)
+  - FEHLER BEHOBEN: Bei Rhythmus-Alarmen stand in Alarmbanner, Benachrichtigung, Ereignisliste und Alarmliste statt des Grundes
+    ein Objektname ("de.madworld.ekg.Reason@..."). Das war vermutlich der Grund, warum der Alarm nicht sagte, was los ist.
+    Jetzt steht der Klartext, und die Erklaerung (Fachbegriff plus einfaches Deutsch) greift wieder.
+  - Testfeld: Beim Start eines Tests beendet die App den Bluetooth-Dienst selbst (der suchte sonst das echte Geraet und
+    beendete den Test beim Verbinden: "Alarm kommt und geht wieder"). Szenario 3 (Tachykardie 150/min) verlor Schlaege wegen eines
+    Fehlers in der Schlagplanung; behoben.
+
+0.15  (2026-12-02)
+  - App kompakter: die Karten GERAET, EREIGNISSE, SITUATIONSSPEICHER, ABSTAENDE (Liste) und RHYTHMUS-PROTOKOLL sind zugeklappt
+    (nur Titel und eine Kurzzeile); ein Tipp darauf klappt sie auf. Knoepfe sind niedriger, Beschriftungen brechen nicht mehr um.
+  - Testfeld: erscheint nach 7-mal Antippen von QUELLE jetzt direkt UNTER den Knoepfen (ueber dem EKG); in der Kopfzeile steht
+    der Chip TESTFELD AN.
+  - EKG-Kurve: "Abstand zwischen den Schlaegen in Millisekunden (ms)" steht einmal als Ueberschrift; an den Schlaegen nur noch die Zahlen.
+  - EKG-Zustand und Bewegung: Graph, EKG-Lichtschiene und Bewegung stehen buendig direkt untereinander (gleiche Breite und
+    Zeitachse, Beschriftung im Band), Legende darunter.
+
+0.14  (2026-12-02)
+  - Karte "EKG-Zustand und Bewegung": nur noch EIN Satz Graphen. Reihenfolge: Graph (Puls, Beschleunigung, Drehung, Stoerungs-Streifen,
+    jetzt hoeher) -> EKG-Lichtschiene -> Bewegung (Schrittmuster). Die Lichtschiene oben ist weg.
+  - Die Liste "Abstaende zwischen den Herzschlaegen" ist nach unten gewandert (unter die Bewegungs-Karte); das Tachogramm
+    (Lauf der Abstaende) bleibt oben bei den Schlag-Karten.
+  - GEHEIMES TESTFELD: 7-mal auf "QUELLE" tippen. Dort 11 erfundene Szenarien (Normal, Bradykardie, Tachykardie, Extrasystolen,
+    Bigeminus, Pausen, unregelmaessig, Elektrode ab, uebersteuert, kein Herzschlag, Rauschen). Sie laufen live durch dieselbe
+    Auswertung; die App zeigt "Erwartet", "System meldet" und "ERKANNT / NICHT ERKANNT". Der echte Verlauf und die
+    Bewegungsdaten bleiben unberuehrt; Alarme aus Tests stehen als "TEST:" in der Alarmliste. Erst Bluetooth trennen.
+  - Folgt: weitere Datenquellen aus Dateien (zum Beispiel MIT-BIH) importieren und umrechnen.
+
+0.13  (2026-12-02)
+  - Karte "EKG-Zustand und Bewegung": ganz oben die EKG-LICHTSCHIENE (gruen = in Ordnung, gelb = Signal fraglich,
+    orange = Rhythmus-Befund, rot = Stoerung, grau = keine Elektroden-Messung).
+  - Der Puls (Herzfrequenz in Schlaegen pro Minute, Zahlen links) ist ganz vorne, dick, und faerbt sich wie die Lichtschiene.
+    Beschleunigung und Drehung liegen dahinter.
+  - Fehler behoben: im Fenster 2 min wurde nichts gezeichnet (Spalten ohne Daten, Linie riss ab). Jetzt eine Spalte je Sekunde
+    und Linien auch zwischen einzelnen Punkten. Voreinstellung ist jetzt 2 min.
+
+  - Nachholen: Nachgeholte Schlaege werden nur noch in echte Luecken eingefuegt (nicht naeher als 1,2 s an einem Live-Schlag)
+    und Abstaende unter 250 ms werden verworfen. Vorher entstanden Doppelschlaege, weil die Zeitzuordnung vom Geraet um einige
+    hundert ms abweichen kann (Test 02.12.: 189 "nachgeholte" Schlaege in der CSV, davon die meisten Doppelte).
+
+0.12  (2026-12-02)
+  - Karte "Bewegung gegen EKG": Puls, Beschleunigung (B) und Drehung jetzt in EINEM gemeinsamen Graphen (je Linie auf eigene
+    Hoehe skaliert, Stoerungs-Streifen dahinter), darunter das Farbband Bewegung. Zeitfenster 2 min / 10 min / 1 h / 6 h bleibt.
+  - Die Karte steht jetzt UNTER den Schlag-Karten (alle Schlaege uebereinander, Bewertung, Tachogramm, Abstaende): der Schlag ist wichtiger.
+
+0.11  (2026-12-02)
+  - Neue Karte "Bewegung gegen EKG" unter der EKG-Kurve (Zeitfenster 2 min / 10 min / 1 h / 6 h):
+    oben als Referenz der Puls mit roten Streifen (Stoerung: Elektrode ab, uebersteuert, kein Schlag, Signal gestoert)
+    und gelben Streifen (Rhythmus-Befund); darunter Beschleunigung (Streuung in g), Drehung (Gyroskop, Grad/s)
+    und die Bewegungsstufe (ruhig, leicht, bewegt, Schrittmuster). Die Streifen laufen durch alle Graphen, so sieht man,
+    ob Stoerungen bei Bewegung auftreten.
+  - Auswertung unter dem Graphen: Anteil der Sekunden mit Stoerung bei ruhigem gegen bewegtem Handy (nur Elektroden-Messung),
+    fuer das gewaehlte Fenster und fuer die gespeicherte Zeit (bis 24 h). Zusammenhang heisst nicht Ursache.
+  - Die Sekundenwerte werden im App-Speicher gesichert (bewegung.bin, 24 h) und beim Start geladen.
+
+0.10  (2026-12-02)
+  - Handy-Bewegung (Beschleunigungssensor, braucht keine Berechtigung): oben ein Feld "Handy ruhig / leicht bewegt /
+    bewegt / Schrittmuster (Gehen)". Auswertung der letzten 5 s (Streuung des Betrags, Schrittfrequenz 1,2 bis 3 Hz).
+  - Bei technischen Alarmen (Elektrode ab, uebersteuert, kein Herzschlag) steht dazu, ob das Handy gerade bewegt war:
+    "Kontaktfehler durch Bewegung wahrscheinlich" oder "Handy ruhig". Die Bewegung steht auch in der Alarmliste und in der CSV-Zeitleiste.
+  - WICHTIG: Das Handy zeigt nur die Bewegung des Handys, nicht des Koerpers. Schwellen sind Startwerte (noch mit echten
+    Ruhe-, Geh- und Autofahrt-Aufnahmen zu pruefen). Auto vs. Gehen unterscheidet die App nicht verlaesslich.
+
+0.09  (2026-12-01)
+  - Rhythmus-Verlauf (alle Schlagabstaende und Marker) wird alle 60 s im App-Speicher gesichert und beim
+    naechsten Start der App wieder geladen. Er geht beim Beenden der App nicht mehr verloren.
+    Die Datei ist App-intern (verlauf.bin); die lesbare CSV gibt es weiter ueber den Knopf in der Karte Rhythmus-Protokoll.
+
+0.08  (2026-12-01)  gehoert zu Sketch V36
+  - Datum und Uhrzeit: nach dem Verbinden liest die App die Geraete-Uhr und stellt sie auf die Handy-Zeit.
+    Das Geraet sichert die Zeit alle 10 min im Flash und kennt sie nach einem Neustart ungefaehr wieder.
+  - Karte GERAET zeigt: Uhr vor dem Stellen, "zuletzt aktiv vor dem Neustart" und die Zahl der Neustarts.
+  - Mit Sketch V35 laeuft die App weiter (ohne Uhr).
+
+0.07  (2026-12-01)
+  - Weniger Alarme: nur noch bei Elektroden-Messung (bei Kalibrierung/Simulation sind "Elektrode ab" und
+    "kein Schlag" normal). Wartezeiten: Elektrode ab 3 s, uebersteuert 5 s, kein Herzschlag 8 s, Rhythmus 10 s.
+    "Elektrode ab" bleibt ein eigener, klar benannter Alarm.
+  - Knopf NACHTRUHE (AN/AUS): Alarme werden still nur aufgezeichnet, kein Ton, keine Vibration.
+  - Karte ALARME: jeder Alarm mit Datum und Uhrzeit, bleibt gespeichert (auch nach App-Neustart, bis zu 300),
+    Knopf zum Loeschen.
+
+0.06  (2026-12-01)
+  - Oben in der App steht jetzt in einer eigenen Zeile, welche Sketch-Version auf dem ESP32 laeuft
+    (gruen = passt, gelb = App erwartet andere, rot = aelter als V31).
+
+0.05  (2026-12-01)
+  - Alarm erklaert: im roten Alarmbalken und in der Benachrichtigung steht jetzt, was los ist, mit Fachbegriff
+    (zum Beispiel Bradykardie, Tachykardie, Arrhythmie, Extrasystolen, Lead-off) und einer Erklaerung in einfachem Deutsch.
+  - Alarmtext wird nicht mehr bei 160 Zeichen abgeschnitten.
+
+0.04  (2026-12-01)  gehoert zu Sketch V35
+  - Rhythmus-Protokoll nachholen: das Geraet speichert jeden Schlagabstand (etwa 3 Stunden) und Marker
+    (Pause, vorzeitiger Schlag, zu schnell, zu langsam, Elektrode ab, uebersteuert, Taste). Nach dem
+    Verbinden holt die App ab dem letzten bekannten Stand, was fehlt (gleiche Start-Kennung vorausgesetzt),
+    rechnet die Uhrzeiten aus den Sample-Nummern zurueck, wertet das Nachgeholte aus und speichert eine
+    CSV "EKG_Rhythmus_...". Hinweis, wenn Daten im Geraet ueberschrieben oder das Geraet neu gestartet wurde.
+  - Karte "Rhythmus-Protokoll" mit Knopf "Rhythmus-Verlauf als Datei speichern" (ganzer Verlauf der App).
+  - Ereignisse koennen jetzt automatisch vom Geraet ausgeloest werden (Pause, ueber 120/min, unter 40/min,
+    3 vorzeitige Schlaege in 60 s); Art steht in der Datei und im Dateinamen, Beginn aus der Sample-Nummer.
+  - Neue Datei RhythmLog.kt (Dekodierung, Zuordnung, Verlauf) mit Tests (RhythmLogTest.kt).
+  - Verlauf liegt nur im Arbeitsspeicher der App (nach Beenden der App weg; die CSV-Dateien bleiben).
+
+0.03  (2026-12-01)
+  - Dauerbetrieb: Aufnahme laeuft in Dateien zu je 30 min nahtlos weiter, bis man sie beendet;
+    nach einem Verbindungsabbruch setzt sie nach dem Wiederverbinden mit einer neuen Datei fort.
+  - Wake-Lock wird alle 20 min erneuert (Betrieb ueber viele Stunden).
+  - Tachogramm: hoeher (300 dp), Massstab passt sich den letzten 60 Schlaegen an, links Millisekunden,
+    rechts Prozent vom Durchschnitt, gelb gestrichelte Durchschnittslinie, gruenes Band +-20 %,
+    Beschriftung der Ausreisser mit ms und Prozent.
+  - Versionsnummer umgestellt (vorher faelschlich "1.0").
+
+0.02  (2026-12-01)
+  - Karte "Alle Schlaege uebereinander" (an der R-Zacke ausgerichtet, Median-Schlag weiss,
+    Abweichende rot).
+  - Tachogramm (erste Fassung) und Tabelle der Abstaende jetzt mit den letzten 20.
+  - Abstaende in ms auf der Kurve abwechselnd in zwei Zeilen, ueberlappen nicht mehr (Hochkant).
+  - Knopf "Teilen" bei jeder gespeicherten Datei; Hinweis auf den Ordner Download/MadWorldEKG.
+
+0.01  (2026-12-01)  erster lauffaehiger Stand (angezeigt als "1.0", spaeter korrigiert)
+  - Vordergrunddienst mit Bluetooth, automatisches Wiederverbinden.
+  - Auswertung wie Web-App (Herzfrequenz, Pausen, unregelmaessig, vorzeitige Schlaege,
+    Verdacht Vorhofflimmern, Bigeminus, Signalguete).
+  - Alarm mit Benachrichtigung, Ton, Vibration, Quittieren.
+  - Aufnahme als CSV (Download/MadWorldEKG), Situationsspeicher (BOOT-Taste) abholen und speichern.
+  - Kurve mit Schlagmarken und Abstaenden, Tabelle der Abstaende, Geraete-Version.
+

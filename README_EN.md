@@ -35,13 +35,17 @@ The goal is to develop a compact, affordable ECG monitoring prototype with the f
 | Feature | Status |
 |---|---|
 | ESP32 development environment | Completed |
-| MAX30003 SPI communication | Verified |
-| MAX30003 device information register | Verified: `0x513022` |
-| ESP32 breathing LED animation | Completed |
-| ECG acquisition | Not yet verified |
-| Heart-rate detection | Planned |
-| Wireless data transmission | Planned |
-| Alarm system | Planned |
+| MAX30003 SPI communication, device ID `0x513022` | Completed |
+| ECG acquisition and display | Working in tests (waveform in the Android app) |
+| Heartbeat detection and beat intervals | Working, checked with test data and simulated cases |
+| Wireless transmission (Bluetooth LE) | Working |
+| Android app (waveform, rhythm analysis, alarms, recording) | Version 0.27, test version |
+| Catch-up of missed data, time stored in the ESP32 | Working |
+| Phone motion sensors compared with the ECG state | Test version |
+| App languages | German, English, French, Spanish (machine translated, not everything checked) |
+| Medical validation | **Not done** |
+
+**Current status: Prototype under development, not a medical device.**
 
 ## Hardware
 
@@ -51,7 +55,8 @@ The goal is to develop a compact, affordable ECG monitoring prototype with the f
 
 ## Project Files
 
-- `firmware/` – Arduino source code
+- `firmware/` – Arduino source code; current version: `firmware/MadWorldLab73_V36/`
+- `android/` – Android app (Kotlin, Android Studio), with `VERSIONEN_Android-App.txt` (version history, German) and `LIESMICH_Android-App.txt`
 - `hardware/WIRING.md` – Wiring and pin assignments
 - [📘 Wiring Guide](hardware/WIRING_EN.md)
 
