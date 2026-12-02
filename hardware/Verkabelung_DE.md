@@ -16,6 +16,8 @@ Hier dokumentieren wir die Verkabelung unseres ESP32 mit dem MAX30003-EKG-Sensor
 
 ## Anschlussbelegung
 
+![Verkabelungsbild ESP32 und MAX30003](../images/verkabelung_DE.svg)
+
 | MAX30003 | ESP32 | Kabelfarbe |
 |---|---|---|
 | GND | GND | Grün |
@@ -52,7 +54,7 @@ Die blaue LED auf dem ESP32 wird langsam heller und dunkler. Diese Sinusanimatio
 
 Bei erkannten Kommunikationsfehlern zeigt die LED unterschiedliche Blinkmuster.
 
-**Wichtig:** Bisher wurde nur die grundlegende SPI-Kommunikation bestätigt. Die tatsächliche EKG-Messung und Herzschlagerkennung wurden noch nicht erfolgreich nachgewiesen.
+**Hinweis:** Diese Verkabelung ist unverändert für die aktuelle Firmware (`firmware/MadWorldLab73_V36/`) und die Android-App gültig. Die EKG-Messung und Herzschlagerkennung funktionieren im Test, sind aber **nicht medizinisch validiert**.
 
 ## Sicherheitshinweis
 

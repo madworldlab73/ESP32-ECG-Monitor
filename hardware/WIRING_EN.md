@@ -10,6 +10,8 @@
 
 ## Pin Connections
 
+![Wiring diagram ESP32 and MAX30003](../images/wiring_EN.svg)
+
 | MAX30003 Pin | ESP32 Pin | GPIO | Wire Color |
 |---|---|---|---|
 | GND | GND | — | Green |
@@ -42,7 +44,7 @@ Serial monitor output:
 
 The onboard ESP32 LED (GPIO 2) uses a smooth breathing animation to indicate successful communication.
 
-This test confirms basic SPI communication. It does not confirm valid ECG measurements or heart-rate detection.
+Note: This wiring is unchanged for the current firmware (`firmware/MadWorldLab73_V36/`) and the Android app. ECG acquisition and heartbeat detection work in tests but are **not medically validated**.
 
 ## Safety Warning
 
