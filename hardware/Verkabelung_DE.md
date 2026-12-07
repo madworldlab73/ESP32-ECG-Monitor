@@ -82,17 +82,18 @@ Bedienung und Einstellungen: [`firmware/MadWorldLab73_V38/ANLEITUNG_Display_DE.m
 
 ## Elektroden am Körper
 
-![Elektroden am Körper](../images/elektroden_Koerper_DE.svg)
+![Elektroden am Körper, vorne und hinten](../images/elektroden_Koerper_DE.svg)
 
-| Kabelfarbe | Anschluss am MAX30003 | Platz am Körper |
+| Kabelfarbe | Anschluss am MAX30003 | Platz am Körper (Standard, vorne) |
 |---|---|---|
-| **Grün** | ECGP (positiver Eingang, LA) | linkes Schulterblatt |
-| **Gelb** | ECGN (negativer Eingang, RA) | rechtes Schulterblatt |
+| **Grün** | ECGP (positiver Eingang, LA) | links, unter dem Schlüsselbein (oberer Brustbereich) |
+| **Gelb** | ECGN (negativer Eingang, RA) | rechts, unter dem Schlüsselbein (oberer Brustbereich) |
 | **Rot** | RL (Referenz) | rechter Unterbauch |
 
-- Die Zuordnung wurde mit der Firmware V24 gemessen (jede Leitung einzeln auf GND gelegt). Die Beschriftung an der Klinkenbuchse haben wir **nicht** überprüft. Dass ECGP der linken Seite (LA) entspricht, stammt von der Herstellerseite von ProtoCentral.
+- **Standard ist vorne auf der Brust.** Die Elektroden kommen auf die Vorderseite des Körpers, die Skizze zeigt sie durchgezogen. Vorne gesehen liegt die rechte Körperseite des Menschen links im Bild.
+- **Rücken (gestrichelt) ist nur eine Alternative.** Ein EKG lässt sich im Prinzip auch vom oberen Rücken ableiten, die Kurvenform sieht dann aber anders aus (Größe und Richtung der Ausschläge können abweichen). Das haben wir **nicht** getestet.
+- Die Zuordnung der Farben wurde mit der Firmware V24 gemessen (jede Leitung einzeln auf GND gelegt). Die Beschriftung an der Klinkenbuchse haben wir **nicht** überprüft. Dass ECGP der linken Seite (LA) entspricht, stammt von der Herstellerseite von ProtoCentral.
 - Der Hersteller nennt andere Farben (LA rot, RA schwarz, RL grün) und weist darauf hin, dass die Farben je nach Lieferant variieren. **Bei einem anderen Kabel zuerst nachmessen**, die Farbe allein ist nicht verlässlich.
-- Die Plätze am Schulterblatt sind unser Aufbau. Klassisch sitzen die Elektroden an Schultern oder Armen. Die Kurvenform auf dem Rücken sieht etwas anders aus als auf der Brust.
 - Der Elektrodenabfall-Alarm ist nicht zuverlässig: Er meldete bei offenen Leitungen nur in einem Teil der Messungen. Er ersetzt keinen Blick auf den Sitz der Elektroden.
 - **Sicherheit:** Elektroden nur anschließen, wenn der ESP32 **nicht** über USB mit einem PC verbunden ist (siehe Sicherheitshinweis unten).
 
