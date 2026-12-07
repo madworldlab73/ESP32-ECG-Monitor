@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760" font-family="Arial, Helvetica, sans-serif">
+<rect width="900" height="760" fill="#fff"/>
+<text x="30" y="36" font-size="24" font-weight="bold" fill="#111">Electrodes on the body (view from behind)</text>
+<text x="30" y="60" font-size="13" fill="#555">Measured assignment of our cable. Colours may differ on other cables: measure first.</text>
+<g fill="#f1e2d3" stroke="#6b4f3a" stroke-width="3">
+<circle cx="450" cy="150" r="52"/>
+<rect x="426" y="196" width="48" height="30" rx="8"/>
+<path d="M330 240 Q450 215 570 240 Q600 250 606 290 L620 470 Q622 490 600 490 L590 490 L580 330 L572 560 L560 700 L492 700 L470 520 L450 520 L430 520 L408 700 L340 700 L328 560 L320 330 L310 490 L300 490 Q278 490 280 470 L294 290 Q300 250 330 240 Z"/>
+</g>
+<line x1="450" y1="226" x2="450" y2="520" stroke="#b39b88" stroke-width="2" stroke-dasharray="6 6"/>
+<circle cx="372" cy="300" r="20" fill="#2e9c3a" stroke="#0d4d14" stroke-width="3"/>
+<circle cx="528" cy="300" r="20" fill="#f2c200" stroke="#7a6100" stroke-width="3"/>
+<circle cx="560" cy="500" r="20" fill="#d62828" stroke="#6e0d0d" stroke-width="3"/>
+<g font-size="15" fill="#111">
+<line x1="352" y1="300" x2="200" y2="300" stroke="#2e9c3a" stroke-width="3"/>
+<text x="30" y="294" font-weight="bold" fill="#1d6b27">GREEN = ECGP (LA)</text>
+<text x="30" y="316">left shoulder blade</text>
+<line x1="548" y1="300" x2="700" y2="300" stroke="#c9a200" stroke-width="3"/>
+<text x="710" y="294" font-weight="bold" fill="#7a6100">YELLOW = ECGN (RA)</text>
+<text x="710" y="316">right shoulder blade</text>
+<line x1="580" y1="500" x2="700" y2="500" stroke="#d62828" stroke-width="3"/>
+<text x="710" y="494" font-weight="bold" fill="#a31d1d">RED = RL (reference)</text>
+<text x="710" y="516">right lower abdomen</text>
+</g>
+<text x="30" y="170" font-size="13" fill="#555">Left side of the person</text>
+<text x="870" y="170" font-size="13" fill="#555" text-anchor="end">Right side of the person</text>
+<text x="30" y="720" font-size="13" fill="#555">View from behind: left in the picture = left side of the body.</text>
+<rect x="30" y="728" width="840" height="24" rx="5" fill="#fde8e8" stroke="#a31d1d"/>
+<text x="42" y="745" font-size="14" font-weight="bold" fill="#a31d1d">Never connect to a person while USB is plugged into a PC! Not a medical device, no diagnosis.</text>
+</svg>

@@ -80,6 +80,22 @@ Ein 1,3-Zoll-OLED (SH1106, 128 x 64, I²C) kann zusätzlich angeschlossen werden
 
 Bedienung und Einstellungen: [`firmware/MadWorldLab73_V38/ANLEITUNG_Display_DE.md`](../firmware/MadWorldLab73_V38/ANLEITUNG_Display_DE.md)
 
+## Elektroden am Körper
+
+![Elektroden am Körper](../images/elektroden_Koerper_DE.svg)
+
+| Kabelfarbe | Anschluss am MAX30003 | Platz am Körper |
+|---|---|---|
+| **Grün** | ECGP (positiver Eingang, LA) | linkes Schulterblatt |
+| **Gelb** | ECGN (negativer Eingang, RA) | rechtes Schulterblatt |
+| **Rot** | RL (Referenz) | rechter Unterbauch |
+
+- Die Zuordnung wurde mit der Firmware V24 gemessen (jede Leitung einzeln auf GND gelegt). Die Beschriftung an der Klinkenbuchse haben wir **nicht** überprüft. Dass ECGP der linken Seite (LA) entspricht, stammt von der Herstellerseite von ProtoCentral.
+- Der Hersteller nennt andere Farben (LA rot, RA schwarz, RL grün) und weist darauf hin, dass die Farben je nach Lieferant variieren. **Bei einem anderen Kabel zuerst nachmessen**, die Farbe allein ist nicht verlässlich.
+- Die Plätze am Schulterblatt sind unser Aufbau. Klassisch sitzen die Elektroden an Schultern oder Armen. Die Kurvenform auf dem Rücken sieht etwas anders aus als auf der Brust.
+- Der Elektrodenabfall-Alarm ist nicht zuverlässig: Er meldete bei offenen Leitungen nur in einem Teil der Messungen. Er ersetzt keinen Blick auf den Sitz der Elektroden.
+- **Sicherheit:** Elektroden nur anschließen, wenn der ESP32 **nicht** über USB mit einem PC verbunden ist (siehe Sicherheitshinweis unten).
+
 ## SPI-Einstellungen
 
 - SPI-Modus: 0

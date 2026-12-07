@@ -80,6 +80,22 @@ A 1.3 inch OLED (SH1106, 128 x 64, I²C) can be connected in addition. It shows 
 
 Operation and settings: [`firmware/MadWorldLab73_V38/GUIDE_Display_EN.md`](../firmware/MadWorldLab73_V38/GUIDE_Display_EN.md)
 
+## Electrodes on the body
+
+![Electrodes on the body](../images/electrodes_body_EN.svg)
+
+| Cable colour | Connection at the MAX30003 | Place on the body |
+|---|---|---|
+| **Green** | ECGP (positive input, LA) | left shoulder blade |
+| **Yellow** | ECGN (negative input, RA) | right shoulder blade |
+| **Red** | RL (reference) | right lower abdomen |
+
+- The assignment was measured with firmware V24 (each lead tied to GND one at a time). We did **not** verify the labelling at the jack. That ECGP corresponds to the left side (LA) comes from the manufacturer's page (ProtoCentral).
+- The manufacturer uses other colours (LA red, RA black, RL green) and notes that colours vary by supplier. **With another cable, measure first**, the colour alone is not reliable.
+- The shoulder-blade places are our setup. Classically the electrodes sit on shoulders or arms. The waveform on the back looks slightly different from the chest.
+- The lead-off alarm is not reliable: with open leads it reported only in part of the readings. It does not replace checking how the electrodes sit.
+- **Safety:** only connect electrodes when the ESP32 is **not** connected to a PC via USB (see the safety note below).
+
 ## SPI Configuration
 
 - SPI mode: 0
