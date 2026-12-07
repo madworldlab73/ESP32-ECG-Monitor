@@ -3,43 +3,45 @@
 <text x="30" y="36" font-size="24" font-weight="bold" fill="#111">Electrodes on the body</text>
 <text x="30" y="58" font-size="13" fill="#555">Measured assignment of our cable. Colours may differ on other cables: measure first.</text>
 <g transform="translate(-30,20) scale(0.8)" fill="#f1e2d3" stroke="#6b4f3a" stroke-width="3.5">
-<circle cx="450" cy="150" r="52"/><rect x="426" y="196" width="48" height="30" rx="8"/><path d="M330 240 Q450 215 570 240 Q600 250 606 290 L620 470 Q622 490 600 490 L590 490 L580 330 L572 560 L560 700 L492 700 L470 520 L450 520 L430 520 L408 700 L340 700 L328 560 L320 330 L310 490 L300 490 Q278 490 280 470 L294 290 Q300 250 330 240 Z"/>
-<path d="M398 140 Q400 94 450 94 Q500 94 502 140 Q480 118 450 118 Q420 118 398 140 Z" fill="#5a3b24" stroke="#3a2414"/>
-<circle cx="430" cy="152" r="5" fill="#222" stroke="none"/><circle cx="470" cy="152" r="5" fill="#222" stroke="none"/>
-<path d="M428 176 Q450 194 472 176" fill="none" stroke="#222" stroke-width="4"/>
+<path d="M398 150 Q396 92 450 92 Q504 92 502 150 L508 222 Q482 232 470 208 L430 208 Q418 232 392 222 Z" fill="#5a3b24" stroke="#3a2414"/>
+<path d="M368 248 C350 252 336 278 332 320 C328 370 318 430 306 482 Q304 494 318 496 Q332 496 336 482 C346 430 354 370 364 318 C368 298 372 280 372 262 Z"/><path d="M532 248 C550 252 564 278 568 320 C572 370 582 430 594 482 Q596 494 582 496 Q568 496 564 482 C554 430 546 370 536 318 C532 298 528 280 528 262 Z"/><path d="M432 196 L432 228 Q450 238 468 228 L468 196 Z"/><path d="M428 224 C405 232 380 236 368 250 C362 262 366 290 372 310 C380 335 392 370 396 400 C396 430 372 470 368 505 C362 560 382 620 388 700 L428 700 C430 640 440 580 450 548 C460 580 470 640 472 700 L512 700 C518 620 538 560 532 505 C528 470 504 430 504 400 C508 370 520 335 528 310 C534 290 538 262 532 250 C520 236 495 232 472 224 Z"/>
+<ellipse cx="450" cy="150" rx="46" ry="54"/>
+<path d="M402 140 Q404 96 450 96 Q496 96 498 140 Q478 116 450 116 Q422 116 402 140 Z" fill="#5a3b24" stroke="#3a2414"/>
+<circle cx="432" cy="152" r="5" fill="#222" stroke="none"/><circle cx="468" cy="152" r="5" fill="#222" stroke="none"/>
+<path d="M430 176 Q450 192 470 176" fill="none" stroke="#222" stroke-width="4"/>
 </g>
 <text x="330.0" y="64" font-size="15" font-weight="bold" fill="#111" text-anchor="middle" dy="10">FRONT (standard): looking at the person</text>
 <g transform="translate(740,20) scale(0.8)" fill="#f1e2d3" stroke="#6b4f3a" stroke-width="3.5">
-<circle cx="450" cy="150" r="52"/><rect x="426" y="196" width="48" height="30" rx="8"/><path d="M330 240 Q450 215 570 240 Q600 250 606 290 L620 470 Q622 490 600 490 L590 490 L580 330 L572 560 L560 700 L492 700 L470 520 L450 520 L430 520 L408 700 L340 700 L328 560 L320 330 L310 490 L300 490 Q278 490 280 470 L294 290 Q300 250 330 240 Z"/>
-<path d="M398 150 Q398 92 450 92 Q502 92 502 150 Q502 170 490 190 Q450 150 410 190 Q398 170 398 150 Z" fill="#5a3b24" stroke="#3a2414"/>
-<circle cx="450" cy="150" r="52" fill="none"/>
-<line x1="450" y1="226" x2="450" y2="520" stroke="#b39b88" stroke-width="2" stroke-dasharray="6 6"/>
+<path d="M368 248 C350 252 336 278 332 320 C328 370 318 430 306 482 Q304 494 318 496 Q332 496 336 482 C346 430 354 370 364 318 C368 298 372 280 372 262 Z"/><path d="M532 248 C550 252 564 278 568 320 C572 370 582 430 594 482 Q596 494 582 496 Q568 496 564 482 C554 430 546 370 536 318 C532 298 528 280 528 262 Z"/><path d="M432 196 L432 228 Q450 238 468 228 L468 196 Z"/><path d="M428 224 C405 232 380 236 368 250 C362 262 366 290 372 310 C380 335 392 370 396 400 C396 430 372 470 368 505 C362 560 382 620 388 700 L428 700 C430 640 440 580 450 548 C460 580 470 640 472 700 L512 700 C518 620 538 560 532 505 C528 470 504 430 504 400 C508 370 520 335 528 310 C534 290 538 262 532 250 C520 236 495 232 472 224 Z"/>
+<ellipse cx="450" cy="150" rx="46" ry="54"/>
+<path d="M398 150 Q396 92 450 92 Q504 92 502 150 L508 222 Q482 232 470 208 L430 208 Q418 232 392 222 Z" fill="#5a3b24" stroke="#3a2414"/>
+<line x1="450" y1="232" x2="450" y2="470" stroke="#b39b88" stroke-width="2" stroke-dasharray="6 6"/>
 </g>
 <text x="1100.0" y="64" font-size="15" font-weight="bold" fill="#111" text-anchor="middle" dy="10">BACK (alternative): looking at the back</text>
-<circle cx="274.0" cy="248.0" r="17" fill="#f2c200"  stroke="#7a6100" stroke-width="3"/>
-<circle cx="386.0" cy="248.0" r="17" fill="#2e9c3a"  stroke="#0d4d14" stroke-width="3"/>
-<circle cx="286.0" cy="420.0" r="17" fill="#d62828"  stroke="#6e0d0d" stroke-width="3"/>
-<circle cx="1044.0" cy="248.0" r="17" fill="#2e9c3a" fill-opacity="0.45" stroke="#0d4d14" stroke-width="3" stroke-dasharray="8 6"/>
-<circle cx="1156.0" cy="248.0" r="17" fill="#f2c200" fill-opacity="0.45" stroke="#7a6100" stroke-width="3" stroke-dasharray="8 6"/>
-<circle cx="1144.0" cy="420.0" r="17" fill="#d62828" fill-opacity="0.45" stroke="#6e0d0d" stroke-width="3" stroke-dasharray="8 6"/>
-<line x1="255.0" y1="248.0" x2="205" y2="248.0" stroke="#9a7a00" stroke-width="3"/>
-<text x="20" y="224.0" font-size="15" font-weight="bold" fill="#9a7a00" text-anchor="start">YELLOW = ECGN (RA)</text>
-<text x="20" y="241.0" font-size="14" fill="#111" text-anchor="start">right, below the collarbone</text>
-<line x1="405.0" y1="248.0" x2="480" y2="248.0" stroke="#1d6b27" stroke-width="3"/>
-<text x="500" y="224.0" font-size="15" font-weight="bold" fill="#1d6b27" text-anchor="start">GREEN = ECGP (LA)</text>
-<text x="500" y="241.0" font-size="14" fill="#111" text-anchor="start">left, below the collarbone</text>
-<line x1="267.0" y1="420.0" x2="185" y2="420.0" stroke="#a31d1d" stroke-width="3"/>
-<text x="20" y="396.0" font-size="15" font-weight="bold" fill="#a31d1d" text-anchor="start">RED = RL (reference)</text>
-<text x="20" y="413.0" font-size="14" fill="#111" text-anchor="start">right lower abdomen</text>
-<line x1="1025.0" y1="248.0" x2="940" y2="248.0" stroke="#1d6b27" stroke-width="3" stroke-dasharray="8 6"/>
-<text x="900" y="224.0" font-size="15" font-weight="bold" fill="#1d6b27" text-anchor="end">GREEN = ECGP (LA)</text>
-<text x="900" y="241.0" font-size="14" fill="#111" text-anchor="end">left, upper back</text>
-<line x1="1175.0" y1="248.0" x2="1240" y2="248.0" stroke="#9a7a00" stroke-width="3" stroke-dasharray="8 6"/>
-<text x="1262" y="224.0" font-size="15" font-weight="bold" fill="#9a7a00" text-anchor="start">YELLOW = ECGN (RA)</text>
-<text x="1262" y="241.0" font-size="14" fill="#111" text-anchor="start">right, upper back</text>
-<line x1="1163.0" y1="420.0" x2="1230" y2="420.0" stroke="#a31d1d" stroke-width="3" stroke-dasharray="8 6"/>
-<text x="1262" y="396.0" font-size="15" font-weight="bold" fill="#a31d1d" text-anchor="start">RED = RL (reference)</text>
-<text x="1262" y="413.0" font-size="14" fill="#111" text-anchor="start">right flank (low)</text>
+<circle cx="286.8" cy="253.60000000000002" r="17" fill="#f2c200"  stroke="#7a6100" stroke-width="3"/>
+<circle cx="373.20000000000005" cy="253.60000000000002" r="17" fill="#2e9c3a"  stroke="#0d4d14" stroke-width="3"/>
+<circle cx="298.0" cy="396.0" r="17" fill="#d62828"  stroke="#6e0d0d" stroke-width="3"/>
+<circle cx="1056.8" cy="253.60000000000002" r="17" fill="#2e9c3a" fill-opacity="0.45" stroke="#0d4d14" stroke-width="3" stroke-dasharray="8 6"/>
+<circle cx="1143.2" cy="253.60000000000002" r="17" fill="#f2c200" fill-opacity="0.45" stroke="#7a6100" stroke-width="3" stroke-dasharray="8 6"/>
+<circle cx="1132.0" cy="396.0" r="17" fill="#d62828" fill-opacity="0.45" stroke="#6e0d0d" stroke-width="3" stroke-dasharray="8 6"/>
+<line x1="267.8" y1="253.60000000000002" x2="205" y2="253.60000000000002" stroke="#9a7a00" stroke-width="3"/>
+<text x="20" y="229.60000000000002" font-size="15" font-weight="bold" fill="#9a7a00" text-anchor="start">YELLOW = ECGN (RA)</text>
+<text x="20" y="246.60000000000002" font-size="14" fill="#111" text-anchor="start">right, below the collarbone</text>
+<line x1="392.20000000000005" y1="253.60000000000002" x2="480" y2="253.60000000000002" stroke="#1d6b27" stroke-width="3"/>
+<text x="500" y="229.60000000000002" font-size="15" font-weight="bold" fill="#1d6b27" text-anchor="start">GREEN = ECGP (LA)</text>
+<text x="500" y="246.60000000000002" font-size="14" fill="#111" text-anchor="start">left, below the collarbone</text>
+<line x1="279.0" y1="396.0" x2="185" y2="396.0" stroke="#a31d1d" stroke-width="3"/>
+<text x="20" y="372.0" font-size="15" font-weight="bold" fill="#a31d1d" text-anchor="start">RED = RL (reference)</text>
+<text x="20" y="389.0" font-size="14" fill="#111" text-anchor="start">right lower abdomen</text>
+<line x1="1037.8" y1="253.60000000000002" x2="940" y2="253.60000000000002" stroke="#1d6b27" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="900" y="229.60000000000002" font-size="15" font-weight="bold" fill="#1d6b27" text-anchor="end">GREEN = ECGP (LA)</text>
+<text x="900" y="246.60000000000002" font-size="14" fill="#111" text-anchor="end">left, upper back</text>
+<line x1="1162.2" y1="253.60000000000002" x2="1240" y2="253.60000000000002" stroke="#9a7a00" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="1262" y="229.60000000000002" font-size="15" font-weight="bold" fill="#9a7a00" text-anchor="start">YELLOW = ECGN (RA)</text>
+<text x="1262" y="246.60000000000002" font-size="14" fill="#111" text-anchor="start">right, upper back</text>
+<line x1="1151.0" y1="396.0" x2="1230" y2="396.0" stroke="#a31d1d" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="1262" y="372.0" font-size="15" font-weight="bold" fill="#a31d1d" text-anchor="start">RED = RL (reference)</text>
+<text x="1262" y="389.0" font-size="14" fill="#111" text-anchor="start">right flank (low)</text>
 <text x="30" y="628" font-size="13" fill="#555">Front view: the person's right side is on the left of the picture. Back view: on the right.</text>
 <text x="30" y="648" font-size="13" fill="#555">Dashed = on the back, hidden by the body. The back is an alternative we have not tested (the waveform may look different).</text>
 <rect x="30" y="660" width="1420" height="26" rx="5" fill="#fde8e8" stroke="#a31d1d"/>
