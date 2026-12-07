@@ -86,12 +86,14 @@ Operation and settings: [`firmware/MadWorldLab73_V38/GUIDE_Display_EN.md`](../fi
 
 | Cable colour | Connection at the MAX30003 | Place on the body (standard, front) |
 |---|---|---|
-| **Green** | ECGP (positive input, LA) | left, below the collarbone (upper chest) |
-| **Yellow** | ECGN (negative input, RA) | right, below the collarbone (upper chest) |
-| **Red** | RL (reference) | right lower abdomen |
+| **Green** | ECGP (positive input, LA) | left, below the collarbone, near the shoulder (2nd intercostal space, mid-clavicular line) |
+| **Yellow** | ECGN (negative input, RA) | right, below the collarbone, near the shoulder (2nd intercostal space, mid-clavicular line) |
+| **Red** | RL (reference) | right lower abdomen, slightly below the navel (line straight below the middle of the collarbone) |
 
 - **Standard is the front of the chest.** The electrodes go on the front of the body; the sketch shows them as solid circles. In the front view the person's right side is on the left of the picture.
 - **The back (dashed) is only an alternative.** In principle an ECG can also be picked up from the upper back, but the waveform then looks different (size and direction of the deflections may differ). We have **not** tested this.
+- **Sources:** The manufacturer ProtoCentral gives these places for exactly this board (LA below the left and RA below the right collarbone near the shoulder, RL on the lower right abdomen). They also match the usual chest placement (RA/LA below the collarbones, RL right lower abdomen, e.g. Philips, Medtronic). Classic 3-lead monitors put the third electrode at the lower left (LL); with us RL is only the reference, because the board measures a single lead (Lead I).
+- **Skin site:** Clean skin, not directly over hair, tendons or large muscles. The pectoral muscle is fine, the deltoid (shoulder) causes motion artefacts.
 - The colour assignment was measured with firmware V24 (each lead tied to GND one at a time). We did **not** verify the labelling at the jack. That ECGP corresponds to the left side (LA) comes from the manufacturer's page (ProtoCentral).
 - The manufacturer uses other colours (LA red, RA black, RL green) and notes that colours vary by supplier. **With another cable, measure first**, the colour alone is not reliable.
 - The lead-off alarm is not reliable: with open leads it reported only in part of the readings. It does not replace checking how the electrodes sit.

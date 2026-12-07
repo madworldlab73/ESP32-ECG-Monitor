@@ -86,12 +86,14 @@ Bedienung und Einstellungen: [`firmware/MadWorldLab73_V38/ANLEITUNG_Display_DE.m
 
 | Kabelfarbe | Anschluss am MAX30003 | Platz am Körper (Standard, vorne) |
 |---|---|---|
-| **Grün** | ECGP (positiver Eingang, LA) | links, unter dem Schlüsselbein (oberer Brustbereich) |
-| **Gelb** | ECGN (negativer Eingang, RA) | rechts, unter dem Schlüsselbein (oberer Brustbereich) |
-| **Rot** | RL (Referenz) | rechter Unterbauch |
+| **Grün** | ECGP (positiver Eingang, LA) | links, unter dem Schlüsselbein, nahe der Schulter (2. Zwischenrippenraum, Mitte des Schlüsselbeins) |
+| **Gelb** | ECGN (negativer Eingang, RA) | rechts, unter dem Schlüsselbein, nahe der Schulter (2. Zwischenrippenraum, Mitte des Schlüsselbeins) |
+| **Rot** | RL (Referenz) | rechter Unterbauch, etwas unter dem Nabel (Linie senkrecht unter der Mitte des Schlüsselbeins) |
 
 - **Standard ist vorne auf der Brust.** Die Elektroden kommen auf die Vorderseite des Körpers, die Skizze zeigt sie durchgezogen. Vorne gesehen liegt die rechte Körperseite des Menschen links im Bild.
 - **Rücken (gestrichelt) ist nur eine Alternative.** Ein EKG lässt sich im Prinzip auch vom oberen Rücken ableiten, die Kurvenform sieht dann aber anders aus (Größe und Richtung der Ausschläge können abweichen). Das haben wir **nicht** getestet.
+- **Quellen:** Diese Plätze nennt der Hersteller ProtoCentral für genau dieses Board (LA unter dem linken, RA unter dem rechten Schlüsselbein nahe der Schulter, RL am unteren rechten Bauch). Sie entsprechen auch der üblichen Brustplatzierung (RA/LA unter den Schlüsselbeinen, RL rechter Unterbauch, z. B. Philips, Medtronic). Bei klassischen 3-Kanal-Monitoren sitzt die dritte Elektrode links unten (LL), bei uns ist RL nur die Referenz, denn das Board misst nur eine Ableitung (Lead I).
+- **Hautstelle:** Haut sauber, nicht direkt über Haaren, Sehnen oder großen Muskeln. Der Brustmuskel ist in Ordnung, der Deltamuskel (Schulter) erzeugt Bewegungsstörungen.
 - Die Zuordnung der Farben wurde mit der Firmware V24 gemessen (jede Leitung einzeln auf GND gelegt). Die Beschriftung an der Klinkenbuchse haben wir **nicht** überprüft. Dass ECGP der linken Seite (LA) entspricht, stammt von der Herstellerseite von ProtoCentral.
 - Der Hersteller nennt andere Farben (LA rot, RA schwarz, RL grün) und weist darauf hin, dass die Farben je nach Lieferant variieren. **Bei einem anderen Kabel zuerst nachmessen**, die Farbe allein ist nicht verlässlich.
 - Der Elektrodenabfall-Alarm ist nicht zuverlässig: Er meldete bei offenen Leitungen nur in einem Teil der Messungen. Er ersetzt keinen Blick auf den Sitz der Elektroden.

@@ -18,30 +18,30 @@
 <line x1="450" y1="232" x2="450" y2="470" stroke="#b39b88" stroke-width="2" stroke-dasharray="6 6"/>
 </g>
 <text x="1100.0" y="64" font-size="15" font-weight="bold" fill="#111" text-anchor="middle" dy="10">BACK (alternative): looking at the back</text>
-<circle cx="286.8" cy="253.60000000000002" r="17" fill="#f2c200"  stroke="#7a6100" stroke-width="3"/>
-<circle cx="373.20000000000005" cy="253.60000000000002" r="17" fill="#2e9c3a"  stroke="#0d4d14" stroke-width="3"/>
-<circle cx="298.0" cy="396.0" r="17" fill="#d62828"  stroke="#6e0d0d" stroke-width="3"/>
-<circle cx="1056.8" cy="253.60000000000002" r="17" fill="#2e9c3a" fill-opacity="0.45" stroke="#0d4d14" stroke-width="3" stroke-dasharray="8 6"/>
-<circle cx="1143.2" cy="253.60000000000002" r="17" fill="#f2c200" fill-opacity="0.45" stroke="#7a6100" stroke-width="3" stroke-dasharray="8 6"/>
-<circle cx="1132.0" cy="396.0" r="17" fill="#d62828" fill-opacity="0.45" stroke="#6e0d0d" stroke-width="3" stroke-dasharray="8 6"/>
-<line x1="267.8" y1="253.60000000000002" x2="205" y2="253.60000000000002" stroke="#9a7a00" stroke-width="3"/>
-<text x="20" y="229.60000000000002" font-size="15" font-weight="bold" fill="#9a7a00" text-anchor="start">YELLOW = ECGN (RA)</text>
-<text x="20" y="246.60000000000002" font-size="14" fill="#111" text-anchor="start">right, below the collarbone</text>
-<line x1="392.20000000000005" y1="253.60000000000002" x2="480" y2="253.60000000000002" stroke="#1d6b27" stroke-width="3"/>
-<text x="500" y="229.60000000000002" font-size="15" font-weight="bold" fill="#1d6b27" text-anchor="start">GREEN = ECGP (LA)</text>
-<text x="500" y="246.60000000000002" font-size="14" fill="#111" text-anchor="start">left, below the collarbone</text>
-<line x1="279.0" y1="396.0" x2="185" y2="396.0" stroke="#a31d1d" stroke-width="3"/>
-<text x="20" y="372.0" font-size="15" font-weight="bold" fill="#a31d1d" text-anchor="start">RED = RL (reference)</text>
-<text x="20" y="389.0" font-size="14" fill="#111" text-anchor="start">right lower abdomen</text>
-<line x1="1037.8" y1="253.60000000000002" x2="940" y2="253.60000000000002" stroke="#1d6b27" stroke-width="3" stroke-dasharray="8 6"/>
-<text x="900" y="229.60000000000002" font-size="15" font-weight="bold" fill="#1d6b27" text-anchor="end">GREEN = ECGP (LA)</text>
-<text x="900" y="246.60000000000002" font-size="14" fill="#111" text-anchor="end">left, upper back</text>
-<line x1="1162.2" y1="253.60000000000002" x2="1240" y2="253.60000000000002" stroke="#9a7a00" stroke-width="3" stroke-dasharray="8 6"/>
-<text x="1262" y="229.60000000000002" font-size="15" font-weight="bold" fill="#9a7a00" text-anchor="start">YELLOW = ECGN (RA)</text>
-<text x="1262" y="246.60000000000002" font-size="14" fill="#111" text-anchor="start">right, upper back</text>
-<line x1="1151.0" y1="396.0" x2="1230" y2="396.0" stroke="#a31d1d" stroke-width="3" stroke-dasharray="8 6"/>
-<text x="1262" y="372.0" font-size="15" font-weight="bold" fill="#a31d1d" text-anchor="start">RED = RL (reference)</text>
-<text x="1262" y="389.0" font-size="14" fill="#111" text-anchor="start">right flank (low)</text>
+<circle cx="275.6" cy="244.0" r="14" fill="#f2c200"  stroke="#7a6100" stroke-width="3"/>
+<circle cx="384.40000000000003" cy="244.0" r="14" fill="#2e9c3a"  stroke="#0d4d14" stroke-width="3"/>
+<circle cx="290.0" cy="384.0" r="14" fill="#d62828"  stroke="#6e0d0d" stroke-width="3"/>
+<circle cx="1045.6" cy="244.0" r="14" fill="#2e9c3a" fill-opacity="0.45" stroke="#0d4d14" stroke-width="3" stroke-dasharray="8 6"/>
+<circle cx="1154.4" cy="244.0" r="14" fill="#f2c200" fill-opacity="0.45" stroke="#7a6100" stroke-width="3" stroke-dasharray="8 6"/>
+<circle cx="1140.0" cy="384.0" r="14" fill="#d62828" fill-opacity="0.45" stroke="#6e0d0d" stroke-width="3" stroke-dasharray="8 6"/>
+<line x1="256.6" y1="244.0" x2="205" y2="244.0" stroke="#9a7a00" stroke-width="3"/>
+<text x="20" y="220.0" font-size="15" font-weight="bold" fill="#9a7a00" text-anchor="start">YELLOW = ECGN (RA)</text>
+<text x="20" y="237.0" font-size="14" fill="#111" text-anchor="start">right, below the collarbone</text>
+<line x1="403.40000000000003" y1="244.0" x2="480" y2="244.0" stroke="#1d6b27" stroke-width="3"/>
+<text x="500" y="220.0" font-size="15" font-weight="bold" fill="#1d6b27" text-anchor="start">GREEN = ECGP (LA)</text>
+<text x="500" y="237.0" font-size="14" fill="#111" text-anchor="start">left, below the collarbone</text>
+<line x1="271.0" y1="384.0" x2="185" y2="384.0" stroke="#a31d1d" stroke-width="3"/>
+<text x="20" y="360.0" font-size="15" font-weight="bold" fill="#a31d1d" text-anchor="start">RED = RL (reference)</text>
+<text x="20" y="377.0" font-size="14" fill="#111" text-anchor="start">right lower abdomen</text>
+<line x1="1026.6" y1="244.0" x2="940" y2="244.0" stroke="#1d6b27" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="900" y="220.0" font-size="15" font-weight="bold" fill="#1d6b27" text-anchor="end">GREEN = ECGP (LA)</text>
+<text x="900" y="237.0" font-size="14" fill="#111" text-anchor="end">left, upper back</text>
+<line x1="1173.4" y1="244.0" x2="1240" y2="244.0" stroke="#9a7a00" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="1262" y="220.0" font-size="15" font-weight="bold" fill="#9a7a00" text-anchor="start">YELLOW = ECGN (RA)</text>
+<text x="1262" y="237.0" font-size="14" fill="#111" text-anchor="start">right, upper back</text>
+<line x1="1159.0" y1="384.0" x2="1230" y2="384.0" stroke="#a31d1d" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="1262" y="360.0" font-size="15" font-weight="bold" fill="#a31d1d" text-anchor="start">RED = RL (reference)</text>
+<text x="1262" y="377.0" font-size="14" fill="#111" text-anchor="start">right flank (low)</text>
 <text x="30" y="628" font-size="13" fill="#555">Front view: the person's right side is on the left of the picture. Back view: on the right.</text>
 <text x="30" y="648" font-size="13" fill="#555">Dashed = on the back, hidden by the body. The back is an alternative we have not tested (the waveform may look different).</text>
 <rect x="30" y="660" width="1420" height="26" rx="5" fill="#fde8e8" stroke="#a31d1d"/>
