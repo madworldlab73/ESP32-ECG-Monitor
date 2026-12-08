@@ -71,8 +71,12 @@ fun tr(de: String): String {
     Rx.bracket.matchEntire(de)?.let { m -> return tr(m.groupValues[1]) + " [" + tr(m.groupValues[2]) + "]" }
     // Vorspann "TEST: "
     if (de.startsWith("TEST: ")) return tr("TEST:") + " " + tr(de.substring(6))
+    // Begruendung "stark unregelmaessiger Rhythmus: Teil1; Teil2": Vorspann getrennt, Teile einzeln
+    if (de.startsWith("stark unregelmäßiger Rhythmus: ")) return tr("stark unregelmäßiger Rhythmus:") + " " + tr(de.substring(31))
     for (p in Tmpl.pats) {
         val m = p.re.matchEntire(de) ?: continue
+        // Vorlage beginnt mit Platzhalter und der haengt an einer Liste ("A; B" oder "A | B"): nicht passend, erst unten je Teil uebersetzen
+        if (p.key.startsWith("{") && m.groupValues[1].let { it.contains("; ") || it.contains(" | ") }) continue
         val t = lookup(p.key, c) ?: continue
         var out = t
         for (i in 1 until m.groupValues.size) out = out.replace("{" + (i - 1) + "}", tr(m.groupValues[i]))

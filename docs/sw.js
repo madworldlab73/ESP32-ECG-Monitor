@@ -1,6 +1,6 @@
-// Service Worker der EKG-Test-App (V18): macht die Seite offline nutzbar und installierbar.
+// Service Worker der EKG-Test-App (V21): macht die Seite offline nutzbar und installierbar.
 // Strategie: erst Netz (damit Updates sofort kommen), bei fehlendem Netz aus dem Zwischenspeicher.
-const V = 'mwl73-app-v18';
+const V = 'mwl73-app-v21';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mad World LAB 73 EKG V18 TEST</title>
+<title>Mad World LAB 73 EKG V21 TEST</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b0f14">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -9,7 +9,41 @@
 <!--
   MAD WORLD LAB 73 - EKG-Anzeige per Bluetooth (Web Bluetooth)
   Versionsverlauf:
-   V18  NEU (Datei EKG_App_V18.html = index.html im Ordner MadWorldLab73_App, passend zu Sketch V34):
+   V21  NEU (Datei EKG_App_V21.html = index.html, passend zu Sketch V41; V20 steht als EKG_App_V20.html daneben):
+        TEMPERATUR-VERLAUF NEU: statt drei Streifen (3 Tage / 1 Tag / 6 Stunden) EINE Grafik ueber die ganze Kartenbreite mit
+        nichtlinearer Zeitachse. Rechts ist jetzt und fein aufgeloest (letzte 10 Minuten), nach links immer groeber bis 7 Tage
+        (Abschnitte 10 min, 30 min, 1 h, 6 h, 1 Tag, 3 Tage, 7 Tage, gepunktet und beschriftet). Skala links in Grad (mindestens
+        0,5 Grad Spanne), Luecken ohne Messung sind Unterbrechungen der Linie. Das Geraet (Sketch V41) liefert dazu 4 Stufen
+        (10 s, 1 min, 10 min, 1 h pro Platz): neue Bluetooth-Pakete 0x13 (Kopf einer Stufe), 0x14 (Daten), 0x12 (Ende, 4 Stufen);
+        die alten Pakete 0x10/0x11 gibt es nicht mehr. Die Spaltenberechnung (eine Spalte je Bildpunkt) folgt exakt der Referenz
+        tasks/temp_v41/reference.py und wurde gegen golden.json geprueft. Beim Zeichnen wird das Alter um die seit dem Abruf
+        vergangene Zeit erhoeht, so rutscht die Kurve mit. Neu im Aktuellwert: Flag Bit 2 (Wert ueber 43 Grad, unplausibel):
+        die App zeigt dann eine Warnzeile. Demo-Modus erzeugt Beispielstufen. Alles andere unveraendert gegenueber V20
+        (alle Sicherheitshinweise bleiben). Hauttemperatur, KEINE Fiebermessung, kein Medizinprodukt.
+   V20  NEU (Datei EKG_App_V20.html = index.html, passend zu Sketch V40; V19 steht als EKG_App_V19.html daneben):
+        TEMPERATUR vom Sensor AS6221 (am Geraet). Neue Karte "Temperatur" unter "Info": aktuelle Temperatur, Minimum/Maximum seit
+        dem Geraetestart und drei Verlaufszeilen (3 Tage, 1 Tag, 6 Stunden, je ein Mittelwert pro 5 Minuten). Der Verlauf wird beim
+        Verbinden vom Geraet geholt (STEUER 8, Eigenschaft TEMP 7d4b000b) und alle 5 Minuten sowie auf Knopfdruck aktualisiert.
+        Das Geraet speichert den Verlauf nur im RAM: nach einem Neustart beginnt er neu. Hauttemperatur, KEINE Fiebermessung.
+        Im Demo-Modus erzeugt die App einen Test-Verlauf. Alles andere unveraendert gegenueber V19.
+   V19  NEU (Datei EKG_App_V19.html = index.html im Ordner MadWorldLab73_App, passend zu Sketch V40; V18 steht als EKG_App_V18.html daneben):
+        Drei Korrekturen nach Pauls Test:
+        (1) ROTE PUNKTE AUF DER R-SPITZE: Die Markierung wurde bisher genau an der Stelle gezeichnet, an der das Geraet den
+            Schlag erkannt hat. Das liegt oft vor oder hinter der hoechsten Spitze, der Punkt sass dann an der Flanke.
+            Jetzt wird die Markierung auf die staerkste Auslenkung im Umkreis von +-12 Abtastwerten (+-94 ms) gesetzt
+            (gleiche Regel wie in der Ueberlagerung, dort +-8). Die Abstaende (RR) bleiben die vom Geraet erkannten
+            Zeiten. In der Karte "Pruefungen" steht jetzt der gemessene Zeitversatz zwischen Erkennung und Spitze
+            (Mittel und Streuung der letzten Schlaege), damit man die Zuordnung kontrollieren kann.
+        (2) UEBERLAGERUNG: "Noch zu wenige Schlaege" nennt jetzt, wie viele Schlaege tatsaechlich akzeptiert wurden,
+            wie viele erkannt wurden und warum die uebrigen nicht gewertet wurden (am Rand des Zeitfensters,
+            in gestoerten Sekunden, unvollstaendig). Auch bei genug Schlaegen steht "x von y erkannten gewertet".
+            AUSWERTUNG "sammle Daten" nennt akzeptierte, wegen Stoerung nicht gewertete und verworfene Abstaende.
+        (3) BEGRUENDUNG: Unter UNAUFFAELLIG/AUFFAELLIG/SCHLECHT steht jetzt eine Zeile "Grund:" mit dem Messwert und der
+            Grenze, die ihn ausgeloest hat (zum Beispiel "Herzfrequenz erhoeht: 112/min, Grenze ueber 100/min").
+            Alle Gruende in der Karte Bewertung nennen jetzt Wert und Grenze. Bei Signalstoerung steht, welcher
+            Alarm (Elektrode ab, uebersteuert, kein Herzschlag) vorlag. Die Grenzen selbst sind unveraendert.
+        Stand: im Browser mit dem Demo-Signal und dem Testfeld geprueft; am echten Geraet noch nicht.
+   V18  NEU (Datei EKG_App_V18.html = index.html im Ordner MadWorldLab73_App, passend zu Sketch V40):
         HANDY-APP (PWA). Dieselbe Seite, jetzt installierbar und offline nutzbar, sobald sie ueber
         https geladen wird (siehe LIESMICH_Handy-App.txt): Manifest (Name, Symbol, Vollbild),
         Service Worker (Zwischenspeicher: Seite startet auch ohne Internet, Updates kommen sofort
@@ -20,7 +54,7 @@
         ueber https.
         Stand: Manifest, Service Worker und Offline-Start im Browser geprueft; Installieren und
         Bildschirm-halten am echten Handy noch nicht.
-   V17  NEU (Datei EKG_App_V17.html, passend zu Sketch V34): erwartet Sketch V34. Der Situations-
+   V17  NEU (Datei EKG_App_V17.html, passend zu Sketch V40): erwartet Sketch V34. Der Situations-
         speicher haelt jetzt hoechstens 3 min je Ereignis (60 s Vorlauf, bis 2 min danach), siehe
         Sketch V34 (V33 stuerzte beim Verbinden ab). Sonst wie V16.
    V16  NEU (Datei EKG_App_V16.html, passend zu Sketch V33): erwartet jetzt Sketch V33
@@ -227,6 +261,9 @@ button:disabled{opacity:.45;cursor:default}
 .hint{width:100%;font-size:11px;color:#8fa2b4;text-align:right}
 #msg{padding:0 14px 8px;font-size:13px;color:#fbbf24;min-height:1.2em}
 canvas{display:block;width:100%;height:46vh;background:radial-gradient(ellipse at center,#07110d 0,#04070a 80%);border-top:1px solid #1a2735;border-bottom:1px solid #1a2735}
+canvas.tc{height:190px;width:100%;display:block}
+.tl{font-size:12px;color:#8fa;margin:8px 0 2px}
+#tnote{font-size:12px;color:#9ab}
 #ov{height:260px;border-radius:8px;border:1px solid #1a2735}
 #ovt{font-size:12px;color:#8fa2b4;margin:6px 0 0}
 #lamp{display:inline-block;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:600;background:#2a3542;color:#8fb4d4;margin-top:4px}
@@ -256,6 +293,7 @@ canvas{display:block;width:100%;height:46vh;background:radial-gradient(ellipse a
 #vb{margin:0 14px 10px;padding:12px 14px;border-radius:8px;border:2px solid #475569;background:#1f2933;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between}
 #vt{font-size:22px;font-weight:800;letter-spacing:.02em}
 #vk{font-size:12px;opacity:.9}
+#vr{flex:1 0 100%;font-size:13px;font-weight:600;line-height:1.35}
 #vb.l0{background:#14532d;border-color:#4ade80;color:#dcfce7}
 #vb.l1{background:#713f12;border-color:#fbbf24;color:#fef3c7}
 #vb.l2{background:#7f1d1d;border-color:#f87171;color:#fee2e2}
@@ -298,7 +336,7 @@ select{background:#1a2735;color:#dfe8f0;border:1px solid #2e4358;border-radius:6
 <div id="testbar">TEST-APP &middot; nur zum Testen und Ausprobieren &middot; kein Medizinprodukt &middot; nicht zur &Uuml;berwachung oder Anwendung an Menschen &middot; Elektroden nur mit Batterie, ohne USB zum PC</div>
 <div id="alarmbox"><span id="alarmtxt"></span><button id="alarmack">Quittieren (2 min Ruhe)</button></div>
 <header>
- <div><h1>MAD WORLD LAB 73 &middot; MAX30003 &middot; Bluetooth <span id="ver">App V18 TEST</span><span id="fwchip">Ger&auml;t: nicht verbunden</span></h1>
+ <div><h1>MAD WORLD LAB 73 &middot; MAX30003 &middot; Bluetooth <span id="ver">App V21 TEST</span><span id="fwchip">Ger&auml;t: nicht verbunden</span></h1>
   <div id="st">nicht verbunden</div><span id="lamp">kein Ger&auml;t</span><span id="sqchip"></span><span id="evchip"></span></div>
  <div id="hr">--<small>/min</small></div>
  <div class="btns">
@@ -335,7 +373,7 @@ select{background:#1a2735;color:#dfe8f0;border:1px solid #2e4358;border-radius:6
   <li>Ohne Ger&auml;t: <b>DEMO</b> antippen, dann siehst du die Oberfl&auml;che mit Testdaten.</li>
  </ol></div>
 <canvas id="c"></canvas>
-<div id="vb"><span id="vt">AUSWERTUNG</span><span id="vk"></span></div>
+<div id="vb"><span id="vt">AUSWERTUNG</span><span id="vk"></span><span id="vr"></span></div>
 <div id="vg">
  <div class="card"><h2>Kennzahlen (letzte 60 s)</h2><div id="v-num"></div></div>
  <div class="card"><h2>Bewertung</h2><div id="v-why"></div></div>
@@ -346,6 +384,10 @@ select{background:#1a2735;color:#dfe8f0;border:1px solid #2e4358;border-radius:6
 </div>
 <div id="vd">Automatische Faustregel-Auswertung f&uuml;r Erwachsene in Ruhe. Keine Diagnose, kein Medizinprodukt. Bei Beschwerden wie Brustschmerz, Atemnot oder Ohnmacht sofort &auml;rztliche Hilfe / Notruf.</div>
 <div id="info">
+ <div class="card" style="grid-column:1/-1"><h2>Temperatur (Sensor am Ger&auml;t)</h2><div id="k-temp"></div>
+  <div class="tl">Verlauf der letzten 7 Tage (Zeitachse nicht linear)</div><canvas class="tc" id="tc"></canvas>
+  <p id="tnote">Hauttemperatur an der Messstelle, <b>keine Fiebermessung</b> und kein Medizinprodukt. Zeitachse nicht linear: rechts fein (letzte Minuten), nach links immer gr&ouml;ber bis 7 Tage. Das Ger&auml;t speichert den Verlauf nur im Arbeitsspeicher: nach einem Neustart beginnt er neu.</p>
+  <button id="tload">Verlauf neu laden</button></div>
  <div class="card"><h2>Herz</h2><div id="k-herz"></div></div>
  <div class="card"><h2>Datenstrom (Tablet)</h2><div id="k-strom"></div></div>
  <div class="card"><h2>Ger&auml;t</h2><div id="k-dev"></div></div>
@@ -389,7 +431,7 @@ select{background:#1a2735;color:#dfe8f0;border:1px solid #2e4358;border-radius:6
 <script>
 const SVC='7d4b0001-5e6f-4a3b-9c1d-2f4e6a8b0c01';
 const U=n=>'7d4b000'+n+'-5e6f-4a3b-9c1d-2f4e6a8b0c01';
-const EXPECT_FW='V34';
+const EXPECT_FW='V41';
 function fwTok(){return(typeof S.fw==='string')?S.fw.split(' ')[0]:'';}
 function fwShow(){
   const c=$('fwchip');let t='Gerät: nicht verbunden',k='';
@@ -415,7 +457,7 @@ addEventListener('resize',fit);fit();
 /* ---------- Dekodierung (gleiches Format wie Sketch V19) ---------- */
 function onEcg(dv){
   const seq=dv.getUint32(0,true), n=dv.getUint8(4);
-  if(!S.data.length||seq<S.next){S.data=[];S.beats=[];S.first=seq;S.next=seq;for(const k in SQ)delete SQ[k];}
+  if(!S.data.length||seq<S.next){S.data=[];S.beats=[];S.first=seq;S.next=seq;for(const k in SQ)delete SQ[k];for(const k in SNAPC)delete SNAPC[k];OFF.length=0;}
   if(REC.on&&REC.seq0===null)REC.seq0=seq;
   if(seq>S.next){const gap=seq-S.next;S.lost+=gap;
     const last=S.data.length?S.data[S.data.length-1]:0;
@@ -482,7 +524,7 @@ function analyze(ms,rejected){
   a.pnn50=d.length?100*d.filter(x=>Math.abs(x)>50).length/d.length:0;
   const med=median(ms);a.med=med;
   a.dev=ms.filter(m=>Math.abs(m-med)>0.2*med).length;a.devFrac=a.dev/n;
-  a.pauses=ms.filter(m=>m>=2000).length;
+  a.pauses=ms.filter(m=>m>=2000).length;a.maxMs=Math.max(...ms);
   a.prem=0;for(let i=0;i+1<n;i++)if(ms[i]<0.85*med&&ms[i+1]>1.15*med){a.prem++;i++;}
   a.nrmssd=a.rmssd/mean;
   let chg=0;for(let i=1;i<n;i++)if(Math.abs(ms[i]-ms[i-1])>0.10*ms[i-1])chg++;
@@ -502,25 +544,28 @@ function analyze(ms,rejected){
   a.af=n>=15&&a.nrmssd>0.10&&a.ch>0.5&&a.prem<0.2*n&&!a.big;
   return a;
 }
-function judge(a,alarm){
+function judge(a,alarm,alarmWhy){
   const R=[];let lvl=0;
   const add=(l,t)=>{R.push({l:l,t:t});if(l>lvl)lvl=l;};
-  const hr=a.hr.toFixed(0);
-  if(a.hr<40)add(2,'Herzfrequenz sehr niedrig ('+hr+'/min)');
-  else if(a.hr<50)add(1,'Herzfrequenz niedrig ('+hr+'/min)');
-  else if(a.hr<=100)R.push({l:0,t:'Herzfrequenz im Ruhebereich 50 bis 100 ('+hr+'/min)'});
-  else if(a.hr<=120)add(1,'Herzfrequenz erhöht ('+hr+'/min)');
-  else add(2,'Herzfrequenz sehr hoch ('+hr+'/min)');
-  if(a.pauses>0)add(2,a.pauses+' Pause(n) von 2 s oder länger');
-  if(a.devFrac>0.30||a.cv>0.25)add(2,'stark unregelmäßiger Rhythmus ('+a.dev+' von '+a.n+' Abständen weichen über 20 % ab)');
-  else if(a.devFrac>0.12&&a.dev>=3)add(1,'unregelmäßiger Rhythmus ('+a.dev+' von '+a.n+' Abständen weichen über 20 % ab)');
-  else if(!a.prem)R.push({l:0,t:'Rhythmus gleichmäßig'});
-  if(a.prem>=6)add(2,a.prem+' vorzeitige Schläge mit Pause in dieser Minute (Extrasystolen-Muster, häufig): bitte ärztlich abklären lassen');
-  else if(a.prem>0)add(1,a.prem+' vorzeitige(r) Schlag/Schläge mit anschließender Pause (Extrasystolen-Muster). Einzelne sind häufig und oft harmlos; bei Beschwerden oder Häufung ärztlich abklären');
-  if(a.af)add(1,'unregelmäßig-unregelmäßiger Rhythmus (Muster wie bei Vorhofflimmern, nur ein Verdacht): bitte ärztlich abklären lassen');
-  if(a.big)add(1,'Wechselfolge kurz-lang-kurz-lang (Bigeminus-Muster, zum Beispiel jeder zweite Schlag vorzeitig): bitte ärztlich abklären lassen');
-  if(a.rejected>0.2*(a.n+a.rejected))add(1,'viele verworfene Intervalle ('+a.rejected+'): Erkennung unsicher');
-  if(alarm)add(2,'Signal gestört (Elektrode ab, übersteuert oder kein Herzschlag): Auswertung unzuverlässig');
+  const hr=a.hr.toFixed(0),pc=x=>(x*100).toFixed(0);
+  if(a.hr<40)add(2,'Herzfrequenz sehr niedrig: '+hr+'/min, Grenze unter 40/min');
+  else if(a.hr<50)add(1,'Herzfrequenz niedrig: '+hr+'/min, Grenze unter 50/min');
+  else if(a.hr<=100)R.push({l:0,t:'Herzfrequenz im Ruhebereich 50 bis 100: '+hr+'/min'});
+  else if(a.hr<=120)add(1,'Herzfrequenz erhöht: '+hr+'/min, Grenze über 100/min');
+  else add(2,'Herzfrequenz sehr hoch: '+hr+'/min, Grenze über 120/min');
+  if(a.pauses>0)add(2,a.pauses+' Pause(n) von 2 s oder länger (längster Abstand '+Math.round(a.maxMs)+' ms, Grenze 2000 ms)');
+  const sev=[];
+  if(a.devFrac>0.30)sev.push(a.dev+' von '+a.n+' Abständen ('+pc(a.devFrac)+' %) weichen über 20 % vom Median ab, Grenze über 30 %');
+  if(a.cv>0.25)sev.push('Streuung der Abstände (SDNN/Mittelwert) '+pc(a.cv)+' %, Grenze über 25 %');
+  if(sev.length)add(2,'stark unregelmäßiger Rhythmus: '+sev.join('; '));
+  else if(a.devFrac>0.12&&a.dev>=3)add(1,'unregelmäßiger Rhythmus: '+a.dev+' von '+a.n+' Abständen ('+pc(a.devFrac)+' %) weichen über 20 % vom Median ab, Grenze über 12 % und mindestens 3 Abstände');
+  else if(!a.prem)R.push({l:0,t:'Rhythmus gleichmäßig: '+a.dev+' von '+a.n+' Abständen weichen über 20 % vom Median ab (Grenze über 12 %)'});
+  if(a.prem>=6)add(2,a.prem+' vorzeitige Schläge mit Pause in dieser Minute (Grenze für häufig: ab 6; Extrasystolen-Muster): bitte ärztlich abklären lassen');
+  else if(a.prem>0)add(1,a.prem+' vorzeitige(r) Schlag/Schläge mit anschließender Pause (Abstand unter 85 % des Medians, danach über 115 %; Grenze für häufig: ab 6). Einzelne sind häufig und oft harmlos; bei Beschwerden oder Häufung ärztlich abklären');
+  if(a.af)add(1,'unregelmäßig-unregelmäßiger Rhythmus (Muster wie bei Vorhofflimmern, nur ein Verdacht): normierte RMSSD '+pc(a.nrmssd)+' % (Grenze über 10 %), Abstandssprünge über 10 % bei '+pc(a.ch)+' % der Schläge (Grenze über 50 %): bitte ärztlich abklären lassen');
+  if(a.big)add(1,'Wechselfolge kurz-lang-kurz-lang (Bigeminus-Muster, zum Beispiel jeder zweite Schlag vorzeitig; längste Wechselfolge '+a.alt+', Grenze ab 8): bitte ärztlich abklären lassen');
+  if(a.rejected>0.2*(a.n+a.rejected))add(1,'viele verworfene Intervalle: '+a.rejected+' von '+(a.n+a.rejected)+' ('+pc(a.rejected/(a.n+a.rejected))+' %, Grenze über 20 %): Erkennung unsicher');
+  if(alarm)add(2,'Signal gestört ('+(alarmWhy||'Elektrode ab, übersteuert oder kein Herzschlag')+'): Auswertung unzuverlässig');
   return {lvl:lvl,R:R};
 }
 const LVL=['UNAUFFÄLLIG','AUFFÄLLIG','SCHLECHT / PRÜFEN'];
@@ -542,25 +587,40 @@ function drawTacho(ms,devMed){
   ms.forEach((m,i)=>{const out=Math.abs(m-devMed)>0.2*devMed||m>=2000;
     if(out||i===ms.length-1){g.fillStyle=out?'#fca5a5':'#cbd5e1';g.fillText(Math.round(m)+'',Math.min(W-30*r,Math.max(2*r,X(i)-10*r)),Math.max(12*r,Y(m)-7*r));}});
 }
+const SNAP_W=12, SNAPC={}, OFF=[];            // V19: Markierung auf die R-Spitze setzen
+function snapPeak(d,i){
+  const a=Math.max(0,i-38),b=Math.min(d.length,i+65),base=medArr(d.slice(a,b));
+  let q=i,bv=-1;
+  for(let k=Math.max(0,i-SNAP_W);k<=Math.min(d.length-1,i+SNAP_W);k++){const v=Math.abs(d[k]-base);if(v>bv){bv=v;q=k;}}
+  return q;
+}
+function snapBeat(b,d){                       // gibt den Index (in S.data) der Spitze zu Schlag b zurueck
+  const c=SNAPC[b];if(c!==undefined&&c>=S.first&&c<S.first+d.length)return c-S.first;
+  const i=b-S.first,q=snapPeak(d,i);
+  if(i+SNAP_W<d.length){SNAPC[b]=S.first+q;OFF.push(q-i);if(OFF.length>60)OFF.shift();}
+  return q;
+}
 function medArr(a){const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2;}
 function drawOverlay(){
   const c=$('ov'),r=devicePixelRatio||1;c.width=c.clientWidth*r;c.height=c.clientHeight*r;
   const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
   const PRE=Math.round(0.30*FS),POST=Math.round(0.50*FS),L=PRE+POST+1,d=S.data;
   const bs=S.beats.slice().sort((a,b)=>a-b),list=[];
+  let nEdge=0,nBad=0,nShape=0;
   for(let k=0;k<bs.length;k++){
     const p=bs[k]-S.first;
-    if(p<PRE+10||p+POST+10>=d.length)continue;
-    if(SQ[Math.floor(bs[k]/FS)]===2)continue;
+    if(p<PRE+10||p+POST+10>=d.length){nEdge++;continue;}
+    if(SQ[Math.floor(bs[k]/FS)]===2){nBad++;continue;}
     const seg=d.slice(p-PRE,p+POST+1),base0=medArr(seg);
     let q=p,bv=-1;for(let i=p-8;i<=p+8;i++){const v=Math.abs(d[i]-base0);if(v>bv){bv=v;q=i;}}
     const w=d.slice(q-PRE,q+POST+1);
-    if(w.length!==L)continue;
+    if(w.length!==L){nShape++;continue;}
     const base=medArr(w.slice(0,Math.round(0.08*FS)));
     list.push({w:w.map(v=>v-base),rr:k>0?bs[k]-bs[k-1]:0});
   }
   const use=list.slice(-40),n=use.length;
-  if(n<5){$('ovt').textContent='Noch zu wenige Schläge (mindestens 5 nötig).';return;}
+  const why=nEdge+' am Rand des Zeitfensters, '+nBad+' in gestörten Sekunden'+(nShape?', '+nShape+' unvollständig':'');
+  if(n<5){$('ovt').textContent='Noch zu wenige gültige Schläge: '+n+' akzeptiert (mindestens 5 nötig). Erkannt: '+bs.length+', nicht gewertet: '+why+'.';return;}
   const T=[];for(let j=0;j<L;j++)T.push(medArr(use.map(u=>u.w[j])));
   const tmin=Math.min(...T),tmax=Math.max(...T),scale=(tmax-tmin)||1;
   const medrr=medArr(use.filter(u=>u.rr>0).map(u=>u.rr));
@@ -582,7 +642,7 @@ function drawOverlay(){
     g.beginPath();o.u.w.forEach((v,j)=>j?g.lineTo(X(j),Y(v)):g.moveTo(X(j),Y(v)));g.stroke();
   }
   g.strokeStyle='#f1f5f9';g.lineWidth=2.6*r;g.beginPath();T.forEach((v,j)=>j?g.lineTo(X(j),Y(v)):g.moveTo(X(j),Y(v)));g.stroke();
-  $('ovt').innerHTML=n+' Schläge übereinander · weiß = Median-Schlag · grün = normal · <span style="color:#f87171">rot = '+nOut+' abweichend</span> (vorzeitig oder andere Form). Faustregel, keine Diagnose.';
+  $('ovt').innerHTML=n+' Schläge übereinander · weiß = Median-Schlag · grün = normal · <span style="color:#f87171">rot = '+nOut+' abweichend</span> (vorzeitig oder andere Form). Gewertet: '+list.length+' von '+bs.length+' erkannten Schlägen'+(list.length>n?', gezeigt die letzten '+n:'')+(bs.length>list.length?' (nicht gewertet: '+why+')':'')+'. Faustregel, keine Diagnose.';
 }
 /* ---------- Signalguete (V11) ---------- */
 const SQ={};                                  // Sekunde (Sequenz/128) -> 0 gut, 1 fraglich, 2 gestoert
@@ -642,15 +702,17 @@ function renderAna(live){
   const L=Lall.filter(x=>SQ[Math.floor(x.t)]!==2).map(x=>x.ms),exclN=Lall.length-L.length;
   const a=analyze(L,AN.rejected),vb=$('vb');
   const s=S.stat,alarm=live&&!S.demo&&s&&(s.leadOff||s.sat||s.noSig);
+  const alarmWhy=alarm?[s.leadOff&&'Elektrode ab',s.sat&&'übersteuert',s.noSig&&'kein Herzschlag seit 5 s'].filter(Boolean).join(', '):'';
   if(!live||L.length<8){
     ALM.medText='';
-    vb.className='';$('vt').textContent=live?(exclN>=8?('AUSWERTUNG PAUSIERT: Signal gestört ('+exclN+' Abstände nicht gewertet)'):('AUSWERTUNG: sammle Daten ('+L.length+' von 8 Abständen)')):'AUSWERTUNG: kein Signal';
+    vb.className='';$('vr').textContent='';$('vt').textContent=live?(exclN>=8?('AUSWERTUNG PAUSIERT: Signal gestört ('+exclN+' Abstände nicht gewertet)'):('AUSWERTUNG: sammle Daten ('+L.length+' von 8 Abständen akzeptiert; '+exclN+' wegen Störung nicht gewertet, '+AN.rejected+' verworfen)')):'AUSWERTUNG: kein Signal';
     $('vk').textContent=live?'Mindestens 8 Herzschläge nötig.':'Verbinden oder DEMO starten.';
     $('v-num').innerHTML=rows([['Abstände',L.length]]);$('v-why').innerHTML='<div class="why">noch keine Bewertung</div>';
     renderRR(0);
     drawTacho(L,L.length?median(L):800);return;
   }
-  const v=judge(a,alarm);
+  const v=judge(a,alarm,alarmWhy);
+  $('vr').textContent=v.lvl===0?'Alle geprüften Werte liegen innerhalb der Grenzen (Einzelheiten bei Bewertung).':'Grund: '+v.R.filter(x=>x.l===v.lvl).map(x=>x.t).join(' | ');
   ALM.medText=(v.lvl===2&&SQC.cls!==2)?v.R.filter(x=>x.l===2&&!/^Signal gestört/.test(x.t)).map(x=>x.t).join('; ').slice(0,160):'';
   vb.className='l'+v.lvl;$('vt').textContent=LVL[v.lvl];$('vk').textContent=kindText(kindNow());
   $('v-num').innerHTML=rows([
@@ -703,7 +765,7 @@ async function recStop(){
     qLine='gut '+cg+' s, fraglich '+cf+' s, gestört '+cb+' s, unbekannt '+cu+' s ('+(cg+cf+cb?(100*(cg+cf)/(cg+cf+cb)).toFixed(0):'-')+' % nicht gestört); gestörte Sekunden sind nicht in die Bewertung eingegangen';
     meta.qline='Signalgüte: '+qLine;
   }
-  meta.info=['--- Angaben fuer die Auswertung (EKG-App V18, passend zu Sketch V34) ---',
+  meta.info=['--- Angaben fuer die Auswertung (EKG-App V21, passend zu Sketch V41) ---',
     'Seite: '+(location.protocol+'//'+(location.host||'(Datei)'))+' | Browser: '+navigator.userAgent,
     'Geraet: '+(S.demo?'Demo (keine echten Daten)':(S.dev&&S.dev.name||'unbekannt'))+(S.demo?'':(typeof S.fw==='string'?' | Sketch auf dem Geraet: '+S.fw:' | Sketch auf dem Geraet: unbekannt oder aelter als V31'))+' | Betriebsarten waehrend der Aufnahme: '+Array.from(REC.modes).map(m=>MODES[m]).join(', '),
     'Aufnahme: '+new Date(REC.t0).toISOString()+' bis '+new Date().toISOString()+' | Dauer '+dur.toFixed(1)+' s | Samples '+raw.length+' | Schlaege '+meta.beats.length+' | verlorene Samples '+meta.lost+' | Signal-Alarm gesehen: '+(REC.alarm?'ja':'nein'),
@@ -793,8 +855,9 @@ function draw(){
   for(let i=off;i<d.length;i++){const x=X(i),y=Y(d[i]);i==off?cx.moveTo(x,y):cx.lineTo(x,y);}
   cx.stroke();
   cx.strokeStyle='rgba(248,113,113,.65)';cx.lineWidth=1.2*r;cx.fillStyle='#f87171';
-  for(const b of S.beats){const i=b-S.first;if(i<off||i>=d.length)continue;
-    const x=X(i);cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke();
+  for(const k in SNAPC)if(Number(k)<S.first)delete SNAPC[k];
+  for(const b of S.beats){const i0=b-S.first;if(i0<off||i0>=d.length)continue;
+    const i=snapBeat(b,d),x=X(i);cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke();
     cx.beginPath();cx.arc(x,Y(d[i]),3.5*r,0,7);cx.fill();}
   {const bs=S.beats.slice().sort((p,q)=>p-q).filter(b=>b>=S.first+off&&b<S.first+d.length);
    const medv=AN.rr.length>=3?medArr(AN.rr.slice(-20).map(x=>x.ms)):0;
@@ -836,6 +899,8 @@ function checks(live,s){
     {const b=S.base||{ovf:0,tag:0},dO=s.ovf-b.ovf,dT=s.tag-b.tag;
      o.push(dO<=0&&dT<=0?chk('g','Seit dem Verbinden keine &Uuml;berl&auml;ufe, keine Tag-Fehler','Z&auml;hler am Ger&auml;t seit Start: &Uuml;berl&auml;ufe '+s.ovf+', Tag-Fehler '+s.tag):chk('r','Seit dem Verbinden: &Uuml;berl&auml;ufe +'+dO+', Tag-Fehler +'+dT,'Messdaten evtl. gest&ouml;rt, siehe Ereignisse'));}
     o.push(Math.abs(s.rate-128)<0.5?chk('g','Abtastrate am Ger&auml;t '+s.rate.toFixed(1)):chk('y','Abtastrate am Ger&auml;t '+s.rate.toFixed(1),'Soll 128'));
+    if(OFF.length>=5){const m0=medArr(OFF),mo=m0*1000/FS,sp=medArr(OFF.map(x=>Math.abs(x-m0)))*1000/FS,txt='Spitze liegt im Mittel '+Math.abs(mo).toFixed(0)+' ms '+(mo>=0?'nach':'vor')+' der Erkennung (Streuung &plusmn;'+sp.toFixed(0)+' ms, '+OFF.length+' Schl&auml;ge)';
+      o.push(Math.abs(mo)<=40&&sp<=40?chk('g','Markierung und R-Spitze passen zusammen',txt):chk('y','Erkennung und R-Spitze weichen ab',txt+'. Rote Punkte sitzen auf der Spitze, die Abst&auml;nde stammen vom Ger&auml;t.'));}
     o.push(chk(s.mode===2?'y':'g','Quelle: '+MODES[s.mode],s.mode===2?'Elektroden-Modus aktiv: nur Batterie, Sicherheitsregel beachten':'Eing&auml;nge sicher (kein Anschluss an K&ouml;rper n&ouml;tig)'));
     if(s.mode===2)o.push(s.leadOff||s.noSig||s.sat?chk('r','Signal-Alarm aktiv','siehe roter Balken'):chk('g','Kein Signal-Alarm'));
   }else o.push(chk('y','Warte auf Ger&auml;testatus'));
@@ -1018,7 +1083,7 @@ const EVX={active:false,id:-1,len:0,pre:0,got:null,have:null,cnt:0,tries:0,lastR
 function renderRR(med){
   const el=$('rrtab');if(!el)return;
   const arr=AN.rr.slice(-14).reverse();
-  if(arr.length<2){el.innerHTML='<p>Noch zu wenige Schläge.</p>';return;}
+  if(arr.length<2){el.innerHTML='<p>Noch zu wenige Schläge: '+arr.length+' Abstände akzeptiert (mindestens 2 nötig).</p>';return;}
   const m=med||medArr(arr.map(x=>x.ms)),lastT=AN.rr[AN.rr.length-1].t;
   let h='<table class="rrt"><tr><th>vor</th><th>Abstand</th><th>Herzfrequenz</th><th>zum Median</th><th>Bewertung</th></tr>';
   for(const x of arr){
@@ -1068,7 +1133,7 @@ async function saveEvent(raw,beats,evid,endTs,pre,presses){
   const ms=[];for(let i=1;i<beats.length;i++){const m=(beats[i]-beats[i-1])*1000/FS;if(m>=250&&m<=6000)ms.push(m);}
   const a=ms.length>=8?analyze(ms,0):null,v=a?judge(a,false):null;
   const meta={id:id,kind:'EREIGNIS',dur:dur,beats:beats,lost:0,alarm:false,n:ms.length,hr:a?a.hr:0,level:v?v.lvl:-1,reasons:v?v.R:[],a:a,pre:pre,presses:presses,evid:evid};
-  meta.info=['--- Situationsspeicher (EKG-App V18, passend zu Sketch V34) ---',
+  meta.info=['--- Situationsspeicher (EKG-App V21, passend zu Sketch V41) ---',
     'Ereignis Nr. '+evid+' vom Geraet, Taste '+presses+' mal gedrueckt. Aufgezeichnet '+dur.toFixed(1)+' s, davon Vorlauf vor dem ersten Druck '+(pre/FS).toFixed(1)+' s (der erste Druck liegt bei t_s = '+(pre/FS).toFixed(1)+').',
     'Geraet: '+((S.dev&&S.dev.name)||'unbekannt')+(typeof S.fw==='string'?' | Sketch auf dem Geraet: '+S.fw:'')+' | Messwerte auf +-16383 Counts begrenzt, Schlagmarken vom Geraet',
     'Abstaende zwischen den Schlaegen in ms: '+ms.map(x=>Math.round(x)).join(' '),
@@ -1156,7 +1221,7 @@ async function connect(){
     const dev=await navigator.bluetooth.requestDevice({
       filters:[{services:[SVC]},{namePrefix:'MadWorld'}],optionalServices:[SVC]});
     S.dev=dev;
-    dev.addEventListener('gattserverdisconnected',()=>{if(REC.on)recStop();S.connected=false;S.ctrl=null;S.evt=null;S.evd=null;EVX.active=false;
+    dev.addEventListener('gattserverdisconnected',()=>{if(REC.on)recStop();S.connected=false;S.ctrl=null;S.evt=null;S.evd=null;EVX.active=false;TMP.chr=null;
       setMsg('Verbindung getrennt.');refresh();});
     step='Verbinden';setMsg('2/5 Verbinde mit dem Gerät ...');
     const srv=await dev.gatt.connect();
@@ -1174,6 +1239,9 @@ async function connect(){
       S.evt.addEventListener('characteristicvaluechanged',e=>onEvtMeta(e.target.value));
       S.evd.addEventListener('characteristicvaluechanged',e=>onEvtData(e.target.value));}
     catch(e){S.evt=null;S.evd=null;logEv('Gerät hat keinen Situationsspeicher (Sketch älter als V32)');}
+    TMP.chr=null;TMP.cur=null;TMP.tiers=null;
+    try{TMP.chr=await svc.getCharacteristic(U('b'));TMP.chr.addEventListener('characteristicvaluechanged',e=>onTemp(e.target.value));}
+    catch(e){TMP.chr=null;logEv('Gerät hat keine Temperatur (Sketch älter als V40)');}
     step='Daten abonnieren';setMsg('4/5 Abonniere Daten ...');
     ecg.addEventListener('characteristicvaluechanged',e=>onEcg(e.target.value));
     beat.addEventListener('characteristicvaluechanged',e=>onBeat(e.target.value));
@@ -1183,6 +1251,8 @@ async function connect(){
     try{onStatus(await stat.readValue());}catch(e){}
     if(S.evt){try{await S.evt.startNotifications();await S.evd.startNotifications();onEvtMeta(await S.evt.readValue());}
       catch(e){logEv('Situationsspeicher: Abonnieren fehlgeschlagen: '+(e&&e.message||e));}}
+    if(TMP.chr){try{await TMP.chr.startNotifications();onTemp(await TMP.chr.readValue());setTimeout(tempLoad,1500);}
+      catch(e){logEv('Temperatur: Abonnieren fehlgeschlagen: '+(e&&e.message||e));}}
     S.connected=true;S.connecting=false;S.connAt=performance.now();
     setMsg('5/5 Verbunden, warte auf Daten ...');refresh();
     setTimeout(()=>{if(S.connected&&S.pkts>0)setMsg('');},3000);
@@ -1202,6 +1272,127 @@ async function setMode(i){
   try{await S.ctrl.writeValueWithResponse(new Uint8Array([i]));}catch(e){setMsg('Umschalten fehlgeschlagen: '+e.message);}
 }
 for(let i=0;i<3;i++)$('m'+i).onclick=()=>setMode(i);
+
+/* ---------- Temperatur (V21): Sensor AS6221 am Geraet, Eigenschaft TEMP, Sketch V41 ---------- */
+const TMP={chr:null,cur:null,tiers:null,at:0,rx:null};
+const TNONE=-32768,TPX=[31,20,10,18,18,8,8],TEDGE=[0,600,1800,3600,21600,86400,259200,604800],TTIER=[0,1,1,2,2,3,3],TUNITS=113;
+function tfmt(v){return (v/100).toFixed(2).replace('.',',');}
+function onTemp(dv){
+  if(!dv||dv.byteLength<1)return;
+  const k=dv.getUint8(0);
+  if(k<0x10){                       // aktuelle Temperatur: [Flags, Adresse, Temp, Min, Max]; Flags Bit 0 Sensor, 1 gueltig, 2 ueber 43 Grad
+    if(dv.byteLength<8)return;
+    TMP.cur={present:!!(k&1),valid:!!(k&2),over:!!(k&4),addr:dv.getUint8(1),c:dv.getInt16(2,true),mn:dv.getInt16(4,true),mx:dv.getInt16(6,true)};
+    tempShow();
+  }else if(k===0x13){               // Kopf einer Stufe: [0x13, Stufe, n, Sekunden pro Platz, Alter des laufenden Platzes]
+    if(dv.byteLength<8)return;
+    const t=dv.getUint8(1);if(t>3)return;
+    if(t===0||!TMP.rx)TMP.rx=[null,null,null,null];
+    const n=dv.getUint16(2,true);
+    TMP.rx[t]={sec:dv.getUint16(4,true),age:dv.getUint16(6,true),values:new Array(n).fill(TNONE)};
+  }else if(k===0x14&&TMP.rx){       // Daten: [0x14, Stufe, Start, Anzahl, Anzahl x int16]
+    if(dv.byteLength<5)return;
+    const t=dv.getUint8(1),T=t<4?TMP.rx[t]:null;if(!T)return;
+    const s=dv.getUint16(2,true),n=dv.getUint8(4);
+    for(let i=0;i<n&&s+i<T.values.length&&5+2*i+1<dv.byteLength;i++)T.values[s+i]=dv.getInt16(5+2*i,true);
+  }else if(k===0x12&&TMP.rx){       // Ende: [0x12, Stufenzahl]
+    if(dv.byteLength>=2&&dv.getUint8(1)===4&&TMP.rx.every(x=>x)){TMP.tiers=TMP.rx;TMP.at=Date.now();}
+    TMP.rx=null;tempShow();
+  }                                 // unbekannte Pakete (auch alte 0x10/0x11) werden ignoriert
+}
+async function tempLoad(){
+  if(S.demo){demoTemp();return;}
+  if(!S.connected||!S.ctrl||!TMP.chr)return;
+  try{await S.ctrl.writeValueWithResponse(new Uint8Array([8]));}catch(e){logEv('Temperatur: Verlauf anfordern fehlgeschlagen: '+(e&&e.message||e));}
+}
+/* Mittelwert einer Stufe im Zeitraum a..b (Sekunden vor jetzt), 1:1 wie avg() in tasks/temp_v41/reference.py */
+function tempAvg(tier,a,b){
+  const sec=tier.sec,e=tier.age,vals=tier.values,n=vals.length,mid=0.5*(a+b);
+  let s=0,c=0,bestD=1e9,bestV=TNONE;
+  for(let k=0;k<n;k++){
+    const v=vals[n-1-k],cen=k===0?e*0.5:e+(k-1)*sec+sec*0.5;
+    if(cen>b+sec)break;
+    if(v===TNONE)continue;
+    if(a<=cen&&cen<b){s+=v;c++;}
+    const d=Math.abs(cen-mid);
+    if(d<bestD){bestD=d;bestV=v;}
+  }
+  if(c)return Math.trunc(s/c);
+  if(bestV!==TNONE&&bestD<=sec)return bestV;
+  return TNONE;
+}
+/* Eine Spalte je Bildpunkt (W Spalten, x=0 links=alt), wie columns() in reference.py */
+function tempColumns(tiers,W){
+  const un=TUNITS/W,col=[];
+  for(let x=0;x<W;x++){
+    const uc=((W-1-x)+0.5)*un;let us=0,s=0;
+    while(s<6&&uc>=us+TPX[s]){us+=TPX[s];s++;}
+    const per=(TEDGE[s+1]-TEDGE[s])/TPX[s],ca=TEDGE[s]+(uc-us)*per;
+    const a=Math.max(ca-0.5*un*per,TEDGE[s]),b=Math.min(ca+0.5*un*per,TEDGE[s+1]);
+    col.push(tempAvg(tiers[TTIER[s]],a,b));
+  }
+  return col;
+}
+function tempChart(){
+  const c=$('tc');if(!c)return;
+  const r=devicePixelRatio||1,cw=c.clientWidth,ch=c.clientHeight;if(!cw||!ch)return;
+  c.width=Math.round(cw*r);c.height=Math.round(ch*r);
+  const g=c.getContext('2d'),fs=Math.round(11*r);g.clearRect(0,0,c.width,c.height);
+  g.font=fs+'px sans-serif';g.fillStyle='#8aa';g.strokeStyle='#1d2c3a';g.lineWidth=1;g.textBaseline='alphabetic';
+  const X0=Math.round(44*r),X1=c.width-Math.round(8*r),Y0=Math.round(10*r),Y1=c.height-Math.round(46*r),W=X1-X0;
+  if(W<20)return;
+  if(!TMP.tiers){g.fillText('noch keine Daten',X0+6*r,(Y0+Y1)/2);return;}
+  const dt=Math.max(0,(Date.now()-TMP.at)/1000);        // seit dem Abruf vergangene Zeit
+  const tiers=TMP.tiers.map(t=>({sec:t.sec,age:t.age+dt,values:t.values}));
+  const col=tempColumns(tiers,W);
+  let lo=1e9,hi=-1e9;for(const x of col)if(x!==TNONE){if(x<lo)lo=x;if(x>hi)hi=x;}
+  if(lo>hi){g.fillText('keine Messwerte in diesem Zeitraum',X0+6*r,(Y0+Y1)/2);return;}
+  if(hi-lo<50){const m=(hi+lo)/2;lo=m-25;hi=m+25;}
+  const yy=x=>Y1-(x-lo)/(hi-lo)*(Y1-Y0);
+  // Abschnittsgrenzen: gepunktet und beschriftet (zwei Zeilen im Wechsel, damit nichts uebereinander liegt)
+  const names=['10 min','30 min','1 h','6 h','1 Tag','3 Tage','7 Tage'];let cum=0;
+  g.save();g.setLineDash([2*r,3*r]);
+  for(let i=0;i<7;i++){cum+=TPX[i];const x=Math.round(X1-cum*W/TUNITS)+0.5;
+    g.beginPath();g.moveTo(x,Y0);g.lineTo(x,Y1);g.stroke();}
+  g.restore();
+  g.fillStyle='#8aa';g.textAlign='center';cum=0;
+  for(let i=0;i<7;i++){cum+=TPX[i];const x=X1-cum*W/TUNITS;g.fillText(names[i],Math.max(x,X0),Y1+(15+(i%2)*15)*r);}
+  g.textAlign='right';g.fillText('jetzt',X1,Y1+15*r);
+  g.beginPath();g.moveTo(X0+0.5,Y0);g.lineTo(X0+0.5,Y1+0.5);g.lineTo(X1,Y1+0.5);g.stroke();
+  g.fillText((hi/100).toFixed(1),X0-4*r,Y0+8*r);g.fillText((lo/100).toFixed(1),X0-4*r,Y1);
+  // Kurve: eine Spalte je Bildpunkt, Luecken (keine Daten) unterbrechen die Linie
+  g.strokeStyle='#3ddc97';g.lineWidth=1.6*r;g.beginPath();let pen=false;
+  for(let x=0;x<W;x++){if(col[x]===TNONE){pen=false;continue;}const px=X0+x+0.5,py=yy(col[x]);if(pen)g.lineTo(px,py);else g.moveTo(px,py);pen=true;}
+  g.stroke();
+}
+function tempShow(){
+  const e=$('k-temp');if(!e)return;
+  const c=TMP.cur;
+  const warn=c&&c.over?'<p style="color:#ffb454"><b>Messwert &uuml;ber 43 Grad: kann keine K&ouml;rpertemperatur sein, wird nicht im Verlauf gespeichert.</b></p>':'';
+  if(!c&&!TMP.tiers){e.innerHTML='<p>'+(S.connected||S.demo?'Das Gerät meldet noch keine Temperatur (Sketch älter als V40?).':'Nicht verbunden.')+'</p>';}
+  else if(c&&(!c.present||!c.valid)){e.innerHTML='<p><b>Kein Temperatursensor gefunden.</b> AS6221: SDA an D25, SCL an D26, 3V3, GND prüfen (Strom aus!).</p>'+warn;}
+  else if(c){e.innerHTML='<div style="font-size:34px;font-weight:700">'+tfmt(c.c)+' &deg;C</div>'+warn+'<p>Minimum '+tfmt(c.mn)+' &middot; Maximum '+tfmt(c.mx)+' seit dem Gerätestart &middot; Sensor I&sup2;C 0x'+c.addr.toString(16).toUpperCase()+'</p>';}
+  tempChart();
+}
+function demoTemp(){            // Test-Verlauf: 4 Stufen wie im Szenario "8 Tage" der Referenz, Tagesgang um 33 Grad mit etwas Rauschen
+  const SEC=[10,60,600,3600],CNT=[125,125,150,170],AGE=[5,30,300,1800],now=Date.now()/1000;
+  const truth=t=>33.0+1.5*Math.sin(2*Math.PI*t/86400)+0.3*Math.sin(2*Math.PI*t/900);
+  const tiers=SEC.map((sec,t)=>{
+    const n=CNT[t],vals=new Array(n);
+    for(let i=0;i<n;i++){const k=n-1-i,cen=k===0?AGE[t]*0.5:AGE[t]+(k-1)*sec+sec*0.5;
+      vals[i]=Math.round(truth(now-cen)*100+(Math.random()-.5)*8);}
+    return {sec:sec,age:AGE[t],values:vals};
+  });
+  for(let i=100;i<108;i++)tiers[3].values[i]=TNONE;                        // Luecke zum Testen (Sensor fehlte)
+  TMP.tiers=tiers;TMP.at=Date.now();
+  const all=tiers.flatMap(t=>t.values.filter(x=>x!==TNONE));
+  TMP.cur={present:true,valid:true,over:false,addr:0x48,c:tiers[0].values[CNT[0]-1],mn:Math.min(...all),mx:Math.max(...all)};
+  tempShow();
+}
+$('tload').onclick=()=>{if(S.demo)demoTemp();else tempLoad();};
+setInterval(()=>{if(S.connected&&TMP.chr&&!S.demo)tempLoad();},300000);
+setInterval(tempChart,10000);   // Kurve rutscht mit der Zeit nach links
+window.addEventListener('resize',()=>{if($('k-temp'))tempShow();});
 
 /* ---------- Demo (erzeugt Pakete im selben Format wie das Geraet) ---------- */
 let demoTimer=null,demoSeq=0,demoMode=0,demoPhase=0,demoRR=107,demoBeats=0,demoUp=0,demoRhythm=0,demoN=0;
@@ -1230,22 +1421,22 @@ function demoTick(){
     s.setUint8(0,1|2|(demoMode===1?4:0)|(demoRhythm===11?8:0)|(demoMode<<6));s.setUint16(1,Math.round(demoMode>=1?7680/demoRR*10:600),true);s.setUint32(3,demoBeats,true);
     s.setUint16(7,1280,true);s.setUint32(16,demoUp,true);onStatus(s);}
 }
-function stopDemo(){if(REC.on&&S.demo)recStop();if(demoTimer){clearInterval(demoTimer);demoTimer=null;}S.demo=false;}
+function stopDemo(){TMP.cur=null;TMP.tiers=null;tempShow();if(REC.on&&S.demo)recStop();if(demoTimer){clearInterval(demoTimer);demoTimer=null;}S.demo=false;}
 $('demo').onclick=()=>{
   if(S.demo){stopDemo();refresh();return;}
   if(S.connected)disconnect();
   S.data=[];S.beats=[];S.lost=0;S.pkts=0;S.got=0;S.t0=performance.now();S.stat=null;anReset();demoSeq=0;demoBeats=0;demoPhase=0;
-  demoMode=0;S.mode=0;S.demo=true;demoTimer=setInterval(demoTick,5000/128);refresh();
+  demoMode=0;S.mode=0;S.demo=true;demoTimer=setInterval(demoTick,5000/128);demoTemp();refresh();
 };
 $('copy').onclick=async()=>{
   const s=S.stat,live=S.connected||S.demo;
-  const t=['EKG-App V18 Bericht '+new Date().toLocaleString(),
+  const t=['EKG-App V21 Bericht '+new Date().toLocaleString(),
     'Verbunden: '+S.connected+'  Sketch auf dem Geraet: '+(typeof S.fw==='string'?S.fw:'unbekannt/aelter als V31')+'  Demo: '+S.demo+'  Pakete: '+S.pkts+'  Rate Tablet: '+(S.rate||0).toFixed(1),
     s?('Quelle: '+MODES[s.mode]+'  HF: '+s.hr+'  Schlaege: '+s.bc+'  Rate Geraet: '+s.rate+'  Ueberlaeufe: '+s.ovf+'  Tag: '+s.tag+'  Watchdog: '+s.wd+'  Register: '+s.reg+'  Laufzeit s: '+s.up):'Kein Geraetestatus',
     '--- Ereignisse ---'].concat(LOG).join('\n');
   try{await navigator.clipboard.writeText(t);$('copied').textContent='kopiert';}catch(e){$('copied').textContent='Kopieren nicht möglich';}
   setTimeout(()=>$('copied').textContent='',3000);
 };
-logEv('Seite geladen (V18)');renderRecs();
+logEv('Seite geladen (V21)');renderRecs();
 refresh();
 </script></body></html>

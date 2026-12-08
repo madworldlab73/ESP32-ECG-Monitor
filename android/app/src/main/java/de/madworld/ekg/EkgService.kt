@@ -60,7 +60,9 @@ class EkgService : Service() {
         fun hasBlePermissions(ctx: Context): Boolean {
             return if (Build.VERSION.SDK_INT >= 31) {
                 ContextCompat.checkSelfPermission(ctx, Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED &&
-                    ContextCompat.checkSelfPermission(ctx, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+                    ContextCompat.checkSelfPermission(ctx, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED &&
+                    // ab 0.29 ohne neverForLocation im Manifest: Android liefert Suchergebnisse nur mit Standort-Berechtigung
+                    ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
             } else {
                 ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
             }
@@ -205,6 +207,13 @@ class EkgService : Service() {
         override fun run() {
             Ekg.tickUi()
             main.postDelayed(this, 100)
+        }
+    }
+    // Temperatur-Verlauf (ab V40): 1,5 s nach dem Verbinden anfordern, danach alle 5 Minuten
+    private val tickerTemp: Runnable = object : Runnable {
+        override fun run() {
+            if (gatt != null && ctrlChr != null) TempData.requestHistory()
+            main.postDelayed(this, 300000)
         }
     }
     private val tickerAlarm: Runnable = object : Runnable {
@@ -400,6 +409,7 @@ class EkgService : Service() {
     private fun connectTo(d: BluetoothDevice) {
         closeGatt()
         Ekg.resetSession()
+        TempData.reset()
         Ekg.devName = d.name ?: "MadWorld-EKG"
         Ekg.setConn("verbinde mit " + Ekg.devName + " ...")
         gatt = d.connectGatt(this, false, gattCb, BluetoothDevice.TRANSPORT_LE)
@@ -412,6 +422,7 @@ class EkgService : Service() {
         ops.clear()
         busy = false
         main.removeCallbacks(opTimeout)
+        main.removeCallbacks(tickerTemp)
         ctrlChr = null
         logChr = null
         timeChr = null
@@ -539,6 +550,14 @@ class EkgService : Service() {
         if (tm != null) enqueue { readChr(g, tm) }
         val st = svc.getCharacteristic(Proto.chr(Proto.STATUS))
         if (st != null) enqueue { readChr(g, st) }
+        val tp = svc.getCharacteristic(Proto.chr(Proto.TEMP))   // V40: Temperatur (fehlt bei aelterem Sketch: dann nichts tun)
+        TempData.has.value = tp != null
+        if (tp != null) {
+            enqueue { enableNotify(g, tp) }
+            enqueue { readChr(g, tp) }
+            main.removeCallbacks(tickerTemp)
+            main.postDelayed(tickerTemp, 1500)
+        }
         Ekg.connected = true
         main.removeCallbacks(connectTimeout)
         Ekg.setConn("verbunden mit " + Ekg.devName)
@@ -561,6 +580,7 @@ class EkgService : Service() {
             Proto.chr(Proto.EVD) -> Ekg.onEvtData(v)
             Proto.chr(Proto.TIME) -> if (fromRead) { Ekg.onDevTime(v); sendPhoneTime() }
             Proto.chr(Proto.LOG) -> if (fromRead) Ekg.onLogMeta(v) else Ekg.onLogData(v)
+            Proto.chr(Proto.TEMP) -> TempData.onPacket(v)
         }
     }
 

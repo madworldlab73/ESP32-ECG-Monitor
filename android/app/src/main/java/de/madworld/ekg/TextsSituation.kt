@@ -1,0 +1,92 @@
+// MadWorld EKG (Android) - Textdatenbank, Teil 3: Karte "Kontext" (Ort und Aktivitaet). Schluessel = deutscher Originaltext, siehe Lang.kt.
+// Hinweis: Die Uebersetzungen sind von der KI geschrieben und noch nicht von Muttersprachlern oder Fachleuten geprueft.
+package de.madworld.ekg
+
+object TextsSituation {
+    private fun e(de: String, en: String, fr: String, es: String): Pair<String, Map<String, String>> =
+        de to mapOf("en" to en, "fr" to fr, "es" to es)
+
+    val table: Map<String, Map<String, String>> = mapOf(
+        e("KONTEXT (Schätzung, Ort und Aktivität)", "CONTEXT (estimate, place and activity)", "CONTEXTE (estimation, lieu et activité)", "CONTEXTO (estimación, lugar y actividad)"),
+        e("Kontext-Erkennung", "Context detection", "Détection du contexte", "Detección de contexto"),
+        e("Aus. Die App kann aus WLAN, Bluetooth-Umgebung, GPS und Handy-Bewegung vorschlagen, wo du bist und was das Handy zeigt, und lernt aus deinen Bestätigungen. Zum Einschalten werden Berechtigungen (Standort, Bluetooth-Suche, Aktivitätserkennung) angefragt.",
+            "Off. From Wi-Fi, Bluetooth surroundings, GPS and phone movement the app can suggest where you are and what the phone shows, and it learns from your confirmations. Switching on asks for permissions (location, Bluetooth scan, activity recognition).",
+            "Désactivé. À partir du Wi-Fi, de l'environnement Bluetooth, du GPS et des mouvements du téléphone, l'appli peut suggérer où vous êtes et ce que montre le téléphone, et elle apprend de vos confirmations. L'activation demande des autorisations (position, recherche Bluetooth, reconnaissance d'activité).",
+            "Apagado. Con Wi-Fi, entorno Bluetooth, GPS y movimiento del teléfono la app puede sugerir dónde estás y qué muestra el teléfono, y aprende de tus confirmaciones. Al activarla se piden permisos (ubicación, búsqueda Bluetooth, reconocimiento de actividad)."),
+        e("Ort: {0}", "Place: {0}", "Lieu : {0}", "Lugar: {0}"),
+        e("Aktivität: {0}", "Activity: {0}", "Activité : {0}", "Actividad: {0}"),
+        e("Ort", "Place", "Lieu", "Lugar"),
+        e("Aktivität", "Activity", "Activité", "Actividad"),
+        e("Sicherheit: {0} ({1} %)", "Confidence: {0} ({1} %)", "Fiabilité : {0} ({1} %)", "Confianza: {0} ({1} %)"),
+        e("unsicher", "uncertain", "incertain", "incierto"),
+        e("mittel", "medium", "moyen", "medio"),
+        e("ziemlich sicher", "fairly confident", "assez fiable", "bastante seguro"),
+        e("sicher", "confident", "fiable", "seguro"),
+        e("Unbekannt: zu wenig oder zu unsichere Hinweise", "Unknown: too few or too uncertain clues", "Inconnu : indices trop rares ou trop incertains", "Desconocido: pocos indicios o demasiado inciertos"),
+        e("Die Art des Fahrzeugs (Auto, Bus, Zug) wird nicht geschätzt.", "The type of vehicle (car, bus, train) is not estimated.", "Le type de véhicule (voiture, bus, train) n'est pas estimé.", "El tipo de vehículo (coche, autobús, tren) no se estima."),
+        e("Quellen: {0}", "Sources: {0}", "Sources : {0}", "Fuentes: {0}"),
+        e("Fehlt: {0}", "Missing: {0}", "Manque : {0}", "Falta: {0}"),
+        e("vom Nutzer bestätigt", "confirmed by the user", "confirmé par l'utilisateur", "confirmado por el usuario"),
+        e("keine", "none", "aucune", "ninguna"),
+        e("WLAN", "Wi-Fi", "Wi-Fi", "Wi-Fi"),
+        e("BLE", "BLE", "BLE", "BLE"),
+        e("GPS", "GPS", "GPS", "GPS"),
+        e("Beschleunigung", "Acceleration", "Accélération", "Aceleración"),
+        e("Schritte", "Steps", "Pas", "Pasos"),
+        // Fehlt-Meldungen
+        e("EKG-Dienst läuft nicht: keine Bewegungsdaten", "ECG service not running: no movement data", "Le service ECG ne tourne pas : pas de données de mouvement", "El servicio ECG no está activo: sin datos de movimiento"),
+        e("Beschleunigungssensor liefert keine Daten", "Accelerometer delivers no data", "L'accéléromètre ne fournit pas de données", "El acelerómetro no entrega datos"),
+        e("Standort-Berechtigung fehlt: kein WLAN-Scan, kein GPS", "Location permission missing: no Wi-Fi scan, no GPS", "Autorisation de position manquante : ni scan Wi-Fi ni GPS", "Falta el permiso de ubicación: sin escaneo Wi-Fi ni GPS"),
+        e("Standortdienst im Handy ist aus", "Location service on the phone is off", "Le service de localisation du téléphone est désactivé", "El servicio de ubicación del teléfono está apagado"),
+        e("WLAN-Scan und GPS nur bei sichtbarer App", "Wi-Fi scan and GPS only while the app is visible", "Scan Wi-Fi et GPS seulement quand l'appli est visible", "Escaneo Wi-Fi y GPS solo con la app visible"),
+        e("WLAN-Scan nicht möglich oder gedrosselt", "Wi-Fi scan not possible or throttled", "Scan Wi-Fi impossible ou limité", "Escaneo Wi-Fi no posible o limitado"),
+        e("GPS ist aus", "GPS is off", "Le GPS est désactivé", "El GPS está apagado"),
+        e("Bluetooth-Scan-Berechtigung fehlt", "Bluetooth scan permission missing", "Autorisation de scan Bluetooth manquante", "Falta el permiso de escaneo Bluetooth"),
+        e("BLE-Umgebung nur bei verbundenem EKG-Gerät", "BLE surroundings only while the ECG device is connected", "Environnement BLE seulement avec l'appareil ECG connecté", "Entorno BLE solo con el dispositivo ECG conectado"),
+        e("Schrittzähler nicht erlaubt (Aktivitätserkennung)", "Step counter not allowed (activity recognition)", "Compteur de pas non autorisé (reconnaissance d'activité)", "Contador de pasos no permitido (reconocimiento de actividad)"),
+        e("Kein Schrittzähler im Handy", "No step counter in the phone", "Pas de compteur de pas dans le téléphone", "El teléfono no tiene contador de pasos"),
+        e("Nichts zu bestätigen (Ort und Aktivität unbekannt): bitte „Korrigieren“ benutzen.", "Nothing to confirm (place and activity unknown): please use \"Correct\".", "Rien à confirmer (lieu et activité inconnus) : veuillez utiliser « Corriger ».", "Nada que confirmar (lugar y actividad desconocidos): use «Corregir»."),
+        e("Noch keine Kontextwerte aufgezeichnet.", "No context values recorded yet.", "Aucune valeur de contexte enregistrée pour le moment.", "Todavía no hay valores de contexto registrados."),
+        e("Speichern des Kontext-Verlaufs fehlgeschlagen.", "Saving the context history failed.", "L'enregistrement de l'historique du contexte a échoué.", "Falló el guardado del historial de contexto."),
+        // Knoepfe und Dialoge
+        e("Bestätigen", "Confirm", "Confirmer", "Confirmar"),
+        e("Korrigieren", "Correct", "Corriger", "Corregir"),
+        e("Eigene Bezeichnung", "Own label", "Libellé personnel", "Etiqueta propia"),
+        e("Übernehmen", "Apply", "Appliquer", "Aplicar"),
+        e("Kontext-Verlauf als Datei speichern", "Save context history as file", "Enregistrer l'historique du contexte dans un fichier", "Guardar el historial de contexto como archivo"),
+        e("Trefferquote: noch keine Bestätigungen.", "Hit rate: no confirmations yet.", "Taux de réussite : pas encore de confirmations.", "Tasa de aciertos: aún sin confirmaciones."),
+        e("Trefferquote (Vorschlag = bestätigt): Ort {0} von {1} ({2} mal Unbekannt), Aktivität {3} von {4} ({5} mal Unbekannt)",
+            "Hit rate (suggestion = confirmed): place {0} of {1} ({2} times unknown), activity {3} of {4} ({5} times unknown)",
+            "Taux de réussite (suggestion = confirmé) : lieu {0} sur {1} ({2} fois inconnu), activité {3} sur {4} ({5} fois inconnu)",
+            "Tasa de aciertos (sugerencia = confirmado): lugar {0} de {1} ({2} veces desconocido), actividad {3} de {4} ({5} veces desconocido)"),
+        e("Lernbeispiele: {0} · Kontextwerte in der Zeitleiste: {1}", "Learning examples: {0} · context values in the timeline: {1}", "Exemples d'apprentissage : {0} · valeurs de contexte dans la chronologie : {1}", "Ejemplos de aprendizaje: {0} · valores de contexto en la línea de tiempo: {1}"),
+        e("Vorschläge sind Schätzungen aus Handy-Sensoren und deinen Bestätigungen, keine Diagnose, kein Medizinprodukt. Der Kontext sagt nichts über die Qualität des EKG-Signals; die wird getrennt aus dem Signal selbst bestimmt. GPS-Bewegung heißt nicht körperliche Anstrengung. WLAN-Scan und GPS laufen nur bei sichtbarer App.",
+            "Suggestions are estimates from phone sensors and your confirmations, not a diagnosis, not a medical device. The context says nothing about the quality of the ECG signal; that is determined separately from the signal itself. GPS movement does not mean physical exertion. Wi-Fi scan and GPS only run while the app is visible.",
+            "Les suggestions sont des estimations issues des capteurs du téléphone et de vos confirmations, pas un diagnostic, pas un dispositif médical. Le contexte ne dit rien de la qualité du signal ECG, celle-ci est déterminée séparément à partir du signal lui-même. Un déplacement GPS n'est pas un effort physique. Le scan Wi-Fi et le GPS ne fonctionnent que lorsque l'appli est visible.",
+            "Las sugerencias son estimaciones de los sensores del teléfono y de tus confirmaciones, no un diagnóstico, no un producto sanitario. El contexto no dice nada sobre la calidad de la señal ECG; esta se determina por separado a partir de la propia señal. El movimiento GPS no significa esfuerzo físico. El escaneo Wi-Fi y el GPS solo funcionan con la app visible."),
+        e("Kontext-Erkennung einschalten?", "Switch on context detection?", "Activer la détection du contexte ?", "¿Activar la detección de contexto?"),
+        e("Die App fragt: Standort (WLAN-Scan und grobes GPS, nur bei sichtbarer App), Bluetooth-Suche (kurze Fenster für die Umgebung, Adressen nur als Hash) und Aktivitätserkennung (Schrittzähler). Es wird kein Hintergrund-Standort genutzt und nichts hochgeladen; alles bleibt auf dem Handy. Lehnst du etwas ab, arbeitet die Erkennung mit dem Rest.",
+            "The app asks for: location (Wi-Fi scan and coarse GPS, only while the app is visible), Bluetooth scan (short windows for the surroundings, addresses only as hashes) and activity recognition (step counter). No background location is used and nothing is uploaded; everything stays on the phone. If you refuse something, detection works with the rest.",
+            "L'appli demande : la position (scan Wi-Fi et GPS approximatif, seulement quand l'appli est visible), la recherche Bluetooth (courtes fenêtres pour l'environnement, adresses uniquement sous forme de hachage) et la reconnaissance d'activité (compteur de pas). Aucune position en arrière-plan n'est utilisée et rien n'est envoyé ; tout reste sur le téléphone. Si vous refusez quelque chose, la détection fonctionne avec le reste.",
+            "La app solicita: ubicación (escaneo Wi-Fi y GPS aproximado, solo con la app visible), búsqueda Bluetooth (ventanas cortas para el entorno, direcciones solo como hash) y reconocimiento de actividad (contador de pasos). No se usa ubicación en segundo plano y no se sube nada; todo queda en el teléfono. Si rechazas algo, la detección funciona con el resto."),
+        e("Berechtigungen anfragen und einschalten", "Request permissions and switch on", "Demander les autorisations et activer", "Pedir permisos y activar"),
+        e("Eigener Ort (leer = Ort aus dem Vorschlag behalten)", "Own place (empty = keep the suggested place)", "Lieu personnel (vide = garder le lieu suggéré)", "Lugar propio (vacío = mantener el lugar sugerido)"),
+        e("Eigene Aktivität (leer = Aktivität aus dem Vorschlag behalten)", "Own activity (empty = keep the suggested activity)", "Activité personnelle (vide = garder l'activité suggérée)", "Actividad propia (vacío = mantener la actividad sugerida)"),
+        // Orte
+        e("Unbekannt", "Unknown", "Inconnu", "Desconocido"),
+        e("am Computer", "at the computer", "devant l'ordinateur", "en el ordenador"),
+        e("auf der Couch", "on the couch", "sur le canapé", "en el sofá"),
+        e("im Bett", "in bed", "au lit", "en la cama"),
+        e("im Fahrzeug (Art unklar)", "in a vehicle (type unclear)", "dans un véhicule (type incertain)", "en un vehículo (tipo incierto)"),
+        e("unterwegs/draußen", "on the move/outdoors", "en déplacement/dehors", "de camino/al aire libre"),
+        // Aktivitaeten
+        e("ruhig/sitzend", "calm/sitting", "calme/assis", "tranquilo/sentado"),
+        e("liegend", "lying", "allongé", "tumbado"),
+        e("gehend", "walking", "en marchant", "caminando"),
+        e("Handy bewegt/getragen", "phone moved/carried", "téléphone déplacé/porté", "teléfono movido/llevado"),
+        e("Handy abgelegt - Körperaktivität unbekannt", "phone put down - body activity unknown", "téléphone posé - activité physique inconnue", "teléfono dejado - actividad corporal desconocida"),
+        // Kurztext in Alarm- und Ereigniszeilen
+        e("Kontext: Unbekannt", "Context: unknown", "Contexte : inconnu", "Contexto: desconocido"),
+        e("Sicherheit Ort/Aktivität: {0}/{1} %", "Confidence place/activity: {0}/{1} %", "Fiabilité lieu/activité : {0}/{1} %", "Confianza lugar/actividad: {0}/{1} %")
+    )
+}

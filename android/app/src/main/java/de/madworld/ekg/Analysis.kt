@@ -39,6 +39,7 @@ class Ana(val n: Int, val rejected: Int) {
     var dev = 0
     var devFrac = 0.0
     var pauses = 0
+    var maxMs = 0.0
     var prem = 0
     var nrmssd = 0.0
     var ch = 0.0
@@ -71,6 +72,7 @@ fun analyze(ms: List<Double>, rejected: Int): Ana? {
     a.dev = ms.count { abs(it - med) > 0.2 * med }
     a.devFrac = a.dev.toDouble() / n
     a.pauses = ms.count { it >= 2000 }
+    a.maxMs = ms.maxOrNull() ?: 0.0
     var prem = 0
     var i = 0
     while (i + 1 < n) {
@@ -133,25 +135,30 @@ fun judge(a: Ana, alarm: Boolean): Verdict {
         r.add(Reason(l, t))
         if (l > lvl) lvl = l
     }
+    // Jeder Grund nennt Messwert UND Grenzwert (wie Web-App V19).
     val hr = f0(a.hr)
-    if (a.hr < 40) add(2, "Herzfrequenz sehr niedrig ($hr/min)")
-    else if (a.hr < 50) add(1, "Herzfrequenz niedrig ($hr/min)")
-    else if (a.hr <= 100) r.add(Reason(0, "Herzfrequenz im Ruhebereich 50 bis 100 ($hr/min)"))
-    else if (a.hr <= 120) add(1, "Herzfrequenz erhöht ($hr/min)")
-    else add(2, "Herzfrequenz sehr hoch ($hr/min)")
-    if (a.pauses > 0) add(2, "${a.pauses} Pause(n) von 2 s oder länger")
-    if (a.devFrac > 0.30 || a.cv > 0.25)
-        add(2, "stark unregelmäßiger Rhythmus (${a.dev} von ${a.n} Abständen weichen über 20 % ab)")
+    fun pc(x: Double) = f0(x * 100)
+    if (a.hr < 40) add(2, "Herzfrequenz sehr niedrig: $hr/min, Grenze unter 40/min")
+    else if (a.hr < 50) add(1, "Herzfrequenz niedrig: $hr/min, Grenze unter 50/min")
+    else if (a.hr <= 100) r.add(Reason(0, "Herzfrequenz im Ruhebereich 50 bis 100: $hr/min"))
+    else if (a.hr <= 120) add(1, "Herzfrequenz erhöht: $hr/min, Grenze über 100/min")
+    else add(2, "Herzfrequenz sehr hoch: $hr/min, Grenze über 120/min")
+    if (a.pauses > 0) add(2, "${a.pauses} Pause(n) von 2 s oder länger (längster Abstand ${f0(a.maxMs)} ms, Grenze 2000 ms)")
+    val sev = ArrayList<String>()
+    if (a.devFrac > 0.30) sev.add("${a.dev} von ${a.n} Abständen (${pc(a.devFrac)} %) weichen über 20 % vom Median ab, Grenze über 30 %")
+    if (a.cv > 0.25) sev.add("Streuung der Abstände (SDNN/Mittelwert) ${pc(a.cv)} %, Grenze über 25 %")
+    if (sev.isNotEmpty()) add(2, "stark unregelmäßiger Rhythmus: " + sev.joinToString("; "))
     else if (a.devFrac > 0.12 && a.dev >= 3)
-        add(1, "unregelmäßiger Rhythmus (${a.dev} von ${a.n} Abständen weichen über 20 % ab)")
-    else if (a.prem == 0) r.add(Reason(0, "Rhythmus gleichmäßig"))
+        add(1, "unregelmäßiger Rhythmus: ${a.dev} von ${a.n} Abständen (${pc(a.devFrac)} %) weichen über 20 % vom Median ab, Grenze über 12 % und mindestens 3 Abstände")
+    else if (a.prem == 0) r.add(Reason(0, "Rhythmus gleichmäßig: ${a.dev} von ${a.n} Abständen weichen über 20 % vom Median ab (Grenze über 12 %)"))
     if (a.prem >= 6)
-        add(2, "${a.prem} vorzeitige Schläge mit Pause in dieser Minute (Extrasystolen-Muster, häufig): bitte ärztlich abklären lassen")
+        add(2, "${a.prem} vorzeitige Schläge mit Pause in dieser Minute (Grenze für häufig: ab 6, Extrasystolen-Muster): bitte ärztlich abklären lassen")
     else if (a.prem > 0)
-        add(1, "${a.prem} vorzeitige(r) Schlag/Schläge mit anschließender Pause (Extrasystolen-Muster). Einzelne sind häufig und oft harmlos; bei Beschwerden oder Häufung ärztlich abklären")
-    if (a.af) add(1, "unregelmäßig-unregelmäßiger Rhythmus (Muster wie bei Vorhofflimmern, nur ein Verdacht): bitte ärztlich abklären lassen")
-    if (a.big) add(1, "Wechselfolge kurz-lang-kurz-lang (Bigeminus-Muster, zum Beispiel jeder zweite Schlag vorzeitig): bitte ärztlich abklären lassen")
-    if (a.rejected > 0.2 * (a.n + a.rejected)) add(1, "viele verworfene Intervalle (${a.rejected}): Erkennung unsicher")
+        add(1, "${a.prem} vorzeitige(r) Schlag/Schläge mit anschließender Pause (Abstand unter 85 % des Medians, danach über 115 %, Grenze für häufig: ab 6). Einzelne sind häufig und oft harmlos, bei Beschwerden oder Häufung ärztlich abklären")
+    if (a.af) add(1, "unregelmäßig-unregelmäßiger Rhythmus (Muster wie bei Vorhofflimmern, nur ein Verdacht): normierte RMSSD ${pc(a.nrmssd)} % (Grenze über 10 %), Abstandssprünge über 10 % bei ${pc(a.ch)} % der Schläge (Grenze über 50 %): bitte ärztlich abklären lassen")
+    if (a.big) add(1, "Wechselfolge kurz-lang-kurz-lang (Bigeminus-Muster, zum Beispiel jeder zweite Schlag vorzeitig, längste Wechselfolge ${a.alt}, Grenze ab 8): bitte ärztlich abklären lassen")
+    if (a.rejected > 0.2 * (a.n + a.rejected))
+        add(1, "viele verworfene Intervalle: ${a.rejected} von ${a.n + a.rejected} (${pc(a.rejected.toDouble() / (a.n + a.rejected))} %, Grenze über 20 %): Erkennung unsicher")
     if (alarm) add(2, "Signal gestört (Elektrode ab, übersteuert oder kein Herzschlag): Auswertung unzuverlässig")
     return Verdict(lvl, r)
 }

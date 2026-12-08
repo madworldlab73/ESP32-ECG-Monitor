@@ -67,7 +67,7 @@ Geplante Funktionen:
 
 ## Projektdateien
 
-- `firmware/` – Arduino-Programme und Testversionen; aktueller Stand: `firmware/MadWorldLab73_V38/`
+- `firmware/` – Arduino-Programme und Testversionen; aktueller Stand: `firmware/MadWorldLab73_V41/`
 - `android/` – Android-App (Kotlin, Android Studio), [📘 README](android/README.md) mit Funktionen, Installation und Prüfsumme; fertige APK in `android/releases/`
 - `docs/` – Web-App zum Ausprobieren im Browser ohne Installation, [📘 README](docs/README.md)
 - `hardware/Verkabelung_DE.md` – Verkabelung und Pinbelegung

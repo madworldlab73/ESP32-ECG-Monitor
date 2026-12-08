@@ -1,4 +1,4 @@
-// MadWorld EKG (Android) - Bluetooth-Protokoll des ESP32-Sketchs (passend zu Sketch V35)
+// MadWorld EKG (Android) - Bluetooth-Protokoll des ESP32-Sketchs (passend zu Sketch V41)
 // Alle Pakete sind hoechstens 20 Byte (Standard-MTU 23).
 package de.madworld.ekg
 
@@ -20,10 +20,12 @@ object Proto {
     const val TIME = 10    // ab V36: Lesen 11 Byte (Zeit, Zustand, Zeit vor Neustart, Neustarts), Schreiben 4 Byte Unix-Sekunden
     const val LOG = 9      // Lesen: 20 Byte Stand; Melden: Rhythmus-Protokoll (Art 0 Daten, 1 Marker, 2 Ende); STEUER 6 = senden ab Offset, 7 = abbrechen
 
-    const val EXPECT_FW = "V36"
+    const val TEMP = 11    // ab V40: Temperatur (AS6221). Lesen/Melden 8 Byte aktuell; Flags Bit 2 = unplausibel; Verlauf per STEUER 8, ab V41 gestuft (Pakete 0x13 Kopf, 0x14 Daten, 0x12 Ende)
+
+    const val EXPECT_FW = "V41"
     // Versionszaehlung: 0.01 = erster lauffaehiger Stand, dann hochzaehlen. 1.0 erst, wenn die App ausgereift ist.
     // Verlauf siehe VERSIONEN_Android-App.txt. Gleiche Nummer steht in app/build.gradle.kts (versionName).
-    const val APP_VERSION = "Android-App 0.27"
+    const val APP_VERSION = "Android-App 0.32"
 }
 
 fun ByteArray.u8(i: Int): Int = this[i].toInt() and 0xFF

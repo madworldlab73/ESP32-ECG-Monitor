@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" font-family="Arial, Helvetica, sans-serif">
+<rect width="1200" height="800" fill="#fff"/>
+<text x="30" y="38" font-size="24" font-weight="bold" fill="#111">AS6221 temperature sensor on the ESP32 (solder the cable directly)</text>
+<text x="30" y="62" font-size="13" fill="#555">ProtoCentral AS6221 Wearable Body Temperature Sensor (PC-MED-0441), I²C. Shares the bus with the display.</text>
+<ellipse cx="90" cy="290" rx="42" ry="34" fill="#4a5568" stroke="#1a202c" stroke-width="3"/>
+<text x="90" y="350" font-size="13" fill="#333" text-anchor="middle">sensor (dome)</text>
+<line x1="130" y1="290" x2="250" y2="290" stroke="#8d8f8a" stroke-width="12" stroke-linecap="round"/>
+<text x="190" y="270" font-size="13" fill="#333" text-anchor="middle">cable</text>
+<line x1="252" y1="262" x2="252" y2="356" stroke="#c00" stroke-width="3" stroke-dasharray="5 4"/>
+<text x="252" y="372" font-size="12" fill="#c00" text-anchor="middle">white plug: cut off</text>
+<path d="M258 290 C300 290 310 150 360 150" fill="none" stroke="#111" stroke-width="6"/>
+<line x1="360" y1="150" x2="820" y2="150" stroke="#111" stroke-width="6"/>
+<text x="372" y="140" font-size="14" font-weight="bold" fill="#111">black = GND (ground)</text>
+<circle cx="830" cy="150" r="9" fill="#d4af37" stroke="#7a6100" stroke-width="2"/>
+<text x="850" y="155" font-size="14" fill="#111">GND, right pin row</text>
+<path d="M258 290 C300 290 310 230 360 230" fill="none" stroke="#d62828" stroke-width="6"/>
+<line x1="360" y1="230" x2="820" y2="230" stroke="#d62828" stroke-width="6"/>
+<text x="372" y="220" font-size="14" font-weight="bold" fill="#111">red = 3.3 V</text>
+<circle cx="830" cy="230" r="9" fill="#d4af37" stroke="#7a6100" stroke-width="2"/>
+<text x="850" y="235" font-size="14" fill="#111">3V3 (shared with the display)</text>
+<path d="M258 290 C300 290 310 310 360 310" fill="none" stroke="#1f5fd6" stroke-width="6"/>
+<line x1="360" y1="310" x2="820" y2="310" stroke="#1f5fd6" stroke-width="6"/>
+<text x="372" y="300" font-size="14" font-weight="bold" fill="#111">blue = SDA (data)</text>
+<circle cx="830" cy="310" r="9" fill="#d4af37" stroke="#7a6100" stroke-width="2"/>
+<text x="850" y="315" font-size="14" fill="#111">D25 = GPIO 25</text>
+<path d="M258 290 C300 290 310 390 360 390" fill="none" stroke="#f2c200" stroke-width="6"/>
+<line x1="360" y1="390" x2="820" y2="390" stroke="#f2c200" stroke-width="6"/>
+<text x="372" y="380" font-size="14" font-weight="bold" fill="#111">yellow = SCL (clock)</text>
+<circle cx="830" cy="390" r="9" fill="#d4af37" stroke="#7a6100" stroke-width="2"/>
+<text x="850" y="395" font-size="14" fill="#111">D26 = GPIO 26</text>
+<rect x="820" y="100" width="360" height="350" rx="12" fill="none" stroke="#333" stroke-width="3"/>
+<text x="1000" y="122" font-size="13" font-weight="bold" fill="#333" text-anchor="middle">ESP32 DevKit (same pins as the display)</text>
+<text x="30" y="500" font-size="18" font-weight="bold" fill="#111">How to proceed</text>
+<text x="30" y="528" font-size="14" fill="#222">1. Cut off the white 4-pin plug. The end with the sensor dome stays untouched.</text>
+<text x="30" y="552" font-size="14" fill="#222">2. Remove about 15 mm of the outer jacket, strip each wire 3 mm and tin it.</text>
+<text x="30" y="576" font-size="14" fill="#222">3. Solder each wire to a jumper cable, heat-shrink every joint, finally one tube over all four.</text>
+<text x="30" y="600" font-size="14" fill="#222">4. Before switching on: compare the colours with the picture, no bare spot may touch another.</text>
+<text x="30" y="624" font-size="14" fill="#222">5. After switching on, the sensor should appear on the I²C bus at address 0x48 (datasheet value, not yet checked on the device).</text>
+<rect x="30" y="665" width="1140" height="30" rx="5" fill="#fde8e8" stroke="#a31d1d"/>
+<text x="42" y="685" font-size="14" font-weight="bold" fill="#a31d1d">Colours follow the Qwiic standard (black GND, red 3.3 V, blue SDA, yellow SCL). NOT confirmed for this exact sensor.</text>
+<rect x="30" y="705" width="1140" height="30" rx="5" fill="#fde8e8" stroke="#a31d1d"/>
+<text x="42" y="725" font-size="14" font-weight="bold" fill="#a31d1d">Swapped plus/minus can destroy the sensor. Do not use D21/D22 (D21 is connected to D19 = MISO).</text>
+<rect x="30" y="745" width="1140" height="30" rx="5" fill="#fde8e8" stroke="#a31d1d"/>
+<text x="42" y="765" font-size="14" font-weight="bold" fill="#a31d1d">Never connect to a person while USB is plugged into a PC! Not a medical device, no diagnosis.</text>
+</svg>

@@ -212,6 +212,9 @@ object Ekg {
     var techText = ""
     var rrRows: List<RrRow> = emptyList()
     var overlay: Overlay? = null
+    var ovAccepted = 0                // Schlaege, die in die Ueberlagerung aufgenommen wurden
+    var ovDetected = 0                // erkannte Schlaege insgesamt
+    var ovWhy = ""                    // warum erkannte Schlaege nicht gewertet wurden
     var rrSummary = ""
 
     // ---------- Alarm ----------
@@ -232,11 +235,42 @@ object Ekg {
 
     fun sample(seq: Long): Int = ring[(seq % KEEP).toInt()]
 
+    // Schlagmarken auf die R-Spitze setzen (wie Web-App V19): Maximum der Rohkurve (Abweichung von der Grundlinie) in +-12 Abtastwerten
+    private const val SNAP_W = 12
+    private val snapCache = HashMap<Long, Long>()
+
+    /** Position der Spitze zum erkannten Schlag b (seq). Das Ergebnis wird gemerkt, sobald +-12 Abtastwerte vorliegen, damit die Marke nicht wandert. */
+    fun snapBeat(b: Long): Long {
+        snapCache[b]?.let { if (it >= first && it < head && abs(it - b) <= SNAP_W) return it }
+        val a = max(first, b - 38)
+        val z = min(head, b + 65)
+        if (z - a < 3 || b < first || b >= head) return b
+        val base = medianArr(DoubleArray((z - a).toInt()) { sample(a + it).toDouble() })
+        var q = b
+        var bv = -1.0
+        var k = max(first, b - SNAP_W)
+        val kEnd = min(head - 1, b + SNAP_W)
+        while (k <= kEnd) {
+            val v = abs(sample(k).toDouble() - base)
+            if (v > bv) {
+                bv = v
+                q = k
+            }
+            k++
+        }
+        if (b + SNAP_W < head) {
+            if (snapCache.size > 300) snapCache.keys.removeAll { it < first }
+            snapCache[b] = q
+        }
+        return q
+    }
+
     fun hhmmss(): String = SimpleDateFormat("HH:mm:ss", Locale.GERMANY).format(Date())
 
     fun log(t: String) {
         logLines.add(0, hhmmss() + "  " + t)
         while (logLines.size > 80) logLines.removeAt(logLines.size - 1)
+        if (rec.on) edf?.annot(now(), t)
         if (rec.on && rec.ev.size < 300) rec.ev.add("+" + f1((now() - rec.t0) / 1000.0) + " s  " + t)
     }
 
@@ -256,6 +290,7 @@ object Ekg {
         first = 0
         lost = 0
         beats.clear()
+        snapCache.clear()
         sq.clear()
         anReset()
         fw = null
@@ -314,7 +349,7 @@ object Ekg {
                 var s = head
                 while (s < seq) {
                     ring[(s % KEEP).toInt()] = last
-                    if (rec.on) rec.s.add(last)
+                    if (rec.on) { rec.s.add(last); edf?.add(last) }
                     s++
                 }
                 head = seq
@@ -323,7 +358,7 @@ object Ekg {
         for (v in vals) {
             ring[(head % KEEP).toInt()] = v
             head++
-            if (rec.on) rec.s.add(v)
+            if (rec.on) { rec.s.add(v); edf?.add(v) }
         }
         if (head - KEEP > first) first = head - KEEP
         while (beats.isNotEmpty() && beats[0] < first) beats.removeAt(0)
@@ -583,6 +618,9 @@ object Ekg {
 
     /** Bis zu 40 Schlaege der letzten 60 s, an der R-Zacke ausgerichtet (0,3 s davor, 0,5 s danach). */
     private fun computeOverlay() {
+        ovAccepted = 0
+        ovDetected = 0
+        ovWhy = ""
         if (!connected || !haveData) {
             overlay = null
             return
@@ -593,10 +631,12 @@ object Ekg {
         val all = beats.sorted()
         val waves = ArrayList<DoubleArray>()
         val rrPrev = ArrayList<Double>()
+        var nEdge = 0
+        var nBad = 0
         for (k in all.indices) {
             val p = all[k]
-            if (p - first < pre + 10 || p + post + 10 >= head) continue
-            if (sq[p / FS] == 2) continue
+            if (p - first < pre + 10 || p + post + 10 >= head) { nEdge++; continue }
+            if (sq[p / FS] == 2) { nBad++; continue }
             val seg = DoubleArray(len) { sample(p - pre + it).toDouble() }
             val b0 = medianArr(seg)
             var q = p
@@ -617,6 +657,9 @@ object Ekg {
         }
         val use = if (waves.size > 40) waves.subList(waves.size - 40, waves.size) else waves
         val rrUse = if (rrPrev.size > 40) rrPrev.subList(rrPrev.size - 40, rrPrev.size) else rrPrev
+        ovAccepted = waves.size
+        ovDetected = all.size
+        ovWhy = "$nEdge am Rand des Zeitfensters, $nBad in gestörten Sekunden"
         if (use.size < 5) {
             overlay = null
             return
@@ -711,7 +754,8 @@ object Ekg {
         if (!alarmActive && t - alarmPend >= need) {
             alarmActive = true
             alarmAckUntil = if (nightOn) Long.MAX_VALUE else 0
-            alarmLogAdd((if (TestSource.active) "TEST: " else "") + txt + (if (motionLvl >= 0) " [" + MotionLvl.name(motionLvl) + "]" else ""))
+            alarmLogAdd((if (TestSource.active) "TEST: " else "") + txt + (if (motionLvl >= 0) " [" + MotionLvl.name(motionLvl) + "]" else "") +
+                (Situation.shortText()?.let { " [$it]" } ?: ""))
             log((if (nightOn) "ALARM (Nachtruhe, still): " else "ALARM: ") + txt)
             if (!nightOn) alarmHook?.start(txt + "\n" + detFor(txt))
         }
@@ -1104,6 +1148,11 @@ object Ekg {
             for (b in mhist.bins) sb.append("BEW,").append(isoUtc(b.t)).append(',').append(f1(b.acc.toDouble())).append(',')
                 .append(f1(b.gyro.toDouble())).append(',').append(f0(b.hr.toDouble())).append(',').append(b.lvl).append(',').append(b.flags).append('\n')
         }
+        if (Situation.log.items.isNotEmpty()) {
+            sb.append("# ---- KONTEXT (Schaetzung aus Handy-Sensoren, keine Diagnose; Signalguete getrennt aus dem EKG-Signal; Zeit = Handy-Uhr UTC) ----\n")
+            sb.append("# ").append(Situation.csvHeader()).append('\n')
+            for (l in Situation.csvLines()) sb.append(l).append('\n')
+        }
         val name = "EKG_Gesamtverlauf.csv"
         val f = Storage.saveCsv(c, name, sb.toString(), true)
         if (f != null) {
@@ -1118,6 +1167,41 @@ object Ekg {
 
     /** Der Benutzer will aufnehmen: laeuft dauerhaft in Dateien zu je 30 min und setzt nach einem Verbindungsabbruch fort. */
     var recWanted = false
+
+    // ---- EDF+ Tagesdateien (App-Speicher, laufen ueber die 30-min-CSV-Dateien hinweg nahtlos weiter) ----
+    private var edf: EdfDay? = null
+    fun edfDir(): java.io.File? = ctx?.let { java.io.File(it.filesDir, "edf") }
+    private fun edfBegin() {
+        val d = edfDir() ?: return
+        val e = edf ?: EdfDay(d).also { edf = it }
+        e.begin(now())
+        e.annot(now(), "Aufnahme gestartet")
+    }
+
+    /** Alle EDF+-Tagesdateien in eine ZIP (ohne Verschluesselung) nach Download/MadWorldEKG. */
+    fun exportEdfZip() {
+        val c = ctx ?: return
+        val files = (edfDir()?.listFiles { f -> f.name.endsWith(".edf") } ?: emptyArray()).toList()
+        if (files.isEmpty()) {
+            msg = "Noch keine EDF+-Tagesdateien: erst eine Aufnahme machen."
+            publish()
+            return
+        }
+        edf?.end()
+        val name = "EKG_EDF_" + SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date()) + ".zip"
+        val readme = "Mad World LAB 73 EKG: EDF+-Tagesdateien (eine Datei pro Tag, neu ab 0 Uhr Ortszeit).\n" +
+            "Format EDF+D, Kanal ECG 128 Werte/s, Kanal EDF Annotations (Ereignisse/Alarme/Luecken).\n" +
+            "Millivolt NOMINAL aus den Chip-Einstellungen (0,38147 uV pro Count): geschaetzt, NICHT kalibriert.\n" +
+            "Bastelgeraet, kein Medizinprodukt, keine Diagnose. Keine Warnung heisst nicht, dass alles in Ordnung ist.\n" +
+            "Lesbar z. B. mit EDFbrowser, Python (mne, pyedflib), MATLAB.\n" +
+            "Die ZIP ist nicht verschluesselt.\n"
+        val f = Storage.saveZip(c, name, files, readme)
+        if (f != null) {
+            savedFiles.add(0, f)
+            log("EDF+-ZIP gespeichert: " + f.label + " (" + files.size + " Tagesdateien)")
+        } else log("EDF+-ZIP speichern fehlgeschlagen")
+        publish()
+    }
 
     fun startRec() {
         if (!connected) {
@@ -1138,6 +1222,7 @@ object Ekg {
 
     private fun beginRec(fresh: Boolean) {
         rec = RecState()
+        if (fresh) edfBegin()
         rec.on = true
         rec.t0 = now()
         rec.modes.add(stat?.mode ?: 0)
@@ -1145,9 +1230,10 @@ object Ekg {
         if (fresh) anReset()
     }
 
-    fun stopRec() {
+    fun stopRec(closeEdf: Boolean = true) {
         if (!rec.on) return
         rec.on = false
+        if (closeEdf) edf?.end()
         val r = rec
         val n = r.s.n
         val dur = n / FS.toDouble()
@@ -1215,7 +1301,7 @@ object Ekg {
         if (s != null && (s.leadOff || s.sat || s.noSig)) r.alarm = true
         r.modes.add(s?.mode ?: 0)
         if (r.s.n >= FS * 1800) {                    // alle 30 min: Datei speichern und nahtlos weiter aufnehmen
-            stopRec()
+            stopRec(false)
             if (recWanted && connected) {
                 beginRec(false)
                 log("Aufnahme: nächste Datei begonnen")
@@ -1295,7 +1381,7 @@ object Ekg {
     }
 
     /** Vom Dienst: Beschleunigungssensor des Handys. */
-    fun onAccel(t: Long, x: Float, y: Float, z: Float) { motion.feed(t, x, y, z) }
+    fun onAccel(t: Long, x: Float, y: Float, z: Float) { motion.feed(t, x, y, z); Situation.onAccel(x, y, z) }
 
     /** Vom Dienst: Drehsensor (rad/s). */
     fun onGyro(x: Float, y: Float, z: Float) {
@@ -1326,9 +1412,9 @@ object Ekg {
     /** Satz fuer technische Alarme: was sagt das Handy zur Bewegung? (Das Handy ist kein Koerpersensor.) */
     private fun motionContext(): String = when (motionLvl) {
         MotionLvl.MOVING, MotionLvl.WALKING ->
-            "Das Handy bewegt sich gerade (" + MotionLvl.name(motionLvl) + "): Ein Kontaktfehler durch Bewegung ist wahrscheinlich, eher Technik als Herz. Das Handy zeigt aber nur seine eigene Bewegung."
-        MotionLvl.LIGHT -> "Das Handy ist leicht bewegt: Bewegung kann den Kontakt gestört haben."
-        MotionLvl.STILL -> "Das Handy liegt ruhig: Bewegung erklärt es wahrscheinlich nicht (oder das Handy ist nicht am Körper)."
+            "Das Handy bewegt sich gerade (" + MotionLvl.name(motionLvl) + "). Bewegung kann den Kontakt gestört haben, das ist aber nicht belegt; das Handy zeigt nur seine eigene Bewegung."
+        MotionLvl.LIGHT -> "Das Handy ist leicht bewegt. Ein Einfluss auf den Kontakt ist möglich, aber nicht belegt."
+        MotionLvl.STILL -> "Das Handy liegt ruhig. Das sagt nichts über die Körperbewegung (das Handy ist vielleicht nicht am Körper)."
         else -> ""
     }
 
@@ -1341,6 +1427,7 @@ object Ekg {
 
     fun tick500() {
         motionTick()
+        Situation.tick()
         histLoad()
         histSave()
         sqiTick()
@@ -1465,6 +1552,7 @@ object Ekg {
                 " ms, RMSSD " + f0(a.rmssd) + " ms, pNN50 " + f0(a.pnn50) + " %")
             for (r in v.reasons) l.add((if (r.l == 0) " + " else if (r.l == 1) " ! " else " !! ") + r.t)
         }
+        Situation.reportLine(startMs)?.let { l.add(it) }      // Kontext (Ort/Aktivitaet) getrennt von der Signalguete
         l.add("")
         l.add("Faustregel-Auswertung, keine Diagnose, kein Medizinprodukt.")
         return l
@@ -1491,6 +1579,20 @@ object Ekg {
 
 /** Speichert Dateien im Ordner Downloads/MadWorldEKG (ab Android 10 ohne Zusatzberechtigung). */
 object Storage {
+    fun saveZip(ctx: Context, name: String, files: List<java.io.File>, readme: String): SavedFile? {
+        return try {
+            val values = ContentValues()
+            values.put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+            values.put(MediaStore.MediaColumns.MIME_TYPE, "application/zip")
+            values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/MadWorldEKG")
+            val uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return null
+            ctx.contentResolver.openOutputStream(uri)?.use { EdfZip.pack(files, it, readme) }
+            SavedFile("Download/MadWorldEKG/$name", uri.toString())
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     fun saveCsv(ctx: Context, name: String, text: String, replace: Boolean = false): SavedFile? {
         return try {
             if (replace) {

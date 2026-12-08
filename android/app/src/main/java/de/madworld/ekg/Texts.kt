@@ -8,7 +8,7 @@ object Texts {
         de to mapOf("en" to en, "fr" to fr, "es" to es)
 
     /** Alle Texte: Teil 1 (diese Datei) und Teil 2 (Texts2.kt). */
-    val all: Map<String, Map<String, String>> by lazy { table + TextsMore.table }
+    val all: Map<String, Map<String, String>> by lazy { table + TextsMore.table + TextsSituation.table }
 
     val table: Map<String, Map<String, String>> = mapOf(
         // Kopf und Knoepfe
@@ -65,6 +65,7 @@ object Texts {
             "The device remembers every beat interval and notable events (markers) even without the phone. After reconnecting, the app fetches what is missing.",
             "L'appareil mémorise chaque intervalle entre battements et les événements notables (marqueurs) même sans téléphone. Après la reconnexion, l'application récupère ce qui manque.",
             "El dispositivo recuerda cada intervalo entre latidos y los eventos destacados (marcadores) incluso sin el teléfono. Al reconectar, la app recupera lo que falta."),
+        e("Alle Tage als EDF+ (ZIP) exportieren", "Export all days as EDF+ (ZIP)", "Exporter tous les jours en EDF+ (ZIP)", "Exportar todos los días como EDF+ (ZIP)"),
         e("Gesamtverlauf als Datei speichern", "Save complete history as one file", "Enregistrer tout l'historique dans un seul fichier", "Guardar todo el historial en un solo archivo"),
         e("ABSTÄNDE ZWISCHEN DEN HERZSCHLÄGEN (Liste der letzten 20)", "INTERVALS BETWEEN HEARTBEATS (list of the last 20)", "INTERVALLES ENTRE LES BATTEMENTS (liste des 20 derniers)", "INTERVALOS ENTRE LATIDOS (lista de los últimos 20)"),
         e("SITUATIONSSPEICHER (Taste BOOT am Gerät)", "EVENT MEMORY (BOOT button on the device)", "MÉMOIRE D'ÉVÉNEMENTS (bouton BOOT de l'appareil)", "MEMORIA DE SUCESOS (botón BOOT del dispositivo)"),

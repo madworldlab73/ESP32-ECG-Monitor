@@ -83,13 +83,25 @@ class Actions(
     val testAlarm: () -> Unit,
     val battery: () -> Unit,
     val setMode: (Int) -> Unit,
-    val share: (String) -> Unit
+    val share: (String) -> Unit,
+    val ctxEnable: () -> Unit
 )
 
 class MainActivity : ComponentActivity() {
 
     private val keepOnState = mutableStateOf(false)
     private lateinit var permLauncher: androidx.activity.result.ActivityResultLauncher<Array<String>>
+    private lateinit var ctxPermLauncher: androidx.activity.result.ActivityResultLauncher<Array<String>>
+
+    // WLAN-Scan und GPS der Kontext-Erkennung laufen nur bei sichtbarer App (kein Hintergrund-Standort)
+    override fun onStart() { super.onStart(); Situation.visible = true }
+    override fun onStop() { Situation.visible = false; super.onStop() }
+
+    /** Kontext-Erkennung einschalten: fehlende Berechtigungen anfragen (egal wie die Antwort ausfaellt, laeuft sie mit dem Rest). */
+    private fun enableContext() {
+        val missing = Situation.missingPermissions(this)
+        if (missing.isEmpty()) Situation.setOn(this, true) else ctxPermLauncher.launch(missing)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,6 +119,10 @@ class MainActivity : ComponentActivity() {
                 Ekg.publish()
             }
         }
+        ctxPermLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            Situation.setOn(this, true)
+        }
+        Situation.ensureLoaded(applicationContext)
         Ekg.publish()
         val actions = Actions(
             connectToggle = { if (EkgService.running) stopService() else startMonitoring() },
@@ -129,7 +145,8 @@ class MainActivity : ComponentActivity() {
             testAlarm = { sendToService(EkgService.ACTION_TEST_ALARM) },
             battery = { askBatteryExemption() },
             setMode = { m -> Ekg.setMode(m) },
-            share = { uri -> shareFile(uri) }
+            share = { uri -> shareFile(uri) },
+            ctxEnable = { enableContext() }
         )
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
@@ -150,6 +167,7 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 31) {
             l.add(Manifest.permission.BLUETOOTH_SCAN)
             l.add(Manifest.permission.BLUETOOTH_CONNECT)
+            l.add(Manifest.permission.ACCESS_FINE_LOCATION)   // ab 0.29 noetig, sonst findet die Suche das Geraet nicht
         } else l.add(Manifest.permission.ACCESS_FINE_LOCATION)
         if (Build.VERSION.SDK_INT >= 33) l.add(Manifest.permission.POST_NOTIFICATIONS)
         return l.toTypedArray()
@@ -345,6 +363,15 @@ fun MainScreen(a: Actions, keepOn: Boolean) {
                 }
             }
             Spacer(Modifier.height(8.dp))
+            // Zeile "Grund:" mit allen Bewertungsgruenden samt Messwert und Grenze (wie Web-App V19)
+            if (lvl >= 0) {
+                val bad = u.reasons.filter { it.l >= 1 }
+                Text(
+                    if (bad.isEmpty()) tr("Alle geprüften Werte liegen innerhalb der Grenzen (Einzelheiten unten).")
+                    else tr("Grund:") + " " + bad.joinToString(" | ") { tr(it.t) },
+                    color = TXT, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 6.dp)
+                )
+            }
             Text("Signalgüte (60 s): " + u.sigText, color = MUT, fontSize = 12.sp)
             for (r in u.reasons) {
                 val c = when (r.l) { 0 -> GREEN; 1 -> AMBER; else -> RED }
@@ -362,6 +389,12 @@ fun MainScreen(a: Actions, keepOn: Boolean) {
 
         // Bewegung gegen EKG (bewusst unter den Schlag-Karten: der Schlag ist wichtiger)
         MotionCard()
+
+        // Kontext: Ort und Aktivitaet (Schaetzung, lernend; Standard aus)
+        SituationCard(a.ctxEnable)
+
+        // Temperatur (Sensor AS6221 am Geraet, ab Sketch V40)
+        TempCard(u.connected)
 
         // Abstaende
         Fold("ABSTÄNDE ZWISCHEN DEN HERZSCHLÄGEN (Liste der letzten 20)", u.rrSummary) {
@@ -405,6 +438,7 @@ fun MainScreen(a: Actions, keepOn: Boolean) {
             Text(tr("Das Gerät merkt sich jeden Schlagabstand und Auffälligkeiten (Marker) auch ohne Handy. Nach dem Wiederverbinden holt die App das Fehlende nach."), color = MUT, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
             Text(u.syncText, color = TXT, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
             TextButton(onClick = { Ekg.saveHistory() }) { Text(tr("Gesamtverlauf als Datei speichern"), color = AMBER) }
+            TextButton(onClick = { Ekg.exportEdfZip() }) { Text(tr("Alle Tage als EDF+ (ZIP) exportieren"), color = AMBER) }
         }
 
         // Geraet
@@ -501,7 +535,8 @@ fun OverlayCard(u: UiState) {
         OverlayCanvas(Modifier.fillMaxWidth().height(230.dp).padding(top = 6.dp))
         val o = Ekg.overlay
         Text(
-            if (o == null) "Noch zu wenige Schläge (mindestens 5 nötig)."
+            if (o == null) "Noch zu wenige gültige Schläge: " + Ekg.ovAccepted + " akzeptiert (mindestens 5 nötig). Erkannt: " + Ekg.ovDetected +
+                ", nicht gewertet: " + Ekg.ovWhy + "."
             else o.waves.size.toString() + " Schläge übereinander · weiß = Median-Schlag · grün = normal · rot = " + o.nOut +
                 " abweichend (vorzeitig oder andere Form). Faustregel, keine Diagnose.",
             color = MUT, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp)
@@ -752,9 +787,10 @@ fun EcgCanvas(modifier: Modifier) {
             // Schlagmarken und Abstaende
             val bs = Ekg.beats.filter { it >= off && it < endSeq }
             for (b in bs) {
-                val x = px(b)
+                val bq = Ekg.snapBeat(b)                          // Marke sitzt auf der R-Spitze, nicht auf der erkannten Stelle
+                val x = px(bq)
                 drawLine(RED.copy(alpha = 0.65f), Offset(x, 0f), Offset(x, h - botM), 2f)
-                drawCircle(RED, 7f, Offset(x, py(Ekg.sample(b).toFloat())))
+                drawCircle(RED, 7f, Offset(x, py(Ekg.sample(bq).toFloat())))
             }
             val medv = if (Ekg.rr.size >= 3) median(Ekg.rr.takeLast(20).map { it.ms }) else 0.0
             paint.textSize = 12.sp.toPx()

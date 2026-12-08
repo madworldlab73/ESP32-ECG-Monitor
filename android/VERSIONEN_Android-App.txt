@@ -4,7 +4,69 @@ Zaehlung: 0.01 = erster lauffaehiger Stand, dann hochzaehlen. 1.0 erst, wenn die
 Die Nummer steht an zwei Stellen (immer gleich halten):
   - Protocol.kt:            APP_VERSION  (erscheint oben in der App und in jeder CSV)
   - app/build.gradle.kts:   versionName und versionCode (Android-Einstellungen: App-Info)
-Passender Sketch: bis 0.03 V34, 0.04 bis 0.07 V35, ab 0.08 V36 (EXPECT_FW in Protocol.kt). Mit aelterem Sketch laeuft die App weiter, nur ohne die neuen Funktionen.
+Passender Sketch: bis 0.03 V34, 0.04 bis 0.07 V35, ab 0.08 V36, ab 0.28 V40, ab 0.31 V41 (EXPECT_FW in Protocol.kt). Mit aelterem Sketch laeuft die App weiter, nur ohne die neuen Funktionen.
+
+0.32  (2026-12-08)
+  - Neu: EDF+-Tagesdateien. Waehrend einer Aufnahme schreibt die App fortlaufend eine EDF+D-Datei pro Kalendertag (Ortszeit, neue Datei ab 0 Uhr)
+    in den App-Speicher (files/edf). Kanal ECG 128 Werte/s (Chip-Counts, auf +-32767 begrenzt), dazu EDF-Annotationen (Aufnahmestart, Ereignisse,
+    Meldungen, Luecken). Die 30-min-CSV-Dateien laufen unveraendert weiter. Millivolt nominal (0,38147 uV je Count), NICHT kalibriert.
+  - Neu: Knopf "Alle Tage als EDF+ (ZIP) exportieren" (Rhythmus-Protokoll) schreibt alle Tagesdateien in eine ZIP nach Download/MadWorldEKG.
+    Die ZIP ist NICHT verschluesselt (Entscheidung von Paul).
+  - Noch nicht: PDF-Bericht, Temperaturkanal in der EDF+-Datei.
+
+0.31  (2026-12-08)
+  - Passend zu Sketch V41 (EXPECT_FW "V41"): gestufter Temperaturverlauf mit nichtlinearer Zeitachse. Neue Pakete auf TEMP: Kopf 0x13, Daten 0x14,
+    Ende 0x12 (4 Stufen: 10 s, 60 s, 10 min, 1 h je Platz); die alten Pakete 0x10/0x11 (V40) gibt es nicht mehr, unbekannte Pakete werden ignoriert.
+    Aktuellwert: Flag Bit 2 = unplausibel (ueber 43 Grad) zeigt eine Warnzeile ueber dem Wert; solche Werte kommen nicht in Verlauf und Min/Max.
+  - Statt der drei Streifen (3 Tage / 1 Tag / 6 Stunden) EINE Grafik ueber die ganze Breite, rechts = jetzt, nach links immer groeber bis 7 Tage:
+    Abschnittsgrenzen gepunktet und beschriftet (10 min, 30 min, 1 h, 6 h, 1 Tag, 3 Tage, 7 Tage), Skala links (mindestens 0,5 Grad Spanne),
+    Luecken unterbrechen die Linie, Hinweistext "Zeitachse nicht linear". Spaltenzahl = Breite in Bildpunkten (120 bis 600).
+  - Das Alter des laufenden Platzes wird beim Zeichnen um die seit dem Empfang vergangene Zeit erhoeht (die Kurve rutscht mit).
+  - Neue Datei TempLogic.kt (reine Logik ohne Android: Pakete zusammensetzen, Spaltenberechnung nach tasks/temp_v41/reference.py). Texte EN/FR/ES nachgezogen.
+  - Tests: TempLogicTest (5 Tests: alle Faelle und Breiten 113/102/128/300 aus golden.json mit Abweichung hoechstens 1, Pakete wie die Firmware sie sendet, Flag Bit 2).
+  - NICHT geprueft: am echten Geraet (V41-Sketch) und auf dem Handy (Darstellung, Beschriftung, Lesbarkeit) nicht getestet; nur Unit-Tests und Bau auf dem PC.
+  - Sicherheitshinweise unveraendert.
+
+0.30  (2026-12-07)
+  - FEHLER BEHOBEN: Seit 0.29 fand die Gerätesuche das Geraet nicht mehr, weil im Manifest "neverForLocation" entfernt wurde und Android dann
+    Suchergebnisse nur mit Standort-Berechtigung liefert. Die App fragt den Standort jetzt schon beim Start der Ueberwachung mit
+    (EkgService.hasBlePermissions und MainActivity.neededPermissions). Der Standort wird dafuer nur als Voraussetzung von Android verlangt.
+
+0.29  (2026-12-07)
+  - Kontext-Erkennung (Phase 1, Schaetzung, KEINE Diagnose, kein Medizinprodukt): neue Karte "Kontext" unter der Temperatur-Karte, Schalter
+    "Kontext-Erkennung: AN/AUS" (Standard AUS; Einschalten fragt erst per Dialog nach den Berechtigungen, Ablehnen einzelner ist erlaubt).
+    Ort und Aktivitaet werden getrennt geschaetzt und gespeichert. Orte: am Computer, auf der Couch, im Bett, im Fahrzeug (Art unklar),
+    unterwegs/draussen, Unbekannt, plus eigene Orte. Aktivitaeten: ruhig/sitzend, liegend, gehend, Handy bewegt/getragen,
+    Handy abgelegt - Koerperaktivitaet unbekannt, Unbekannt. Unter der Sicherheitsschwelle (0,5) steht "Unbekannt".
+    Fahrzeug wird NIE als Auto/Bus/Zug benannt. GPS-Geschwindigkeit gilt nicht als koerperliche Anstrengung.
+  - Sensoren (nur eigene, kein Google Play Services): WLAN-Scan (SSID+BSSID nur als Hash, RSSI; Android-Drosselung beachtet, letzte Ergebnisse
+    werden benutzt), BLE-Umgebung (4-s-Fenster, nur bei verbundenem EKG-Geraet, Adressen nur als Hash), GPS (Einzelmessung bis 20 s, grob auf ca. 500 m
+    gerundet, Geschwindigkeit), Beschleunigung/Lage/Schrittzaehler (Motion.kt wiederverwendet). Abtastung adaptiv: Umgebungs-Scan alle 30 s bis 5 min
+    (seltener, wenn nichts passiert). WLAN-Scan und GPS nur bei sichtbarer App: KEIN Hintergrund-Standort, Dienst-Typ bleibt connectedDevice.
+    Fehlende Sensoren/Berechtigungen stuerzen nichts ab; die Karte zeigt unter "Fehlt:", was fehlt.
+  - Stabilitaet: gleitende Mehrheit, Mindestverweildauer (Aktivitaet 40 s, Ort 2 min), Hysterese (15 % Vorsprung, 60 % Anteil); veraltete Quellen und
+    Angaben verlieren Sicherheit (WLAN 6 min, BLE 4 min, GPS 3 min, Geschwindigkeit 90 s; Anzeige veraltet nach 1 min bzw. 15 min ohne neue Stimme).
+    Handy lange (ab 10 min) voellig still und flach = "Handy abgelegt - Koerperaktivitaet unbekannt" statt "ruhig".
+  - Lernen: Knoepfe Bestaetigen / Korrigieren (Liste) / Eigene Bezeichnung speichern Lernbeispiele (Merkmale + Ort + Aktivitaet + Zeit, bis 400,
+    dauerhaft in kontext_beispiele.bin); Klassifikator = Regeln + naechste Nachbarn (k=3). Trefferquote als Zaehlung "Vorschlag = bestaetigt" in der Karte.
+  - Verknuepfung mit dem EKG: Kontextwerte (Zeit = Handy-Uhr in ms, derselbe Bezug wie Rhythmus-Verlauf, Aufnahmen, Ereignisse, Alarme) jede Minute
+    und bei jedem Wechsel in kontext.bin (bis 50000 Werte): Ort, Aktivitaet, Sicherheit, Quelle (Sensoren oder "vom Nutzer bestaetigt"), EKG-Signalguete
+    als EIGENES Feld (aus dem Signal, vom Kontext unabhaengig). Sichtbar in: Alarmliste (Zusatz in eckigen Klammern), Berichtstexte (Zeile "Kontext"),
+    Gesamtverlauf (Zeilen KTX,...), eigene Datei EKG_Kontext.csv (Knopf in der Karte).
+  - Manifest: ACCESS_FINE_LOCATION fuer alle Android-Versionen (+ COARSE), ACCESS_WIFI_STATE, CHANGE_WIFI_STATE, ACTIVITY_RECOGNITION (Schrittzaehler),
+    neverForLocation am BLUETOOTH_SCAN entfernt; uses-feature Standort/GPS/WLAN/Schrittzaehler als optional.
+  - Neue Dateien: SituationLogic.kt (reine Logik, mit Tests), SituationEngine.kt, SituationUi.kt, TextsSituation.kt (EN/FR/ES). Texte nachgezogen.
+  - Nicht geaendert: Signalguete und Schlagerkennung (nutzen weiter nur das EKG-Signal).
+
+0.28  (2026-12-07)
+  - Temperatur (Sketch V40, Sensor AS6221): neue Karte "Temperatur" unter der Bewegungs-Karte. Aktuelle Temperatur gross (2 Nachkommastellen),
+    Minimum/Maximum seit Geraetestart, drei Verlaufsgrafiken (3 Tage, 1 Tag, 6 Stunden; je eigene Skalierung, mindestens 0,5 Grad Spanne,
+    Luecken unterbrechen die Linie, rechts = jetzt). Neue BLE-Eigenschaft TEMP (7d4b000b): Lesen/Melden 8 Byte; Verlauf per STEUER 0x08
+    (Pakete 0x10 Kopf, 0x11 Daten, 0x12 Ende), 1,5 s nach dem Verbinden, dann alle 5 Minuten und per Knopf "Verlauf neu laden".
+    Fehlt die Eigenschaft (aelterer Sketch), bleibt die Karte leer und nichts geht kaputt. EXPECT_FW jetzt V40.
+  - Aus der Web-App V19: (1) rote Schlagmarken im EKG sitzen auf der R-Spitze (+-12 Abtastwerte); (2) Ueberlagerung nennt bei zu wenigen
+    Schlaegen, wie viele akzeptiert und erkannt wurden; (3) Bewertung mit Zeile "Grund:" und Messwert plus Grenzwert je Grund
+    (zum Beispiel "Herzfrequenz erhoeht: 112/min, Grenze ueber 100/min"). Texte in EN/FR/ES nachgezogen.
 
 0.27  (2026-12-02)
   - Eine einzige Datei: Knopf "Gesamtverlauf als Datei speichern" schreibt EKG_Gesamtverlauf.csv (Download/MadWorldEKG) mit allen
