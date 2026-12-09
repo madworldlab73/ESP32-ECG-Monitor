@@ -22,10 +22,10 @@ object Proto {
 
     const val TEMP = 11    // ab V40: Temperatur (AS6221). Lesen/Melden 8 Byte aktuell; Flags Bit 2 = unplausibel; Verlauf per STEUER 8, ab V41 gestuft (Pakete 0x13 Kopf, 0x14 Daten, 0x12 Ende)
 
-    const val EXPECT_FW = "V41"
+    const val EXPECT_FW = "V42"
     // Versionszaehlung: 0.01 = erster lauffaehiger Stand, dann hochzaehlen. 1.0 erst, wenn die App ausgereift ist.
     // Verlauf siehe VERSIONEN_Android-App.txt. Gleiche Nummer steht in app/build.gradle.kts (versionName).
-    const val APP_VERSION = "Android-App 0.32"
+    const val APP_VERSION = "Android-App 0.33"
 }
 
 fun ByteArray.u8(i: Int): Int = this[i].toInt() and 0xFF

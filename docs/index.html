@@ -9,6 +9,8 @@
 <!--
   MAD WORLD LAB 73 - EKG-Anzeige per Bluetooth (Web Bluetooth)
   Versionsverlauf:
+   V22  KORREKTUR (Datei EKG_App_V22.html = index.html, passend zu Sketch V42; V21 steht als EKG_App_V21.html daneben):
+        Nur die erwartete Sketch-Version ist jetzt V42 (Sketch V42 prueft das INFO-Register des MAX30003 nur an den festen Bits). Sonst gleich V21.
    V21  NEU (Datei EKG_App_V21.html = index.html, passend zu Sketch V41; V20 steht als EKG_App_V20.html daneben):
         TEMPERATUR-VERLAUF NEU: statt drei Streifen (3 Tage / 1 Tag / 6 Stunden) EINE Grafik ueber die ganze Kartenbreite mit
         nichtlinearer Zeitachse. Rechts ist jetzt und fein aufgeloest (letzte 10 Minuten), nach links immer groeber bis 7 Tage
@@ -336,7 +338,7 @@ select{background:#1a2735;color:#dfe8f0;border:1px solid #2e4358;border-radius:6
 <div id="testbar">TEST-APP &middot; nur zum Testen und Ausprobieren &middot; kein Medizinprodukt &middot; nicht zur &Uuml;berwachung oder Anwendung an Menschen &middot; Elektroden nur mit Batterie, ohne USB zum PC</div>
 <div id="alarmbox"><span id="alarmtxt"></span><button id="alarmack">Quittieren (2 min Ruhe)</button></div>
 <header>
- <div><h1>MAD WORLD LAB 73 &middot; MAX30003 &middot; Bluetooth <span id="ver">App V21 TEST</span><span id="fwchip">Ger&auml;t: nicht verbunden</span></h1>
+ <div><h1>MAD WORLD LAB 73 &middot; MAX30003 &middot; Bluetooth <span id="ver">App V22 TEST</span><span id="fwchip">Ger&auml;t: nicht verbunden</span></h1>
   <div id="st">nicht verbunden</div><span id="lamp">kein Ger&auml;t</span><span id="sqchip"></span><span id="evchip"></span></div>
  <div id="hr">--<small>/min</small></div>
  <div class="btns">
@@ -431,7 +433,7 @@ select{background:#1a2735;color:#dfe8f0;border:1px solid #2e4358;border-radius:6
 <script>
 const SVC='7d4b0001-5e6f-4a3b-9c1d-2f4e6a8b0c01';
 const U=n=>'7d4b000'+n+'-5e6f-4a3b-9c1d-2f4e6a8b0c01';
-const EXPECT_FW='V41';
+const EXPECT_FW='V42';
 function fwTok(){return(typeof S.fw==='string')?S.fw.split(' ')[0]:'';}
 function fwShow(){
   const c=$('fwchip');let t='Gerät: nicht verbunden',k='';
@@ -765,7 +767,7 @@ async function recStop(){
     qLine='gut '+cg+' s, fraglich '+cf+' s, gestört '+cb+' s, unbekannt '+cu+' s ('+(cg+cf+cb?(100*(cg+cf)/(cg+cf+cb)).toFixed(0):'-')+' % nicht gestört); gestörte Sekunden sind nicht in die Bewertung eingegangen';
     meta.qline='Signalgüte: '+qLine;
   }
-  meta.info=['--- Angaben fuer die Auswertung (EKG-App V21, passend zu Sketch V41) ---',
+  meta.info=['--- Angaben fuer die Auswertung (EKG-App V22, passend zu Sketch V42) ---',
     'Seite: '+(location.protocol+'//'+(location.host||'(Datei)'))+' | Browser: '+navigator.userAgent,
     'Geraet: '+(S.demo?'Demo (keine echten Daten)':(S.dev&&S.dev.name||'unbekannt'))+(S.demo?'':(typeof S.fw==='string'?' | Sketch auf dem Geraet: '+S.fw:' | Sketch auf dem Geraet: unbekannt oder aelter als V31'))+' | Betriebsarten waehrend der Aufnahme: '+Array.from(REC.modes).map(m=>MODES[m]).join(', '),
     'Aufnahme: '+new Date(REC.t0).toISOString()+' bis '+new Date().toISOString()+' | Dauer '+dur.toFixed(1)+' s | Samples '+raw.length+' | Schlaege '+meta.beats.length+' | verlorene Samples '+meta.lost+' | Signal-Alarm gesehen: '+(REC.alarm?'ja':'nein'),
@@ -1133,7 +1135,7 @@ async function saveEvent(raw,beats,evid,endTs,pre,presses){
   const ms=[];for(let i=1;i<beats.length;i++){const m=(beats[i]-beats[i-1])*1000/FS;if(m>=250&&m<=6000)ms.push(m);}
   const a=ms.length>=8?analyze(ms,0):null,v=a?judge(a,false):null;
   const meta={id:id,kind:'EREIGNIS',dur:dur,beats:beats,lost:0,alarm:false,n:ms.length,hr:a?a.hr:0,level:v?v.lvl:-1,reasons:v?v.R:[],a:a,pre:pre,presses:presses,evid:evid};
-  meta.info=['--- Situationsspeicher (EKG-App V21, passend zu Sketch V41) ---',
+  meta.info=['--- Situationsspeicher (EKG-App V22, passend zu Sketch V42) ---',
     'Ereignis Nr. '+evid+' vom Geraet, Taste '+presses+' mal gedrueckt. Aufgezeichnet '+dur.toFixed(1)+' s, davon Vorlauf vor dem ersten Druck '+(pre/FS).toFixed(1)+' s (der erste Druck liegt bei t_s = '+(pre/FS).toFixed(1)+').',
     'Geraet: '+((S.dev&&S.dev.name)||'unbekannt')+(typeof S.fw==='string'?' | Sketch auf dem Geraet: '+S.fw:'')+' | Messwerte auf +-16383 Counts begrenzt, Schlagmarken vom Geraet',
     'Abstaende zwischen den Schlaegen in ms: '+ms.map(x=>Math.round(x)).join(' '),
@@ -1430,7 +1432,7 @@ $('demo').onclick=()=>{
 };
 $('copy').onclick=async()=>{
   const s=S.stat,live=S.connected||S.demo;
-  const t=['EKG-App V21 Bericht '+new Date().toLocaleString(),
+  const t=['EKG-App V22 Bericht '+new Date().toLocaleString(),
     'Verbunden: '+S.connected+'  Sketch auf dem Geraet: '+(typeof S.fw==='string'?S.fw:'unbekannt/aelter als V31')+'  Demo: '+S.demo+'  Pakete: '+S.pkts+'  Rate Tablet: '+(S.rate||0).toFixed(1),
     s?('Quelle: '+MODES[s.mode]+'  HF: '+s.hr+'  Schlaege: '+s.bc+'  Rate Geraet: '+s.rate+'  Ueberlaeufe: '+s.ovf+'  Tag: '+s.tag+'  Watchdog: '+s.wd+'  Register: '+s.reg+'  Laufzeit s: '+s.up):'Kein Geraetestatus',
     '--- Ereignisse ---'].concat(LOG).join('\n');

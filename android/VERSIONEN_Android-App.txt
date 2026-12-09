@@ -4,7 +4,11 @@ Zaehlung: 0.01 = erster lauffaehiger Stand, dann hochzaehlen. 1.0 erst, wenn die
 Die Nummer steht an zwei Stellen (immer gleich halten):
   - Protocol.kt:            APP_VERSION  (erscheint oben in der App und in jeder CSV)
   - app/build.gradle.kts:   versionName und versionCode (Android-Einstellungen: App-Info)
-Passender Sketch: bis 0.03 V34, 0.04 bis 0.07 V35, ab 0.08 V36, ab 0.28 V40, ab 0.31 V41 (EXPECT_FW in Protocol.kt). Mit aelterem Sketch laeuft die App weiter, nur ohne die neuen Funktionen.
+Passender Sketch: bis 0.03 V34, 0.04 bis 0.07 V35, ab 0.08 V36, ab 0.28 V40, ab 0.31 V41, ab 0.33 V42 (EXPECT_FW in Protocol.kt). Mit aelterem Sketch laeuft die App weiter, nur ohne die neuen Funktionen.
+
+0.33  (2026-12-09)
+  - Passend zu Sketch V42 (EXPECT_FW "V42"): V42 prueft das INFO-Register des MAX30003 nur an den festen Bits (Datenblatt) und startet damit auch
+    mit Chips, deren undefinierte Bits anders sind. Sonst keine Aenderung gegenueber 0.32 (EDF+-Tagesdateien, ZIP-Export).
 
 0.32  (2026-12-08)
   - Neu: EDF+-Tagesdateien. Waehrend einer Aufnahme schreibt die App fortlaufend eine EDF+D-Datei pro Kalendertag (Ortszeit, neue Datei ab 0 Uhr)

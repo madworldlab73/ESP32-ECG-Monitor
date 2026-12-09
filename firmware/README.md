@@ -2,7 +2,7 @@
 
 # ESP32 Firmware
 
-Arduino-Programme für den EKG-Monitor (ESP32-WROOM-32 + MAX30003). Ordner mit der aktuellen Version: **`MadWorldLab73_V41/`** (V41: gestufter Temperaturverlauf bis 7 Tage mit AS6221, noch nicht alles am Gerät bestätigt; V38 bleibt als Vorgänger).
+Arduino-Programme für den EKG-Monitor (ESP32-WROOM-32 + MAX30003). Ordner mit der aktuellen Version: **`MadWorldLab73_V42/`** (V42: wie V41, aber Chip-Kennung (INFO-Register) nur in den fest definierten Bits geprüft; gestufter Temperaturverlauf bis 7 Tage mit AS6221, noch nicht alles am Gerät bestätigt; V38 bleibt als Vorgänger).
 
 > **Sicherheit:** Test-Prototyp, kein Medizinprodukt. Keine Elektroden an Menschen, solange die Elektronik über USB mit einem PC verbunden ist oder keine geeignete medizinische elektrische Isolation nachgewiesen wurde. Keine Warnung heißt nicht, dass alles in Ordnung ist.
 
