@@ -18,10 +18,11 @@ An open-source experimental ECG monitoring project based on the ESP32 and the Pr
 
 ## New
 
+- **Firmware V42:** like V38, plus graded temperature history with the AS6221 sensor (not yet confirmed on the device) and a chip check that no longer raises a false alarm on clone chips. [Firmware](firmware/README_EN.md)
 - **Firmware V38:** live start with electrodes, new screens OVERLAY, STATISTICS and GAME (reaction game), pulsing heart, history of the intervals. Plus the OLED display (since V37) operated with the BOOT button only (1x next, 2x back, long = adjust, 3x record). [Firmware](firmware/README_EN.md)
-- **Android app 0.27** with a ready-made APK and checksum (SHA-256). [App](android/README_EN.md)
+- **Android app 0.33** (daily ECG files as EDF+, ZIP export) with a ready-made APK and checksum (SHA-256). [App](android/README_EN.md)
 - **Web app** to try in the browser without installation. [Web app](docs/README_EN.md)
-- **Wiring** with a diagram, also for the display. [Wiring](hardware/WIRING_EN.md)
+- **Wiring** with a diagram, also for display and temperature sensor, plus a build on 7 x 5 cm perfboard. [Wiring](hardware/WIRING_EN.md) · [Perfboard build](hardware/PERFBOARD_BUILD_EN.md)
 
 ## Project Goal
 
@@ -63,10 +64,11 @@ The goal is to develop a compact, affordable ECG monitoring prototype with the f
 
 ## Project Files
 
-- `firmware/` – Arduino source code; current version: `firmware/MadWorldLab73_V38/`
+- `firmware/` – Arduino source code; current version: `firmware/MadWorldLab73_V42/`
 - `android/` – Android app (Kotlin, Android Studio), [📘 README](android/README_EN.md) with features, installation and checksum; ready-made APK in `android/releases/`
 - `docs/` – web app to try in the browser without installation, [📘 README](docs/README_EN.md)
-- `hardware/WIRING_EN.md` – Wiring and pin assignments
+- `hardware/WIRING_EN.md` – Wiring and pin assignments (MAX30003, display, temperature sensor)
+- `hardware/PERFBOARD_BUILD_EN.md` – Build on a 7 x 5 cm perfboard with wiring guide
 - [📘 Wiring Guide](hardware/WIRING_EN.md)
 
 ## Development Philosophy

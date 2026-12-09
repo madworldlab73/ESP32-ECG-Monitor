@@ -78,7 +78,34 @@ Ein 1,3-Zoll-OLED (SH1106, 128 x 64, I²C) kann zusätzlich angeschlossen werden
 
 > **Nicht D21/D22 benutzen** (das wären die üblichen I²C-Pins): Bei unserem Board ist D21 mit D19 (MISO) verbunden, das würde die EKG-Messung stören.
 
-Bedienung und Einstellungen: [`firmware/MadWorldLab73_V38/ANLEITUNG_Display_DE.md`](../firmware/MadWorldLab73_V38/ANLEITUNG_Display_DE.md)
+Bedienung und Einstellungen: [`firmware/MadWorldLab73_V42/ANLEITUNG_Display_DE.md`](../firmware/MadWorldLab73_V42/ANLEITUNG_Display_DE.md)
+
+## Temperatursensor (optional, ab Firmware V39)
+
+Der Temperatursensor **ProtoCentral AS6221 Wearable Body Temperature Sensor** (PC-MED-0441, I²C) misst die Hauttemperatur. Er hat ein Kabel mit weißem 4-Pin-Stecker, den wir abschneiden; die vier Adern werden direkt (über Jumperkabel) an den ESP32 gelötet. Er hängt am **gleichen I²C-Bus wie das Display**: Alle Teile teilen sich dieselben vier Leitungen.
+
+![Verkabelung mit Temperatursensor](../images/verkabelung_Temperatursensor_DE.svg)
+
+| AS6221 (Ader) | ESP32 | GPIO |
+|---|---|---|
+| rot = 3,3 V | 3V3 (gemeinsam mit MAX30003 und Display) | – |
+| schwarz = GND | GND | – |
+| gelb = SCL (Takt) | D26 | 26 |
+| blau = SDA (Daten) | D25 | 25 |
+
+> Die Aderfarben folgen der Qwiic-Norm, für genau diesen Sensor sind sie **nicht bestätigt**. Vor dem Einschalten mit dem Bild vergleichen: Vertauschtes Plus/Minus kann den Sensor zerstören. **Nicht D21/D22 benutzen** (siehe oben). Der Sensor ist in der Firmware seit V39 vorbereitet, **am Gerät noch nicht bestätigt**.
+
+Das Gesamtbild mit MAX30003, Display und Temperatursensor zusammen: [verkabelung_komplett_DE.svg](../images/verkabelung_komplett_DE.svg)
+
+![Verkabelung komplett](../images/verkabelung_komplett_DE.svg)
+
+## Aufbau auf Lochrasterplatine (7 x 5 cm)
+
+Wer den Aufbau fest verlöten möchte: Auf einer Lochrasterplatine von 7 x 5 cm (ESP32 rechts, links Platz für MAX30003, Display und Temperatursensor) gibt es ein eigenes Bild und eine Schritt-für-Schritt-Anleitung:
+
+**[Lochraster-Aufbau mit Verdrahtungsanleitung](Lochraster_Aufbau_DE.md)**
+
+![Aufbau auf Lochraster 7 x 5 cm](../images/aufbau_Lochraster_7x5_DE.svg)
 
 ## Elektroden am Körper
 
@@ -110,7 +137,7 @@ Bedienung und Einstellungen: [`firmware/MadWorldLab73_V38/ANLEITUNG_Display_DE.m
 
 Die SPI-Kommunikation wurde erfolgreich getestet. Die ausgelesene Sensor-Kennung ist `0x513022`.
 
-Mit der aktuellen Firmware (`firmware/MadWorldLab73_V38/`) und der Android-App (`android/`) funktionieren EKG-Messung und Herzschlagerkennung im Test. Sie sind **nicht medizinisch validiert**.
+Mit der aktuellen Firmware (`firmware/MadWorldLab73_V42/`) und der Android-App (`android/`) funktionieren EKG-Messung und Herzschlagerkennung im Test. Sie sind **nicht medizinisch validiert**.
 
 ## Sicherheitshinweis
 

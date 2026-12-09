@@ -78,7 +78,34 @@ A 1.3 inch OLED (SH1106, 128 x 64, I²C) can be connected in addition. It shows 
 
 > **Do not use D21/D22** (the usual I²C pins): on our board D21 is connected to D19 (MISO), which would disturb the ECG measurement.
 
-Operation and settings: [`firmware/MadWorldLab73_V38/GUIDE_Display_EN.md`](../firmware/MadWorldLab73_V38/GUIDE_Display_EN.md)
+Operation and settings: [`firmware/MadWorldLab73_V42/GUIDE_Display_EN.md`](../firmware/MadWorldLab73_V42/GUIDE_Display_EN.md)
+
+## Temperature sensor (optional, from firmware V39)
+
+The **ProtoCentral AS6221 Wearable Body Temperature Sensor** (PC-MED-0441, I²C) measures skin temperature. It has a cable with a white 4-pin plug that we cut off; the four wires are soldered directly (via jumper wires) to the ESP32. It sits on the **same I²C bus as the display**: all parts share the same four lines.
+
+![Wiring with temperature sensor](../images/wiring_temperature_sensor_EN.svg)
+
+| AS6221 (wire) | ESP32 | GPIO |
+|---|---|---|
+| red = 3.3 V | 3V3 (shared with MAX30003 and display) | – |
+| black = GND | GND | – |
+| yellow = SCL (clock) | D26 | 26 |
+| blue = SDA (data) | D25 | 25 |
+
+> The wire colours follow the Qwiic standard; for this exact sensor they are **not confirmed**. Compare with the diagram before powering on: reversed plus/minus can destroy the sensor. **Do not use D21/D22** (see above). The sensor is supported in the firmware since V39 but **not yet confirmed on the device**.
+
+The complete diagram with MAX30003, display and temperature sensor together: [wiring_complete_EN.svg](../images/wiring_complete_EN.svg)
+
+![Complete wiring](../images/wiring_complete_EN.svg)
+
+## Build on perfboard (7 x 5 cm)
+
+If you want to solder the build permanently: there is a diagram and a step-by-step guide for a 7 x 5 cm perfboard (ESP32 on the right, room on the left for MAX30003, display and temperature sensor):
+
+**[Perfboard build with wiring guide](PERFBOARD_BUILD_EN.md)**
+
+![Perfboard build 7 x 5 cm](../images/build_perfboard_7x5_EN.svg)
 
 ## Electrodes on the body
 
@@ -110,7 +137,7 @@ Operation and settings: [`firmware/MadWorldLab73_V38/GUIDE_Display_EN.md`](../fi
 
 SPI communication was tested successfully. The device information register reads `0x513022`.
 
-With the current firmware (`firmware/MadWorldLab73_V38/`) and the Android app (`android/`), ECG acquisition and heartbeat detection work in tests. They are **not medically validated**.
+With the current firmware (`firmware/MadWorldLab73_V42/`) and the Android app (`android/`), ECG acquisition and heartbeat detection work in tests. They are **not medically validated**.
 
 ## Safety Warning
 

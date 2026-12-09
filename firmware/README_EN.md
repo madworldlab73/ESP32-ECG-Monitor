@@ -2,7 +2,7 @@
 
 # ESP32 Firmware
 
-Arduino programs for the ECG monitor (ESP32-WROOM-32 + MAX30003). Folder with the current version: **`MadWorldLab73_V38/`**.
+Arduino programs for the ECG monitor (ESP32-WROOM-32 + MAX30003). Folder with the current version: **`MadWorldLab73_V42/`** (V42: like V41, graded temperature history up to 7 days with the AS6221, not everything confirmed on the device yet; V38 stays as a predecessor).
 
 > **Safety:** Test prototype, not a medical device. Do not connect electrodes to people while the electronics are connected to a PC by USB or without proven medical-grade electrical isolation. No warning does not mean everything is fine.
 
@@ -14,7 +14,7 @@ Arduino programs for the ECG monitor (ESP32-WROOM-32 + MAX30003). Folder with th
 - **INTERVALS** now shows the history of the intervals (maximum on top, minimum at the bottom, adapts itself).
 - Blinking dot in the header while a recording is running.
 - **State:** compiled and flashed to the ESP32; MAX30003, display, Bluetooth and the electrodes start work according to the serial monitor. How the new screens and the game look on the display is not yet confirmed.
-- Guide: [`MadWorldLab73_V38/GUIDE_Display_EN.md`](MadWorldLab73_V38/GUIDE_Display_EN.md)
+- Guide: [`MadWorldLab73_V42/GUIDE_Display_EN.md`](MadWorldLab73_V42/GUIDE_Display_EN.md)
 
 ## New in V37 (OLED display)
 

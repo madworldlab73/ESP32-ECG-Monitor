@@ -21,10 +21,11 @@ Dabei dokumentieren wir den gesamten Entwicklungsprozess – von den ersten Expe
 
 ## Neu
 
+- **Firmware V42:** wie V38, dazu gestufter Temperaturverlauf mit dem Sensor AS6221 (noch nicht am Gerät bestätigt) und eine Chip-Prüfung, die bei Nachbau-Chips nicht mehr fälschlich Alarm gibt. [Firmware](firmware/README.md)
 - **Firmware V38:** Start live mit Elektroden, neue Bildschirme ÜBERLAGERT, STATISTIK und SPIEL (Reaktionsspiel), pulsierendes Herz, Verlauf der Abstände. Dazu das OLED-Display (seit V37) mit Bedienung nur über die BOOT-Taste (1x weiter, 2x zurück, lang einstellen, 3x Aufnahme). [Firmware](firmware/README.md)
-- **Android-App 0.27** mit fertiger APK und Prüfsumme (SHA-256). [App](android/README.md)
+- **Android-App 0.33** (EKG-Tagesdateien als EDF+, ZIP-Export) mit fertiger APK und Prüfsumme (SHA-256). [App](android/README.md)
 - **Web-App** zum Ausprobieren im Browser ohne Installation. [Web-App](docs/README.md)
-- **Verkabelung** mit Bild, auch für das Display. [Verkabelung](hardware/Verkabelung_DE.md)
+- **Verkabelung** mit Bild, auch für Display und Temperatursensor, plus Aufbau auf Lochrasterplatine (7 x 5 cm). [Verkabelung](hardware/Verkabelung_DE.md) · [Lochraster-Aufbau](hardware/Lochraster_Aufbau_DE.md)
 
 ## Unser Ziel
 
@@ -70,7 +71,8 @@ Geplante Funktionen:
 - `firmware/` – Arduino-Programme und Testversionen; aktueller Stand: `firmware/MadWorldLab73_V42/`
 - `android/` – Android-App (Kotlin, Android Studio), [📘 README](android/README.md) mit Funktionen, Installation und Prüfsumme; fertige APK in `android/releases/`
 - `docs/` – Web-App zum Ausprobieren im Browser ohne Installation, [📘 README](docs/README.md)
-- `hardware/Verkabelung_DE.md` – Verkabelung und Pinbelegung
+- `hardware/Verkabelung_DE.md` – Verkabelung und Pinbelegung (MAX30003, Display, Temperatursensor)
+- `hardware/Lochraster_Aufbau_DE.md` – Aufbau auf Lochrasterplatine 7 x 5 cm mit Verdrahtungsanleitung
 - [📘 Verkabelungsanleitung](hardware/Verkabelung_DE.md)
 
 ## Unsere Philosophie

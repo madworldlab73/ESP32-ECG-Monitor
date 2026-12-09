@@ -14,7 +14,7 @@ Arduino-Programme für den EKG-Monitor (ESP32-WROOM-32 + MAX30003). Ordner mit d
 - **ABSTÄNDE** zeigt jetzt den Verlauf der Abstände (oben Maximum, unten Minimum, passt sich an).
 - Blinkender Punkt in der Kopfzeile, wenn eine Aufnahme läuft.
 - **Stand:** kompiliert und auf den ESP32 geflasht, MAX30003, Display, Bluetooth und Start mit Elektroden laufen laut Serial Monitor. Wie die neuen Bildschirme und das Spiel am Display aussehen, ist noch nicht bestätigt.
-- Anleitung: [`MadWorldLab73_V38/ANLEITUNG_Display_DE.md`](MadWorldLab73_V38/ANLEITUNG_Display_DE.md)
+- Anleitung: [`MadWorldLab73_V42/ANLEITUNG_Display_DE.md`](MadWorldLab73_V42/ANLEITUNG_Display_DE.md)
 
 ## Neu in V37 (OLED-Display)
 
